@@ -13,13 +13,17 @@ export function buildHeaders(withAuth = false) {
   return headers;
 }
 
-export async function loginPenyewa(email, kataSandi) {
+async function requestLogin(path, email, kataSandi, turnstileToken) {
   let res;
   try {
-    res = await fetch(`${API_BASE_URL()}/api/auth/penyewa/login`, {
+    res = await fetch(`${API_BASE_URL()}${path}`, {
       method: 'POST',
       headers: buildHeaders(),
-      body: JSON.stringify({ email, 'kata-sandi': kataSandi }),
+      body: JSON.stringify({
+        email,
+        'kata-sandi': kataSandi,
+        'cf-turnstile-response': turnstileToken,
+      }),
     });
   } catch {
     throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internetmu.');
@@ -49,23 +53,11 @@ export async function loginOwner(email, kataSandi) {
   return hasil.data;
 }
 
-export async function loginAdmin(email, kataSandi) {
-  let res;
-  try {
-    res = await fetch(`${API_BASE_URL()}/api/auth/admin/login`, {
-      method: 'POST',
-      headers: buildHeaders(),
-      body: JSON.stringify({ email, 'kata-sandi': kataSandi }),
-    });
-  } catch {
-    throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internetmu.');
-  }
-  const hasil = await res.json().catch(() => null);
-  if (!res.ok || hasil?.status !== 'sukses') {
-    throw new Error(hasil?.pesan ?? hasil?.message ?? 'Login gagal. Silakan coba lagi.');
-  }
-  return hasil.data;
-}
+export const loginPenyewa = (email, kataSandi, turnstileToken) =>
+  requestLogin('/api/auth/penyewa/login', email, kataSandi, turnstileToken);
+
+export const loginAdmin = (email, kataSandi, turnstileToken) =>
+  requestLogin('/api/auth/admin/login', email, kataSandi, turnstileToken);
 
 export async function lupaSandi(email) {
   let res;

@@ -26,6 +26,8 @@ app.use(morgan(loggerFormat));
 // Hanya kirim API_BASE_URL — INTERNAL_KEY tidak dikirim ke browser sama sekali
 app.get('/config', (_req, res) => res.json({
   API_BASE_URL: '',  // kosong karena semua request lewat proxy /api
+  TURNSTILE_SITE_KEY: process.env.TURNSTILE_SITE_KEY ?? '',
+  TURNSTILE_REQUIRED: process.env.NODE_ENV !== 'development',
 }));
 
 // ── Proxy /api/* ke backend ────────────────────────────────────────────────────
