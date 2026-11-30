@@ -65,3 +65,24 @@ export async function apiFetch(path, { method = 'GET', body, auth = true } = {})
   if (isGet) { cacheSet(path, hasil.data); } else { clearApiCache(); }
   return hasil.data;
 }
+
+/**
+ * Ambil berkas (mis. PDF) dari API dengan token admin, lalu kembalikan Blob.
+ * Bila API membalas JSON berisi URL, URL-nya dikembalikan sebagai string.
+ */
+export async function apiFetchBerkas(path) {
+  let res;
+  try {
+    res = await fetch(`${API_BASE_URL()}${path}`, { headers: buildHeaders(true) });
+  } catch {
+    throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internetmu.');
+  }
+  const jenis = res.headers.get('content-type') ?? '';
+  if (jenis.includes('application/json')) {
+    const hasil = await res.json().catch(() => null);
+    if (!res.ok || hasil?.status !== 'sukses') throw new Error(hasil?.pesan ?? 'Gagal membuat PDF.');
+    return typeof hasil.data === 'string' ? hasil.data : (hasil.data?.url ?? hasil.data?.link ?? null);
+  }
+  if (!res.ok) throw new Error('Gagal membuat PDF.');
+  return res.blob();
+}

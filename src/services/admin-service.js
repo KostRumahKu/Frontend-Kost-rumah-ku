@@ -1,4 +1,4 @@
-import { apiFetch } from './api.js';
+import { apiFetch, apiFetchBerkas } from './api.js';
 
 const toQuery = (params = {}) => {
   const q = new URLSearchParams(
@@ -107,3 +107,39 @@ export const getDaftarTransaksi   = () => apiFetch('/api/admin/keuangan/');
 // ── Profil admin ──────────────────────────────────────────────────────────────
 export const getProfilAdmin  = () => apiFetch('/api/admin/pengguna/profil-admin');
 export const ubahProfilAdmin = (data) => apiFetch('/api/admin/pengguna/profil-admin', { method: 'PATCH', body: data });
+
+// ── Tagihan: pencarian dan PDF ────────────────────────────────────────────────
+// PDF (beta) dibuka lewat URL: butuh token, jadi diambil sebagai blob lalu dibuka di tab baru.
+export const ambilPdfTagihan = (id) => apiFetchBerkas(`/api/admin/generate/${id}/pdf`);
+
+// ── Keuangan: filter dan input transaksi ──────────────────────────────────────
+// params: periode | bulan+tahun | tahun | rentang-bulan | tanggal-mulai+tanggal-akhir | tipe | cari
+export const getRingkasanKeuanganFilter = (params) => apiFetch(`/api/admin/keuangan/ringkasan${toQuery(params)}`);
+export const getDaftarTransaksiFilter   = (params) => apiFetch(`/api/admin/keuangan/${toQuery(params)}`);
+// data: { tipe-transaksi: 'pemasukan'|'pengeluaran', kategori, nominal, keterangan }
+export const tambahTransaksi = (data) => apiFetch('/api/admin/keuangan/upload', { method: 'POST', body: data });
+
+// ── Rekening pembayaran ───────────────────────────────────────────────────────
+// data: { nama-bank, nama-pemilik, nomor-rekening, jenis: 'transfer-bank'|'e-wallet'|'qris', logo-bank?, foto-qris? }
+export const getDaftarRekening = () => apiFetch('/api/admin/rekening/');
+export const tambahRekening    = (data) => apiFetch('/api/admin/rekening', { method: 'POST', body: data });
+export const ubahRekening      = (id, data) => apiFetch(`/api/admin/rekening/${id}`, { method: 'PUT', body: data });
+export const hapusRekening     = (id) => apiFetch(`/api/admin/rekening/${id}`, { method: 'DELETE' });
+
+// ── Peraturan kost ────────────────────────────────────────────────────────────
+// data: { deskripsi, gambar? }
+export const getDaftarPeraturan = () => apiFetch('/api/admin/peraturan/');
+export const tambahPeraturan    = (data) => apiFetch('/api/admin/peraturan/', { method: 'POST', body: data });
+export const ubahPeraturan      = (id, data) => apiFetch(`/api/admin/peraturan/${id}`, { method: 'PUT', body: data });
+export const hapusPeraturan     = (id) => apiFetch(`/api/admin/peraturan/${id}`, { method: 'DELETE' });
+
+// ── Fasilitas ─────────────────────────────────────────────────────────────────
+// Kontrak buat/ubah ada di Postman tim; di sini baru baca dan hapus.
+export const getDaftarFasilitas = () => apiFetch('/api/admin/fasilitas/');
+export const getDetailFasilitas = (id) => apiFetch(`/api/admin/fasilitas/${id}`);
+export const hapusFasilitas     = (id) => apiFetch(`/api/admin/fasilitas/${id}`, { method: 'DELETE' });
+
+// ── Review ────────────────────────────────────────────────────────────────────
+export const getDaftarReview = () => apiFetch('/api/admin/review');
+export const getDetailReview = (id) => apiFetch(`/api/admin/review/${id}`);
+export const hapusReview     = (id) => apiFetch(`/api/admin/review/${id}`, { method: 'DELETE' });

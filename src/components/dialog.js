@@ -162,7 +162,10 @@ export function FormDialog({ title, fields, submitLabel = 'Simpan', onSubmit, ca
         const input = inputs[f.name];
         input.removeAttribute('aria-invalid');
         input.readOnly = Boolean(f.readonly);
-        input.value = awal[f.name] ?? f.value ?? '';
+        const nilai = awal[f.name] ?? f.value;
+        // Pilihan (select) tanpa nilai awal tetap memakai opsi pertama, bukan dikosongkan.
+        if (nilai !== undefined && nilai !== null) input.value = nilai;
+        else if (f.type !== 'select') input.value = '';
       });
       if (opsi.title) d.setTitle(opsi.title);
       kirim.textContent = opsi.submitLabel ?? submitLabel;
