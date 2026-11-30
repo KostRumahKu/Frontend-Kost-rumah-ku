@@ -6,7 +6,7 @@ import { buatDialogTagihan, badgeStatus, sudahBayar, menungguValidasi, penyewa, 
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { $, el, cocok, tampilPesan, formatTanggalSaja } from '../../utils/dom.js';
 import { formatRupiah } from '../../utils/format.js';
-import { getDaftarTagihan } from '../../services/admin-service.js';
+import { getDaftarTagihan, cariTagihan } from '../../services/admin-service.js';
 
 let semua = [];
 let halaman = 1;
@@ -95,6 +95,19 @@ function init() {
   $('btn-buat')?.remove(); // tagihan dibuat otomatis oleh sistem, tidak ada endpoint buat manual
   $('cari').addEventListener('input', () => { halaman = 1; renderTabel(); });
   ['filter-periode', 'filter-status'].forEach((id) => $(id).addEventListener('change', () => { halaman = 1; renderTabel(); }));
+  // Enter tanpa hasil lokal: cari ke server berdasarkan id atau nomor invoice.
+  $('cari').addEventListener('keydown', async (e) => {
+    if (e.key !== 'Enter') return;
+    const kata = $('cari').value.trim();
+    if (!kata || tersaring().length > 0) return;
+    try {
+      const hasil = await cariTagihan(kata);
+      const t = Array.isArray(hasil) ? hasil[0] : hasil;
+      if (t) dlg.buka(t); else tampilPesan('error', 'Tagihan tidak ditemukan.');
+    } catch (err) {
+      tampilPesan('error', err.message);
+    }
+  });
   renderStats();
   muat();
 }

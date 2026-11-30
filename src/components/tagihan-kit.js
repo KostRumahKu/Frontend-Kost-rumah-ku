@@ -6,7 +6,8 @@ import { Button } from './button.js';
 import { Dialog, DaftarInfo, FormDialog } from './dialog.js';
 import { badge, el, urlAman, formatTanggalSaja } from '../utils/dom.js';
 import { formatRupiah } from '../utils/format.js';
-import { validasiTagihan } from '../services/admin-service.js';
+import { validasiTagihan, ambilPdfTagihan } from '../services/admin-service.js';
+import { tampilPesan } from '../utils/dom.js';
 
 export const sudahBayar = (t) => t.status === 'lunas';
 export const ditolak = (t) => /tolak/i.test(t.status ?? '');
@@ -59,6 +60,21 @@ export function buatDialogTagihan({ onSelesai }) {
     });
   }
 
+  // Tab dibuka lebih dulu (sinkron) supaya tidak diblokir pop-up blocker, lalu diarahkan ke PDF.
+  async function bukaPdf(t) {
+    const tab = window.open('', '_blank');
+    try {
+      const hasil = await ambilPdfTagihan(t._id);
+      if (!hasil) throw new Error('PDF belum tersedia untuk tagihan ini.');
+      const url = typeof hasil === 'string' ? hasil : URL.createObjectURL(new Blob([hasil], { type: 'application/pdf' }));
+      if (tab) tab.location.href = url; else window.location.href = url;
+    } catch (err) {
+      tab?.close();
+      tampilPesan('error', err.message);
+      detail.close();
+    }
+  }
+
   function buka(t) {
     detail.setTitle(`Tagihan ${t['nomor-tagihan'] ?? ''}`.trim());
     detail.body.replaceChildren();
@@ -89,6 +105,8 @@ export function buatDialogTagihan({ onSelesai }) {
     ]));
 
     detail.footer.replaceChildren();
+    detail.footer.className = 'mt-5 flex flex-wrap justify-end gap-2 border-t border-[var(--color-primary)]/10 pt-5';
+    detail.footer.append(Button({ label: 'Unduh PDF', variant: 'outline', onClick: () => bukaPdf(t) }));
     if (menungguValidasi(t)) {
       detail.footer.className = 'mt-5 flex flex-wrap justify-end gap-2 border-t border-[var(--color-primary)]/10 pt-5';
       detail.footer.append(

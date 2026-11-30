@@ -1,11 +1,13 @@
 // Logic for pages/admin/laporan.html: pemasukan, kamar, penyewa aktif, status operasional
+import { hydrateButtons } from '../../components/button.js';
+import { FormDialog } from '../../components/dialog.js';
 import { mountAdminNav } from '../../components/admin-nav.js';
 import { StatCard } from '../../components/stat-card.js';
 import { isiTabel } from '../../components/table-kit.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { $, el, tampilPesan } from '../../utils/dom.js';
 import { formatRupiah } from '../../utils/format.js';
-import { getRingkasanKeuangan, getDaftarTransaksi, getDaftarKamar, getDaftarPenyewa, getDaftarTagihan, getDaftarBooking } from '../../services/admin-service.js';
+import { getRingkasanKeuanganFilter, getDaftarTransaksiFilter, tambahTransaksi, getDaftarKamar, getDaftarPenyewa, getDaftarTagihan, getDaftarBooking } from '../../services/admin-service.js';
 import { sudahBayar, terlambat, penyewa as namaPenyewa, kamar as namaKamarTagihan, idPenyewa } from '../../components/tagihan-kit.js';
 
 const namaBulan = (kunci) => {
@@ -18,7 +20,7 @@ const daftar = (d) => (Array.isArray(d) ? d : []);
 /** Kumpulkan semua data laporan dari endpoint yang ada, lalu hitung sendiri turunannya. */
 async function kumpulkan(jmlBulan) {
   const [ringkasan, transaksi, kamar, penyewa, tagihan, booking] = await Promise.all([
-    getRingkasanKeuangan(), getDaftarTransaksi(), getDaftarKamar({ diarsipkan: 'false' }), getDaftarPenyewa(), getDaftarTagihan(), getDaftarBooking(),
+    getRingkasanKeuanganFilter({ 'rentang-bulan': jmlBulan }), getDaftarTransaksiFilter({ 'rentang-bulan': jmlBulan }), getDaftarKamar({ diarsipkan: 'false' }), getDaftarPenyewa(), getDaftarTagihan(), getDaftarBooking(),
   ]);
 
   const trx = daftar(transaksi);
@@ -50,6 +52,7 @@ async function kumpulkan(jmlBulan) {
   });
 
   return {
+    jmlBulan,
     ringkasan: ringkasan ?? {},
     perBulan,
     kamar: kmInfo,
@@ -64,8 +67,8 @@ async function kumpulkan(jmlBulan) {
 
 function renderStats(l) {
   $('stats').replaceChildren(
-    StatCard({ label: 'Total pemasukan', value: formatRupiah(l.ringkasan['total-pemasukan'] ?? 0) }),
-    StatCard({ label: 'Total pengeluaran', value: formatRupiah(l.ringkasan['total-pengeluaran'] ?? 0), note: `Saldo ${formatRupiah(l.ringkasan.saldo ?? 0)}` }),
+    StatCard({ label: `Pemasukan (${l.jmlBulan} bln)`, value: formatRupiah(l.ringkasan['total-pemasukan'] ?? 0) }),
+    StatCard({ label: `Pengeluaran (${l.jmlBulan} bln)`, value: formatRupiah(l.ringkasan['total-pengeluaran'] ?? 0), note: `Saldo ${formatRupiah(l.ringkasan.saldo ?? 0)}` }),
     StatCard({ label: 'Kamar kosong', value: l.kamar.kosong, note: `dari ${l.kamar.total} kamar` }),
     StatCard({ label: 'Penyewa aktif', value: l.penyewaAktif }),
   );
@@ -167,7 +170,33 @@ async function muat() {
   }
 }
 
+const formTransaksi = FormDialog({
+  title: 'Catat transaksi',
+  submitLabel: 'Simpan transaksi',
+  fields: [
+    { name: 'tipe-transaksi', label: 'Jenis', type: 'select', required: true, options: [{ value: 'pengeluaran', label: 'Pengeluaran' }, { value: 'pemasukan', label: 'Pemasukan' }] },
+    { name: 'kategori', label: 'Kategori', type: 'select', required: true, options: [
+      { value: 'biaya-operasional', label: 'Biaya operasional' }, { value: 'perbaikan-kamar', label: 'Perbaikan kamar' },
+      { value: 'pembayaran-sewa', label: 'Pembayaran sewa' }, { value: 'lain-lain', label: 'Lain-lain' }] },
+    { name: 'nominal', label: 'Nominal (Rp)', type: 'number', required: true, min: 1 },
+    { name: 'keterangan', label: 'Keterangan', type: 'textarea', required: true, rows: 3 },
+  ],
+  onSubmit: async (nilai) => {
+    if (!(nilai.nominal > 0)) throw new Error('Nominal harus lebih dari 0.');
+    await tambahTransaksi(nilai);
+    tampilPesan('ok', 'Transaksi berhasil dicatat.');
+    await muat();
+  },
+});
+
 function init() {
+  const tombol = document.createElement('button');
+  tombol.type = 'button';
+  tombol.dataset.btn = 'primary';
+  tombol.textContent = '+ Catat Transaksi';
+  tombol.addEventListener('click', () => { tampilPesan('', ''); formTransaksi.open({}, { title: 'Catat transaksi', submitLabel: 'Simpan transaksi' }); });
+  $('filter-bulan').parentElement.before(tombol);
+  hydrateButtons($('filter-bulan').parentElement.parentElement);
   mountAdminNav({ sidebarEl: $('sidebar'), bottomEl: $('bottom-nav'), active: 'laporan', onLogout: logout });
   $('logout-mobile').addEventListener('click', logout);
   $('filter-bulan').addEventListener('change', muat);
