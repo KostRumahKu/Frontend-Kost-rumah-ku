@@ -134,10 +134,21 @@ export const ubahPeraturan      = (id, data) => apiFetch(`/api/admin/peraturan/$
 export const hapusPeraturan     = (id) => apiFetch(`/api/admin/peraturan/${id}`, { method: 'DELETE' });
 
 // ── Fasilitas ─────────────────────────────────────────────────────────────────
-// Kontrak buat/ubah ada di Postman tim; di sini baru baca dan hapus.
 export const getDaftarFasilitas = () => apiFetch('/api/admin/fasilitas/');
 export const getDetailFasilitas = (id) => apiFetch(`/api/admin/fasilitas/${id}`);
 export const hapusFasilitas     = (id) => apiFetch(`/api/admin/fasilitas/${id}`, { method: 'DELETE' });
+
+// Payload POST: { deskripsi (wajib), gambar?: [url, ...] }. PUT /:id: keduanya opsional, minimal satu.
+// Form memakai satu kolom gambar, satu URL per baris.
+const bodyFasilitas = ({ deskripsi, gambar } = {}) => {
+  const daftarGambar = String(gambar ?? '').split(/[\n,]+/).map((u) => u.trim()).filter(Boolean);
+  const body = {};
+  if (deskripsi) body.deskripsi = deskripsi;
+  if (daftarGambar.length) body.gambar = daftarGambar;
+  return body;
+};
+export const tambahFasilitas = (data) => apiFetch('/api/admin/fasilitas/', { method: 'POST', body: bodyFasilitas(data) });
+export const ubahFasilitas   = (id, data) => apiFetch(`/api/admin/fasilitas/${id}`, { method: 'PUT', body: bodyFasilitas(data) });
 
 // ── Review ────────────────────────────────────────────────────────────────────
 export const getDaftarReview = () => apiFetch('/api/admin/review');

@@ -33,14 +33,16 @@ function barisGenerik(item) {
 
 const urlGambar = (item) => {
   for (const [k, v] of Object.entries(item)) {
-    if (/gambar|foto|logo|qris/i.test(k) && typeof v === 'string' && urlAman(v)) return urlAman(v);
+    if (!/gambar|foto|logo|qris/i.test(k)) continue;
+    const kandidat = Array.isArray(v) ? v.find((u) => typeof u === 'string' && urlAman(u)) : v;
+    if (typeof kandidat === 'string' && urlAman(kandidat)) return urlAman(kandidat);
   }
   return null;
 };
 
 /**
  * cfg: {
- *   active, kata (mis. 'rekening'), ambil(), hapus(id), buat?(data), ubah?(id,data), fields?,
+ *   active, kata (mis. 'rekening'), ambil(), hapus(id), buat?(data), ubah?(id,data), fields?, fieldsUbah?, nilaiAwal?(item),
  *   kolom?: [{ render(item), cls? }]   // tanpa kolom aksi; bila kosong dibuat otomatis dari data
  *   teksCari?(item) -> string[], labelItem(item), barisDetail?(item), filter?: { id, uji(item, nilai) }
  * }
@@ -51,19 +53,20 @@ export function mountResourcePage(cfg) {
   let halaman = 1;
   let sedangUbah = null;
 
-  const form = cfg.fields
-    ? FormDialog({
-        title: `Data ${cfg.kata}`,
-        fields: cfg.fields,
-        onSubmit: async (nilai) => {
-          // Isian opsional yang kosong tidak ikut dikirim.
-          const data = Object.fromEntries(Object.entries(nilai).filter(([, v]) => v !== ''));
-          if (sedangUbah) await cfg.ubah(sedangUbah._id, data); else await cfg.buat(data);
-          tampilPesan('ok', `${cfg.kata[0].toUpperCase()}${cfg.kata.slice(1)} berhasil disimpan.`);
-          await muat();
-        },
-      })
-    : null;
+  const bikinForm = (fields, modeUbah) => FormDialog({
+    title: `Data ${cfg.kata}`,
+    fields,
+    onSubmit: async (nilai) => {
+      // Isian opsional yang kosong tidak ikut dikirim.
+      const data = Object.fromEntries(Object.entries(nilai).filter(([, v]) => v !== ''));
+      if (modeUbah) await cfg.ubah(sedangUbah._id, data); else await cfg.buat(data);
+      tampilPesan('ok', `${cfg.kata[0].toUpperCase()}${cfg.kata.slice(1)} berhasil disimpan.`);
+      await muat();
+    },
+  });
+  // fieldsUbah: bila payload ubah beda dengan payload tambah. nilaiAwal(item): isian awal form ubah.
+  const form = cfg.fields ? bikinForm(cfg.fields, false) : null;
+  const formUbah = cfg.ubah && (cfg.fieldsUbah ?? cfg.fields) ? bikinForm(cfg.fieldsUbah ?? cfg.fields, true) : null;
 
   const detail = Dialog({ title: `Detail ${cfg.kata}`, lebar: 'max-w-xl' });
   function lihat(item) {
@@ -112,7 +115,7 @@ export function mountResourcePage(cfg) {
         render: (it) => {
           const w = el('div', 'flex justify-end gap-1');
           w.append(tombolAksi(`Lihat ${cfg.kata}`, ICON.lihat, () => lihat(it)));
-          if (cfg.ubah) w.append(tombolAksi(`Ubah ${cfg.kata}`, ICON.ubah, () => { sedangUbah = it; form.open(it, { title: `Ubah ${cfg.kata}`, submitLabel: 'Simpan perubahan' }); }));
+          if (formUbah) w.append(tombolAksi(`Ubah ${cfg.kata}`, ICON.ubah, () => { sedangUbah = it; formUbah.open(cfg.nilaiAwal ? cfg.nilaiAwal(it) : it, { title: `Ubah ${cfg.kata}`, submitLabel: 'Simpan perubahan' }); }));
           w.append(tombolAksi(`Hapus ${cfg.kata}`, ICON.hapus, () => aksiHapus(it), 'text-red-700'));
           return w;
         },
