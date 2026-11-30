@@ -59,13 +59,16 @@ export const loginPenyewa = (email, kataSandi, turnstileToken) =>
 export const loginAdmin = (email, kataSandi, turnstileToken) =>
   requestLogin('/api/auth/admin/login', email, kataSandi, turnstileToken);
 
-export async function lupaSandi(email) {
+export async function lupaSandi(email, turnstileToken) {
   let res;
   try {
     res = await fetch(`${API_BASE_URL()}/api/auth/lupa-password`, {
       method: 'POST',
       headers: buildHeaders(),
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({
+        email,
+        'cf-turnstile-response': turnstileToken,
+      }),
     });
   } catch {
     throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internetmu.');
@@ -89,6 +92,8 @@ export async function konfirmasiLupaSandi(email, otp, passwordBaru) {
   }
   const hasil = await res.json().catch(() => null);
   if (!res.ok || hasil?.status !== 'sukses') {
-    throw new Error(hasil?.pesan ?? hasil?.message ?? 'Gagal mereset sandi. Silakan coba lagi.');
+    const error = new Error(hasil?.pesan ?? hasil?.message ?? 'Gagal mereset sandi. Silakan coba lagi.');
+    error.code = hasil?.code;
+    throw error;
   }
 }

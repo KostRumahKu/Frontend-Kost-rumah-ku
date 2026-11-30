@@ -74,7 +74,7 @@ app.get("/auth/login",          (_req, res) => res.sendFile(path.join(__dirname,
 app.get("/auth/admin-login",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "admin-login.html")));
 app.get("/auth/lupa-sandi",     (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "lupa-sandi.html")));
 app.get("/auth/verifikasi-otp", (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "verifikasi-otp.html")));
-app.get("/auth/sandi-baru",     (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "sandi-baru.html")));
+app.get("/auth/sandi-baru",     (_req, res) => res.redirect(302, "/auth/verifikasi-otp"));
 
 app.get("/admin/dashboard-admin", (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "dashboard-admin.html")));
 app.get("/admin/kamar",           (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "kamar.html")));

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Verifikasi OTP | KostRumahKu</title>
+  <title>Verifikasi OTP & Sandi Baru | KostRumahKu</title>
   <link rel="icon" href="/public/favicon.ico" />
   <link rel="stylesheet" href="/src/css/style.css" />
 </head>
@@ -23,8 +23,8 @@
         KostRumahKu
       </div>
 
-      <h1 class="mt-6 text-center font-[family-name:var(--font-heading)] text-3xl font-medium">Masukkan kode OTP</h1>
-      <p id="info" class="mt-2 text-center text-sm text-[var(--color-muted)]">Kami baru saja mengirim kode verifikasi 6 digit ke alamat email yang kamu berikan, jika email tersebut terhubung dengan akunmu. Periksa semua folder emailmu, termasuk spam.</p>
+      <h1 class="mt-6 text-center font-[family-name:var(--font-heading)] text-3xl font-medium">Reset sandi</h1>
+      <p id="info" class="mt-2 text-center text-sm text-[var(--color-muted)]">Masukkan kode OTP yang dikirim ke emailmu dan buat sandi baru. Jika email terhubung dengan akun, kode akan tiba dalam beberapa menit. Periksa juga folder spam.</p>
 
       <p id="form-error" role="alert" class="mt-5 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
 
@@ -32,20 +32,39 @@
         <div>
           <label for="otp" class="mb-1.5 block text-sm font-medium">Kode OTP</label>
           <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code"
-            placeholder="6 digit kode dari email" maxlength="6"
+            placeholder="6 digit kode dari email" maxlength="6" aria-describedby="otp-error"
             class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-white px-4 py-3 text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/70 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50 aria-[invalid=true]:border-red-700" />
           <p id="otp-error" class="mt-1.5 hidden text-sm text-red-700"></p>
         </div>
 
+        <div>
+          <label for="sandi-baru" class="mb-1.5 block text-sm font-medium">Sandi baru</label>
+          <input id="sandi-baru" name="sandi-baru" type="password" autocomplete="new-password"
+            placeholder="Minimal 8 karakter" aria-describedby="sandi-error"
+            class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-white px-4 py-3 text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/70 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50 aria-[invalid=true]:border-red-700" />
+          <p id="sandi-error" class="mt-1.5 hidden text-sm text-red-700"></p>
+        </div>
+
+        <div>
+          <label for="konfirmasi-sandi" class="mb-1.5 block text-sm font-medium">Konfirmasi sandi baru</label>
+          <input id="konfirmasi-sandi" name="konfirmasi-sandi" type="password" autocomplete="new-password"
+            placeholder="Ulangi sandi baru" aria-describedby="konfirmasi-sandi-error"
+            class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-white px-4 py-3 text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/70 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50 aria-[invalid=true]:border-red-700" />
+          <p id="konfirmasi-sandi-error" class="mt-1.5 hidden text-sm text-red-700"></p>
+        </div>
+
         <button id="submit-btn" type="submit"
           class="w-full rounded-lg bg-[var(--color-primary)] py-3 font-medium text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60">
-          Verifikasi
+          Verifikasi OTP & simpan sandi
         </button>
       </form>
 
       <div class="mt-4 text-center">
+        <div id="turnstile-widget" class="mx-auto w-fit" aria-label="Verifikasi keamanan untuk mengirim ulang OTP"></div>
+        <p id="turnstile-status" role="status" aria-live="polite" class="mt-1 text-sm text-[var(--color-muted)]"></p>
+        <button id="turnstile-retry" type="button" class="mt-2 hidden text-sm font-medium text-[var(--color-primary)] underline underline-offset-4">Coba muat ulang verifikasi</button>
         <button id="btn-kirim-ulang" type="button"
-          class="text-sm text-[var(--color-primary)] hover:underline underline-offset-4 disabled:opacity-60">
+          class="mt-2 text-sm text-[var(--color-primary)] hover:underline underline-offset-4 disabled:opacity-60">
           Kirim ulang OTP
         </button>
       </div>
@@ -53,6 +72,12 @@
     </div>
   </main>
 
-  <script type="module" src="/src/pages/auth/verifikasi-otp.js"></script>
+  <script type="module">
+    try {
+      const r = await fetch('/config');
+      window.__ENV__ = r.ok ? await r.json() : {};
+    } catch { window.__ENV__ = {}; }
+    await import('/src/pages/auth/verifikasi-otp.js');
+  </script>
 </body>
 </html>

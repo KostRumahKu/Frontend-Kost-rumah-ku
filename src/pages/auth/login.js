@@ -7,6 +7,7 @@ import { TURNSTILE_REQUIRED, TURNSTILE_SITE_KEY } from '../../utils/config.js';
 const REDIRECT = '/dashboard-penghuni';
 
 const form       = document.getElementById('login-form');
+const formSuccess = document.getElementById('form-success');
 const emailInput = document.getElementById('email');
 const sandiInput = document.getElementById('kata-sandi');
 const submitBtn  = document.getElementById('submit-btn');
@@ -15,6 +16,12 @@ const emailError = document.getElementById('email-error');
 const sandiError = document.getElementById('sandi-error');
 const turnstileStatus = document.getElementById('turnstile-status');
 const turnstileRetry = document.getElementById('turnstile-retry');
+
+if (new URLSearchParams(window.location.search).get('reset') === 'sukses') {
+  formSuccess.textContent = 'Sandi berhasil diperbarui. Silakan masuk dengan sandi baru.';
+  formSuccess.classList.remove('hidden');
+  window.history.replaceState(null, '', window.location.pathname);
+}
 
 const turnstile = mountTurnstile(document.getElementById('turnstile-widget'), {
   siteKey: TURNSTILE_SITE_KEY(),
