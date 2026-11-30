@@ -74,6 +74,11 @@ app.get("/admin/tagihan",         (_req, res) => res.sendFile(path.join(__dirnam
 app.get("/admin/pembayaran",      (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "pembayaran.html")));
 app.get("/admin/booking",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "booking.html")));
 app.get("/admin/laporan",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "laporan.html")));
+app.get("/admin/pengajuan",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "pengajuan.html")));
+app.get("/admin/rekening",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "rekening.html")));
+app.get("/admin/peraturan",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "peraturan.html")));
+app.get("/admin/fasilitas",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "fasilitas.html")));
+app.get("/admin/review",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "review.html")));
 app.get("/admin/profile",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "profile.html")));
 
 // Penyewa
