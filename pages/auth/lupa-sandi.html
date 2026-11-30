@@ -32,9 +32,14 @@
         <div>
           <label for="email" class="mb-1.5 block text-sm font-medium">Email</label>
           <input id="email" name="email" type="email" inputmode="email" autocomplete="email"
-            placeholder="Masukkan email"
+            placeholder="Masukkan email" aria-describedby="email-error"
             class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-white px-4 py-3 text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/70 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50 aria-[invalid=true]:border-red-700" />
           <p id="email-error" class="mt-1.5 hidden text-sm text-red-700"></p>
+        </div>
+        <div>
+          <div id="turnstile-widget" style="min-height: 65px" aria-label="Verifikasi keamanan"></div>
+          <p id="turnstile-status" role="status" aria-live="polite" class="mt-1 text-sm text-[var(--color-muted)]"></p>
+          <button id="turnstile-retry" type="button" class="mt-2 hidden text-sm font-medium text-[var(--color-primary)] underline underline-offset-4">Coba muat ulang verifikasi</button>
         </div>
         <button id="submit-btn" type="submit"
           class="w-full rounded-lg bg-[var(--color-primary)] py-3 font-medium text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60">
@@ -48,7 +53,7 @@
   <script type="module">
     try {
       const r = await fetch('/config');
-      window.__ENV__ = await r.json();
+      window.__ENV__ = r.ok ? await r.json() : {};
     } catch { window.__ENV__ = {}; }
     await import('/src/pages/auth/lupa-sandi.js');
   </script>

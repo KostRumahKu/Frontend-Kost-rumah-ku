@@ -44,8 +44,11 @@
       </form>
 
       <div class="mt-4 text-center">
+        <div id="turnstile-widget" class="mx-auto w-fit" aria-label="Verifikasi keamanan untuk mengirim ulang OTP"></div>
+        <p id="turnstile-status" role="status" aria-live="polite" class="mt-1 text-sm text-[var(--color-muted)]"></p>
+        <button id="turnstile-retry" type="button" class="mt-2 hidden text-sm font-medium text-[var(--color-primary)] underline underline-offset-4">Coba muat ulang verifikasi</button>
         <button id="btn-kirim-ulang" type="button"
-          class="text-sm text-[var(--color-primary)] hover:underline underline-offset-4 disabled:opacity-60">
+          class="mt-2 text-sm text-[var(--color-primary)] hover:underline underline-offset-4 disabled:opacity-60">
           Kirim ulang OTP
         </button>
       </div>
@@ -53,6 +56,12 @@
     </div>
   </main>
 
-  <script type="module" src="/src/pages/auth/verifikasi-otp.js"></script>
+  <script type="module">
+    try {
+      const r = await fetch('/config');
+      window.__ENV__ = r.ok ? await r.json() : {};
+    } catch { window.__ENV__ = {}; }
+    await import('/src/pages/auth/verifikasi-otp.js');
+  </script>
 </body>
 </html>
