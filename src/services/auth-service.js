@@ -92,6 +92,8 @@ export async function konfirmasiLupaSandi(email, otp, passwordBaru) {
   }
   const hasil = await res.json().catch(() => null);
   if (!res.ok || hasil?.status !== 'sukses') {
-    throw new Error(hasil?.pesan ?? hasil?.message ?? 'Gagal mereset sandi. Silakan coba lagi.');
+    const error = new Error(hasil?.pesan ?? hasil?.message ?? 'Gagal mereset sandi. Silakan coba lagi.');
+    error.code = hasil?.code;
+    throw error;
   }
 }
