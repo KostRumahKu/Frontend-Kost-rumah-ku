@@ -154,3 +154,13 @@ export const ubahFasilitas   = (id, data) => apiFetch(`/api/admin/fasilitas/${id
 export const getDaftarReview = () => apiFetch('/api/admin/review');
 export const getDetailReview = (id) => apiFetch(`/api/admin/review/${id}`);
 export const hapusReview     = (id) => apiFetch(`/api/admin/review/${id}`, { method: 'DELETE' });
+
+// POST: { 'id-penyewa', bintang (1-5), deskripsi }. PATCH /:id: bintang, deskripsi, terisi (tampil di landing page); minimal satu.
+export const tambahReview = (data) =>
+  apiFetch('/api/admin/review', { method: 'POST', body: { ...data, bintang: Number(data.bintang) } });
+export const ubahReview = (id, data) => {
+  const body = { ...data };
+  if (body.bintang !== undefined) body.bintang = Number(body.bintang);
+  if (body.terisi !== undefined) body.terisi = body.terisi === 'true' || body.terisi === true;
+  return apiFetch(`/api/admin/review/${id}`, { method: 'PATCH', body });
+};
