@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kamar | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+</head>
+
+<body>
+  <main id="konten-halaman-pemilik">
+    <section aria-labelledby="judul-kamar">
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="judul-kamar" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Ketersediaan kamar</h2>
+          <p class="text-sm text-[var(--color-muted)]">Lihat status kamar dan penghuni aktif.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <label class="sr-only" for="filter-status-kamar">Filter status kamar</label>
+          <select id="filter-status-kamar" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm">
+            <option value="">Semua status</option>
+            <option value="kosong">Kosong</option>
+            <option value="dipesan">Dipesan</option>
+            <option value="terisi">Terisi</option>
+            <option value="perbaikan">Perbaikan</option>
+          </select>
+          <label class="sr-only" for="filter-tipe-kamar">Filter tipe kamar</label>
+          <select id="filter-tipe-kamar" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm">
+            <option value="">Semua tipe</option>
+            <option value="standart">Standar</option>
+            <option value="tulip">Tulip</option>
+            <option value="amarilis">Amarilis</option>
+          </select>
+        </div>
+      </div>
+      <p id="pesan-kamar-gagal" role="alert" class="mb-3 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+      <div class="overflow-x-auto rounded-xl bg-[var(--color-surface)] shadow-sm">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="bg-[var(--color-primary)]/5 text-xs uppercase text-[var(--color-muted)]">
+            <tr><th class="px-3 py-3">Kamar</th><th class="px-3 py-3">Tipe</th><th class="px-3 py-3">Lantai</th><th class="px-3 py-3">Harga per bulan</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Penghuni</th></tr>
+          </thead>
+          <tbody id="baris-kamar"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/pages/pemilik/kamar-pemilik.js"></script>
+</body>
+</html>

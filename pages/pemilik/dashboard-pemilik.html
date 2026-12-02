@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dashboard Pemilik | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+</head>
+
+<body>
+  <main id="konten-halaman-pemilik">
+    <p id="pesan-dashboard-gagal" role="alert" class="mb-4 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+    <section aria-labelledby="judul-ringkasan">
+      <div class="mb-4">
+        <h2 id="judul-ringkasan" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Ringkasan kost</h2>
+        <p class="text-sm text-[var(--color-muted)]">Informasi utama tentang kamar, keuangan, tagihan, dan ulasan.</p>
+      </div>
+      <div id="kartu-ringkasan" aria-label="Ringkasan kost" class="grid grid-cols-2 gap-4 xl:grid-cols-4"></div>
+    </section>
+  </main>
+  <script type="module" src="/src/pages/pemilik/dashboard-pemilik.js"></script>
+</body>
+</html>

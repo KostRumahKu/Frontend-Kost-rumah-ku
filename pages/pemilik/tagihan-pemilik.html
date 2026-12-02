@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tagihan | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+</head>
+
+<body>
+  <main id="konten-halaman-pemilik">
+    <section aria-labelledby="judul-tagihan">
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="judul-tagihan" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Tagihan penyewa</h2>
+          <p class="text-sm text-[var(--color-muted)]">Pantau pembayaran dan unduh invoice atau kuitansi.</p>
+        </div>
+        <form id="form-filter-tagihan" class="flex flex-wrap gap-2">
+          <label class="sr-only" for="filter-status-tagihan">Filter status tagihan</label>
+          <select id="filter-status-tagihan" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm">
+            <option value="">Semua status</option>
+            <option value="belum-bayar">Belum bayar</option>
+            <option value="menunggu-validasi">Menunggu validasi</option>
+            <option value="terlambat">Terlambat</option>
+            <option value="lunas">Lunas</option>
+            <option value="dibatalkan">Dibatalkan</option>
+          </select>
+          <label class="sr-only" for="cari-tagihan">Cari tagihan atau penyewa</label>
+          <input id="cari-tagihan" type="search" placeholder="Cari tagihan atau penyewa" class="w-52 rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm" />
+          <button type="submit" class="rounded-lg border border-[var(--color-primary)]/30 px-4 py-2 text-sm font-medium text-[var(--color-primary)]">Cari</button>
+        </form>
+      </div>
+      <p id="pesan-tagihan-gagal" role="alert" class="mb-3 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+      <div class="overflow-x-auto rounded-xl bg-[var(--color-surface)] shadow-sm">
+        <table class="w-full min-w-[900px] text-left text-sm">
+          <thead class="bg-[var(--color-primary)]/5 text-xs uppercase text-[var(--color-muted)]">
+            <tr><th class="px-3 py-3">Nomor</th><th class="px-3 py-3">Periode</th><th class="px-3 py-3">Penyewa</th><th class="px-3 py-3">Kamar</th><th class="px-3 py-3">Jatuh tempo</th><th class="px-3 py-3">Nominal</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Dokumen</th></tr>
+          </thead>
+          <tbody id="baris-tagihan"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/pages/pemilik/tagihan-pemilik.js"></script>
+</body>
+</html>

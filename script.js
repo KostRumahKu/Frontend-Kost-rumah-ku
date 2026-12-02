@@ -72,6 +72,7 @@ app.get("/booking/:id", (_req, res) =>
 
 app.get("/auth/login",          (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "login.html")));
 app.get("/auth/admin-login",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "admin-login.html")));
+app.get("/auth/pemilik-login",  (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "pemilik-login.html")));
 app.get("/auth/lupa-sandi",     (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "lupa-sandi.html")));
 app.get("/auth/verifikasi-otp", (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "verifikasi-otp.html")));
 app.get("/auth/sandi-baru",     (_req, res) => res.redirect(302, "/auth/verifikasi-otp"));
@@ -90,6 +91,13 @@ app.get("/admin/peraturan",         (_req, res) => res.sendFile(path.join(__dirn
 app.get("/admin/fasilitas",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "fasilitas.html")));
 app.get("/admin/review",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "review.html")));
 app.get("/admin/profile",         (_req, res) => res.sendFile(path.join(__dirname, "pages", "admin", "profile.html")));
+
+// Pemilik
+app.get("/dashboard-pemilik", (_req, res) => res.sendFile(path.join(__dirname, "pages", "pemilik", "dashboard-pemilik.html")));
+app.get("/pemilik/analisis",   (_req, res) => res.sendFile(path.join(__dirname, "pages", "pemilik", "analisis-pemilik.html")));
+app.get("/pemilik/kamar",      (_req, res) => res.sendFile(path.join(__dirname, "pages", "pemilik", "kamar-pemilik.html")));
+app.get("/pemilik/keuangan",   (_req, res) => res.sendFile(path.join(__dirname, "pages", "pemilik", "keuangan-pemilik.html")));
+app.get("/pemilik/tagihan",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "pemilik", "tagihan-pemilik.html")));
 
 // Penyewa
 app.get("/dashboard-penghuni",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "dashboard-penghuni.html")));
