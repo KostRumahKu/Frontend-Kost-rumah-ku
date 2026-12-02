@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Keuangan | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+</head>
+
+<body>
+  <main id="konten-halaman-pemilik">
+    <section aria-labelledby="judul-keuangan">
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="judul-keuangan" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Keuangan</h2>
+          <p id="label-periode" class="text-sm text-[var(--color-muted)]">Ringkasan transaksi dan saldo.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <label class="sr-only" for="filter-periode-keuangan">Pilih periode keuangan</label>
+          <select id="filter-periode-keuangan" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm">
+            <option value="">Semua waktu</option>
+            <option value="bulan-ini" selected>Bulan ini</option>
+            <option value="bulan-lalu">Bulan lalu</option>
+            <option value="tahun-ini">Tahun ini</option>
+          </select>
+          <button id="unduh-laporan" type="button" class="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-cream)] hover:bg-[var(--color-primary-dark)]">Unduh laporan PDF</button>
+        </div>
+      </div>
+      <p id="pesan-keuangan-gagal" role="alert" class="mb-3 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+      <div id="kartu-keuangan" class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3"></div>
+      <div class="overflow-x-auto rounded-xl bg-[var(--color-surface)] shadow-sm">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="bg-[var(--color-primary)]/5 text-xs uppercase text-[var(--color-muted)]">
+            <tr><th class="px-3 py-3">Tanggal</th><th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Kategori</th><th class="px-3 py-3">Keterangan</th><th class="px-3 py-3">Nominal</th></tr>
+          </thead>
+          <tbody id="baris-transaksi"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/pages/pemilik/keuangan-pemilik.js"></script>
+</body>
+</html>
