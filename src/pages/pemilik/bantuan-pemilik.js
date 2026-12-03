@@ -20,11 +20,14 @@ export function tampilkanGalat(id, pesan = '') {
 
 export function lencanaStatus(status) {
   const kunci = String(status ?? '').toLowerCase();
-  return badge(kunci.replaceAll('-', ' '), warnaStatus[kunci] ?? 'abu');
+  const hasil = badge(kunci.replaceAll('-', ' '), warnaStatus[kunci] ?? 'abu');
+  hasil.classList.replace('text-xs', 'text-sm');
+  hasil.classList.replace('py-1', 'py-1.5');
+  return hasil;
 }
 
 export function tombolUnduh(label, tindakan) {
-  const tombol = el('button', 'rounded-lg border border-[var(--color-primary)]/30 px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5', label);
+  const tombol = el('button', 'min-h-11 rounded-lg border border-[var(--color-primary)]/30 px-3 py-2 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5', label);
   tombol.type = 'button';
   tombol.addEventListener('click', tindakan);
   return tombol;

@@ -25,7 +25,8 @@ if (halaman) {
 async function muatKeuangan() {
   tampilkanGalat('pesan-keuangan-gagal');
   tampilkanSkeletonKartu($('kartu-keuangan'), 3);
-  tampilkanSkeletonTabel($('baris-transaksi'), 5);
+  const labelKolom = ['Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Nominal'];
+  tampilkanSkeletonTabel($('baris-transaksi'), labelKolom.length, 5, labelKolom);
   const periode = $('filter-periode-keuangan').value;
   const parameter = periode ? { periode } : {};
   try {
@@ -46,11 +47,11 @@ async function muatKeuangan() {
     );
     tandaiSelesaiMemuat($('kartu-keuangan'));
     const kolom = [
-      { render: (baris) => formatTanggalRingkas(baris['tanggal-transaksi']) || '-' },
-      { render: (baris) => lencanaStatus(baris['tipe-transaksi']) },
-      { render: (baris) => baris.kategori?.replaceAll('-', ' ') ?? '-' },
-      { render: (baris) => baris.keterangan ?? '-' },
-      { render: (baris) => formatRupiah(baris.nominal), cls: 'whitespace-nowrap font-medium' },
+      { label: labelKolom[0], render: (baris) => formatTanggalRingkas(baris['tanggal-transaksi']) || '-' },
+      { label: labelKolom[1], render: (baris) => lencanaStatus(baris['tipe-transaksi']) },
+      { label: labelKolom[2], render: (baris) => baris.kategori?.replaceAll('-', ' ') ?? '-' },
+      { label: labelKolom[3], render: (baris) => baris.keterangan ?? '-' },
+      { label: labelKolom[4], render: (baris) => formatRupiah(baris.nominal), cls: 'whitespace-nowrap font-semibold' },
     ];
     isiTabel($('baris-transaksi'), kolom, Array.isArray(transaksi) ? transaksi : [], 'Belum ada transaksi pada periode ini.');
     tandaiSelesaiMemuat($('baris-transaksi'));
@@ -58,7 +59,7 @@ async function muatKeuangan() {
     tampilkanGalat('pesan-keuangan-gagal', galat.message);
     $('kartu-keuangan').replaceChildren();
     tandaiSelesaiMemuat($('kartu-keuangan'));
-    isiTabel($('baris-transaksi'), Array(5).fill({ render: () => '' }), [], 'Data keuangan tidak dapat dimuat.');
+    isiTabel($('baris-transaksi'), labelKolom.map((label) => ({ label, render: () => '' })), [], 'Data keuangan tidak dapat dimuat.');
     tandaiSelesaiMemuat($('baris-transaksi'));
   }
 }

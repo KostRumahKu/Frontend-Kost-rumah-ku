@@ -48,12 +48,13 @@ export function tampilkanSkeletonGrafik(wadah) {
   wadah.replaceChildren(kartuKas, kartuKamar);
 }
 
-export function tampilkanSkeletonTabel(tbody, jumlahKolom, jumlahBaris = 5) {
+export function tampilkanSkeletonTabel(tbody, jumlahKolom, jumlahBaris = 5, labelKolom = []) {
   const baris = Array.from({ length: jumlahBaris }, (_, indeksBaris) => {
     const tr = el('tr', 'border-b border-[var(--color-primary)]/10');
     tr.setAttribute('aria-hidden', 'true');
     for (let indeksKolom = 0; indeksKolom < jumlahKolom; indeksKolom += 1) {
       const td = el('td', 'px-3 py-3');
+      if (labelKolom[indeksKolom]) td.dataset.label = labelKolom[indeksKolom];
       const ukuran = indeksKolom === 0 ? 'w-3/4' : indeksBaris % 2 ? 'w-2/5' : 'w-3/5';
       td.append(garis(ukuran));
       tr.append(td);

@@ -19,7 +19,7 @@ function buatKartu(judul, keterangan) {
   const kartu = el('article', 'min-w-0 rounded-xl bg-[var(--color-surface)] p-4 shadow-sm md:p-5');
   kartu.append(
     el('h3', 'font-[family-name:var(--font-heading)] text-base font-semibold', judul),
-    el('p', 'mt-1 text-xs text-[var(--color-muted)]', keterangan),
+    el('p', 'mt-1 text-sm leading-relaxed text-[var(--color-muted)]', keterangan),
   );
   return kartu;
 }
@@ -49,6 +49,24 @@ function labelBulan(baris) {
     : '-';
 }
 
+function buatRingkasanKasSeluler(daftar) {
+  const ringkasan = el('ul', 'space-y-2 sm:hidden');
+  daftar.forEach((baris) => {
+    const item = el('li', 'rounded-lg bg-[var(--color-cream)] p-3');
+    item.append(
+      el('h4', 'mb-2 text-base font-semibold', baris.label ?? labelBulan(baris)),
+    );
+    const nilai = el('div', 'grid grid-cols-1 gap-1');
+    nilai.append(
+      el('p', 'text-base leading-relaxed text-[var(--color-muted)]', `Pemasukan: ${formatRupiah(Number(baris.pemasukan) || 0)}`),
+      el('p', 'text-base leading-relaxed text-[var(--color-muted)]', `Pengeluaran: ${formatRupiah(Number(baris.pengeluaran) || 0)}`),
+    );
+    item.append(nilai);
+    ringkasan.append(item);
+  });
+  return ringkasan;
+}
+
 function nilaiSumbu(nilai) {
   if (nilai >= 1_000_000) return `Rp ${(nilai / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} jt`;
   if (nilai >= 1_000) return `Rp ${(nilai / 1_000).toLocaleString('id-ID', { maximumFractionDigits: 0 })} rb`;
@@ -59,7 +77,7 @@ function buatGrafikKas(daftarBulan) {
   const wadah = el('div', 'mt-4');
   const daftar = lengkapiBulan(daftarBulan);
   if (daftar.every((baris) => !Number(baris.pemasukan) && !Number(baris.pengeluaran))) {
-    wadah.append(el('p', 'rounded-lg bg-[var(--color-cream)] p-5 text-center text-sm text-[var(--color-muted)]', 'Belum ada transaksi keuangan dalam enam bulan terakhir.'));
+    wadah.append(el('p', 'rounded-lg bg-[var(--color-cream)] p-5 text-center text-base text-[var(--color-muted)]', 'Belum ada transaksi keuangan dalam enam bulan terakhir.'));
     return wadah;
   }
 
@@ -79,7 +97,7 @@ function buatGrafikKas(daftarBulan) {
     viewBox: `0 0 ${lebar} ${tinggi}`,
     role: 'img',
     'aria-label': 'Grafik pemasukan dan pengeluaran per bulan',
-    class: 'block h-auto w-full overflow-visible',
+    class: 'hidden h-auto w-full overflow-visible sm:block',
   });
 
   for (let indeks = 0; indeks <= 4; indeks += 1) {
@@ -91,7 +109,7 @@ function buatGrafikKas(daftarBulan) {
     }));
     const teks = buatSvg('text', {
       x: batas.kiri - 10, y: y + 4, 'text-anchor': 'end',
-      fill: '#7a6455', 'font-size': 11,
+      fill: '#7a6455', 'font-size': 13,
     });
     teks.textContent = nilaiSumbu(nilai);
     grafik.append(teks);
@@ -122,12 +140,12 @@ function buatGrafikKas(daftarBulan) {
     });
     const teksBulan = buatSvg('text', {
       x: tengah, y: tinggi - 12, 'text-anchor': 'middle',
-      fill: '#7a6455', 'font-size': 12,
+      fill: '#7a6455', 'font-size': 14,
     });
     teksBulan.textContent = labelBulan(baris);
     grafik.append(teksBulan);
   });
-  wadah.append(grafik);
+  wadah.append(grafik, buatRingkasanKasSeluler(daftar));
   return wadah;
 }
 
@@ -170,7 +188,7 @@ function buatGrafikKamar(ringkasan = {}) {
   teksJumlah.textContent = String(jumlahKamar);
   const teksJudul = buatSvg('text', {
     x: tengah, y: tengah + 19, 'text-anchor': 'middle',
-    fill: '#7a6455', 'font-size': 11,
+    fill: '#7a6455', 'font-size': 14,
   });
   teksJudul.textContent = 'total kamar';
 
@@ -179,13 +197,13 @@ function buatGrafikKamar(ringkasan = {}) {
   statusKamar.forEach((status) => {
     const jumlah = Math.max(0, Number(ringkasan[status.kunci]) || 0);
     const persen = jumlahKamar ? Math.round((jumlah / jumlahKamar) * 100) : 0;
-    const baris = el('li', 'flex items-center justify-between gap-2 text-xs');
+    const baris = el('li', 'flex items-center justify-between gap-2 text-sm');
     const label = el('span', 'flex min-w-0 items-center gap-2 text-[var(--color-muted)]');
     const titik = el('span', 'h-2.5 w-2.5 shrink-0 rounded-full');
     titik.style.backgroundColor = status.warna;
     titik.setAttribute('aria-hidden', 'true');
     label.append(titik, el('span', 'truncate', status.label));
-    baris.append(label, el('span', 'shrink-0 font-semibold text-[var(--color-ink)]', `${jumlah} · ${persen}%`));
+    baris.append(label, el('span', 'shrink-0 text-sm font-semibold text-[var(--color-ink)]', `${jumlah} kamar · ${persen}%`));
     daftar.append(baris);
   });
   grafik.append(teksJumlah, teksJudul);
@@ -197,14 +215,14 @@ function buatGrafikKamar(ringkasan = {}) {
 export function pasangGrafikPemilik(wadah, { bulanan = [], okupansi = {}, galat = '' } = {}) {
   const kartuKas = buatKartu('Arus kas enam bulan', 'Perbandingan pemasukan dan pengeluaran bulanan.');
   if (galat) {
-    kartuKas.append(el('p', 'mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-800', galat));
+    kartuKas.append(el('p', 'mt-4 rounded-lg bg-red-50 p-4 text-base text-red-800', galat));
   } else {
     const legenda = el('div', 'mt-4 flex flex-wrap gap-x-5 gap-y-2');
     [
       { label: 'Pemasukan', warna: '#5c3b28' },
       { label: 'Pengeluaran', warna: '#c98c5d' },
     ].forEach((item) => {
-      const entri = el('span', 'flex items-center gap-2 text-xs text-[var(--color-muted)]');
+      const entri = el('span', 'flex items-center gap-2 text-sm text-[var(--color-muted)]');
       const contoh = el('span', 'h-2.5 w-2.5 rounded-sm');
       contoh.style.backgroundColor = item.warna;
       contoh.setAttribute('aria-hidden', 'true');

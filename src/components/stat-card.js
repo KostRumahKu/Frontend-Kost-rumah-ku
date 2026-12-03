@@ -9,18 +9,18 @@
  */
 export function StatCard({ label, value, note = '' }) {
   const card = document.createElement('article');
-  card.className = 'rounded-xl bg-[var(--color-surface)] p-4 shadow-sm md:p-5';
+  card.className = 'rounded-xl bg-[var(--color-surface)] p-5 shadow-sm md:p-6';
 
   const l = document.createElement('p');
-  l.className = 'text-sm text-[var(--color-muted)]';
+  l.className = 'text-base font-medium text-[var(--color-muted)]';
   l.textContent = label;
 
   const v = document.createElement('p');
-  v.className = 'mt-2 break-words font-[family-name:var(--font-heading)] text-2xl font-semibold sm:text-3xl text-[var(--color-primary)]';
+  v.className = 'mt-2 break-words font-[family-name:var(--font-heading)] text-2xl font-semibold text-[var(--color-primary)] sm:text-3xl';
   v.textContent = value;
 
   const n = document.createElement('p');
-  n.className = 'mt-1 text-xs text-[var(--color-muted)]';
+  n.className = 'mt-2 text-sm leading-relaxed text-[var(--color-muted)]';
   n.textContent = note;
 
   card.append(l, v, n);

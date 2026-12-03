@@ -18,21 +18,23 @@ if (halaman) {
 
 async function muatTagihan() {
   tampilkanGalat('pesan-tagihan-gagal');
-  tampilkanSkeletonTabel($('baris-tagihan'), 8);
+  const labelKolom = ['Nomor tagihan', 'Periode', 'Penyewa', 'Kamar', 'Jatuh tempo', 'Jumlah', 'Status', 'Dokumen'];
+  tampilkanSkeletonTabel($('baris-tagihan'), labelKolom.length, 5, labelKolom);
   try {
     const tagihan = await ambilTagihanPemilik({
       status: $('filter-status-tagihan').value,
       cari: $('cari-tagihan').value.trim(),
     });
     const kolom = [
-      { render: (baris) => baris['nomor-tagihan'], cls: 'font-medium' },
-      { render: (baris) => baris['bulan-tagihan'] },
-      { render: (baris) => baris['nama-penyewa'] ?? baris['id-pengguna']?.['nama-lengkap'] ?? '-' },
-      { render: (baris) => baris['id-kamar']?.['nama-kamar'] ?? baris['id-kamar'] ?? '-' },
-      { render: (baris) => formatTanggalRingkas(baris['tanggal-jatuh-tempo']) || '-' },
-      { render: (baris) => formatRupiah(baris['jumlah-tagihan']), cls: 'whitespace-nowrap' },
-      { render: (baris) => lencanaStatus(baris.status) },
+      { label: labelKolom[0], render: (baris) => baris['nomor-tagihan'], cls: 'font-semibold' },
+      { label: labelKolom[1], render: (baris) => baris['bulan-tagihan'] },
+      { label: labelKolom[2], render: (baris) => baris['nama-penyewa'] ?? baris['id-pengguna']?.['nama-lengkap'] ?? '-' },
+      { label: labelKolom[3], render: (baris) => baris['id-kamar']?.['nama-kamar'] ?? baris['id-kamar'] ?? '-' },
+      { label: labelKolom[4], render: (baris) => formatTanggalRingkas(baris['tanggal-jatuh-tempo']) || '-' },
+      { label: labelKolom[5], render: (baris) => formatRupiah(baris['jumlah-tagihan']), cls: 'whitespace-nowrap font-semibold' },
+      { label: labelKolom[6], render: (baris) => lencanaStatus(baris.status) },
       {
+        label: labelKolom[7],
         render: (baris) => tombolUnduh(baris.status === 'lunas' ? 'Kuitansi PDF' : 'Invoice PDF', async () => {
           try {
             const berkas = await unduhInvoicePemilik(baris._id);
@@ -48,7 +50,7 @@ async function muatTagihan() {
     tandaiSelesaiMemuat($('baris-tagihan'));
   } catch (galat) {
     tampilkanGalat('pesan-tagihan-gagal', galat.message);
-    isiTabel($('baris-tagihan'), Array(8).fill({ render: () => '' }), [], 'Data tagihan tidak dapat dimuat.');
+    isiTabel($('baris-tagihan'), labelKolom.map((label) => ({ label, render: () => '' })), [], 'Data tagihan tidak dapat dimuat.');
     tandaiSelesaiMemuat($('baris-tagihan'));
   }
 }

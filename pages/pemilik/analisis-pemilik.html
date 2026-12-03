@@ -6,16 +6,17 @@
   <title>Analisis | KostRumahKu</title>
   <link rel="icon" href="/public/favicon.ico" />
   <link rel="stylesheet" href="/src/css/style.css" />
+  <link rel="stylesheet" href="/src/css/mobile-bottom-nav.css" />
 </head>
 
 <body>
   <main id="konten-halaman-pemilik">
     <section aria-labelledby="judul-analisis">
       <div class="mb-4">
-        <h2 id="judul-analisis" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Analisis operasional</h2>
-        <p class="text-sm text-[var(--color-muted)]">Pantau perubahan arus kas dan tingkat hunian kamar.</p>
+        <h2 id="judul-analisis" class="font-[family-name:var(--font-heading)] text-xl font-semibold sm:text-2xl">Analisis operasional</h2>
+        <p class="mt-1 text-base leading-relaxed text-[var(--color-muted)]">Pantau perubahan arus kas dan tingkat hunian kamar. Gunakan keterangan di bawah grafik untuk membandingkan jumlahnya.</p>
       </div>
-      <p id="status-analisis" role="status" class="mb-3 text-sm text-[var(--color-muted)]">Memuat analisis…</p>
+      <p id="status-analisis" role="status" class="mb-3 text-base text-[var(--color-muted)]">Memuat analisis…</p>
       <div id="grafik-pemilik" class="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1fr]"></div>
     </section>
   </main>
