@@ -23,8 +23,12 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
   btn.addEventListener('click', () => {
     navigator.clipboard?.writeText(btn.dataset.copy ?? '');
     const awal = btn.textContent;
-    btn.textContent = 'Disalin';
-    setTimeout(() => { btn.textContent = awal; }, 1500);
+    btn.textContent = 'Disalin ✓';
+    btn.classList.add('border-green-300', 'bg-green-50', 'text-green-700');
+    setTimeout(() => {
+      btn.textContent = awal;
+      btn.classList.remove('border-green-300', 'bg-green-50', 'text-green-700');
+    }, 1500);
   });
 });
 

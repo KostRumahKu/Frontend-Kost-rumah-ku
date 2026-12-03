@@ -17,20 +17,21 @@ mountMobileBottomNav({
   active: 'beranda',
 });
 
-// Slideshow otomatis background hero dari folder public/img (interval 5 detik, looping)
+// Slideshow otomatis background hero (interval 5 detik, looping)
 const HERO_SLIDES = [
-  { src: '/public/img/halaman.webp', alt: 'Halaman KostRumahKu yang hijau dan asri' },
-  { src: '/public/img/kamar.webp',   alt: 'Kamar tidur KostRumahKu yang nyaman dan bersih' },
-  { src: '/public/img/living.webp',  alt: 'Ruang santai bersama KostRumahKu' },
-  { src: '/public/img/kolam.webp',   alt: 'Area kolam KostRumahKu' },
-  { src: '/public/img/gym.webp',     alt: 'Fasilitas gym KostRumahKu' },
+  { src: '/public/img/halaman.webp', label: 'Halaman Asri',  alt: 'Halaman KostRumahKu yang hijau dan asri' },
+  { src: '/public/img/kamar.webp',   label: 'Kamar Nyaman',  alt: 'Kamar tidur KostRumahKu yang nyaman dan bersih' },
+  { src: '/public/img/living.webp',  label: 'Ruang Santai',  alt: 'Ruang santai bersama KostRumahKu' },
+  { src: '/public/img/kolam.webp',   label: 'Area Kolam',    alt: 'Area kolam KostRumahKu' },
+  { src: '/public/img/gym.webp',     label: 'Fasilitas Gym', alt: 'Fasilitas gym KostRumahKu' },
 ];
 
 const INTERVAL_MS = 5000;
 
 function initHeroSlideshow() {
-  const layerA = document.getElementById('hero-img');
-  const layerB = document.getElementById('hero-img-next');
+  const layerA    = document.getElementById('hero-img');
+  const layerB    = document.getElementById('hero-img-next');
+  const captionEl = document.getElementById('hero-caption');
   if (!layerA || !layerB) return;
 
   layerA.addEventListener('error', () => { layerA.style.opacity = '0'; });
@@ -52,6 +53,7 @@ function initHeroSlideshow() {
     const slide = HERO_SLIDES[idx];
 
     const tampilkan = () => {
+      if (captionEl) captionEl.textContent = slide.label;
       cadangan.alt = slide.alt;
       cadangan.classList.remove('opacity-0');
       cadangan.classList.add('opacity-100');
@@ -64,9 +66,6 @@ function initHeroSlideshow() {
     probe.onload = () => {
       cadangan.src = slide.src;
       tampilkan();
-    };
-    probe.onerror = () => {
-      // Lewati foto yang gagal dimuat agar tetap looping
     };
     probe.src = slide.src;
   }

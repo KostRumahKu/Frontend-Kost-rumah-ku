@@ -117,7 +117,7 @@ function buatKartu(item) {
   const baru = apakahBaru(tgl);
 
   const card = document.createElement('article');
-  card.className = 'group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md';
+  card.className = 'penghuni-tap group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm transition-all duration-200 ease-out active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md';
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
   card.setAttribute('aria-label', `Baca pengumuman ${item.judul ?? ''}`);
@@ -246,8 +246,8 @@ function perbaruiTabAktif() {
     const aktif = btn.dataset.filter === filterAktif;
     btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
     btn.className = aktif
-      ? 'inline-flex h-8 cursor-pointer items-center rounded-full bg-[var(--color-primary)] px-4 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all duration-200'
-      : 'inline-flex h-8 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-medium text-[var(--color-primary)]/80 transition-all duration-200 hover:bg-[var(--color-cream)] hover:text-[var(--color-primary)]';
+      ? 'penghuni-tap inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-[var(--color-primary)] px-4 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all duration-200 active:scale-95'
+      : 'penghuni-tap inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-medium text-[var(--color-primary)]/80 transition-all duration-200 active:scale-95 hover:bg-[var(--color-cream)] hover:text-[var(--color-primary)]';
   });
 }
 

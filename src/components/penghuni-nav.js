@@ -1,14 +1,14 @@
-// Navbar penyewa: sidebar collapsible (desktop) + bar melayang (mobile)
-const ICON_PATH  = '/public/icons';
+// Navbar penyewa: sidebar collapsible (desktop) + bar melayang berkapsul & bottom sheet (mobile)
+const ICON_PATH   = '/public/icons';
 const STORAGE_KEY = 'penghuni-sidebar-collapsed';
 
 export const penghuniItems = [
-  { id: 'dashboard',  label: 'Dashboard',      icon: 'home.webp',        href: '/dashboard-penghuni' },
-  { id: 'tagihan',    label: 'Tagihan',         icon: 'facilities.webp',  href: '/penghuni/tagihan' },
-  { id: 'kamarku',    label: 'Kamarku',         icon: 'rooms.webp',       href: '/penghuni/kamarku' },
-  { id: 'pengumuman', label: 'Pengumuman',      icon: 'testimonial.webp', href: '/penghuni/pengumuman' },
-  { id: 'infokost',   label: 'Informasi Kost',  icon: 'location.webp',    href: '/penghuni/info-kost' },
-  { id: 'profil',     label: 'Profil',          icon: 'contact.webp',     href: '/penghuni/profil' },
+  { id: 'dashboard',  label: 'Dashboard',      shortLabel: 'Beranda', icon: 'home.webp',      href: '/dashboard-penghuni',  desc: 'Ringkasan sewa & aktivitas' },
+  { id: 'tagihan',    label: 'Tagihan',        shortLabel: 'Tagihan', icon: 'tagihan.webp',   href: '/penghuni/tagihan',    desc: 'Tagihan bulanan & riwayat' },
+  { id: 'kamarku',    label: 'Kamarku',        shortLabel: 'Kamarku', icon: 'rooms.webp',     href: '/penghuni/kamarku',    desc: 'Detail kamar & pengajuan' },
+  { id: 'pengumuman', label: 'Pengumuman',     shortLabel: 'Info',    icon: 'pengumuman.webp', href: '/penghuni/pengumuman', desc: 'Pemberitahuan pengelola' },
+  { id: 'infokost',   label: 'Informasi Kost', shortLabel: 'Kost',    icon: 'info.webp',  href: '/penghuni/info-kost',  desc: 'Lokasi, kontak & tata tertib' },
+  { id: 'profil',     label: 'Profil',         shortLabel: 'Profil',  icon: 'profile.webp',   href: '/penghuni/profil',     desc: 'Data diri, email & password' },
 ];
 
 const logo =
@@ -17,12 +17,21 @@ const logo =
 const iconChevron =
   '<svg class="chevron-icon h-4 w-4 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>';
 
+const iconMenuLainnya =
+  '<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.75" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.75" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.75" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.75" /></svg>';
+
+const iconKeluar =
+  '<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1" /></svg>';
+
+const iconPanahAtas =
+  '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>';
+
 function renderSidebar({ items, brand }) {
   const links = items.map((i) => `
     <li>
       <a href="${i.href}" data-nav-id="${i.id}"
         class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--color-cream)] transition-colors hover:bg-white/10 aria-[current=page]:bg-[var(--color-cream)] aria-[current=page]:text-[var(--color-primary)]">
-        <img src="${ICON_PATH}/${i.icon}" alt="" class="h-5 w-5 shrink-0" />
+        <img src="${ICON_PATH}/${i.icon}" alt="" class="nav-icon h-5 w-5 shrink-0" style="filter:brightness(0) invert(1)" />
         <span class="nav-label truncate">${i.label}</span>
       </a>
     </li>`).join('');
@@ -45,9 +54,7 @@ function renderSidebar({ items, brand }) {
       <div class="px-2 pb-4">
         <button type="button" data-logout
           class="nav-link flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-white/10">
-          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1" />
-          </svg>
+          ${iconKeluar}
           <span class="nav-label">Keluar</span>
         </button>
       </div>
@@ -55,15 +62,88 @@ function renderSidebar({ items, brand }) {
 }
 
 function renderBottom({ items }) {
-  const links = items.map((i) => `
+  const utama = items.slice(0, 4);
+  const lainnya = items.slice(4);
+
+  const primaryLinks = utama.map((i) => `
     <a href="${i.href}" data-nav-id="${i.id}" aria-label="${i.label}" title="${i.label}"
-      class="flex h-12 flex-1 items-center justify-center rounded-full transition-colors aria-[current=page]:bg-white/60">
-      <img src="${ICON_PATH}/${i.icon}" alt="" class="h-6 w-6" />
+      class="penghuni-tap flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-all duration-150 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:shadow-sm">
+      <img src="${ICON_PATH}/${i.icon}" alt="" class="bottom-nav-icon h-5 w-5 shrink-0" />
+      <span class="max-w-full truncate text-[10px] font-semibold leading-tight">${i.shortLabel ?? i.label}</span>
+    </a>`).join('');
+
+  const sheetItems = lainnya.map((i) => `
+    <a href="${i.href}" data-nav-id="${i.id}"
+      class="penghuni-tap flex items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/10 bg-[var(--color-cream)]/45 px-4 py-3 text-[var(--color-ink)] transition-all active:scale-[0.98] aria-[current=page]:border-[var(--color-primary)] aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-cream)]">
+      <span class="sheet-icon-wrap flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-surface)] shadow-xs">
+        <img src="${ICON_PATH}/${i.icon}" alt="" class="sheet-nav-icon h-5 w-5" />
+      </span>
+      <span class="min-w-0 flex-1">
+        <span class="block text-sm font-semibold leading-snug">${i.label}</span>
+        ${i.desc ? `<span class="sheet-item-desc block truncate text-xs text-[var(--color-muted)]">${i.desc}</span>` : ''}
+      </span>
+      <svg class="h-4 w-4 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
     </a>`).join('');
 
   return `
-    <nav aria-label="Menu penyewa" class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex gap-1 rounded-full border border-white/40 bg-[var(--color-cream)]/70 p-2 shadow-lg backdrop-blur-md">
-      ${links}
+    <!-- Tombol kembali ke atas -->
+    <button type="button" data-scroll-top aria-label="Kembali ke atas"
+      class="penghuni-tap pointer-events-none fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)] z-30 flex h-10 w-10 translate-y-3 items-center justify-center rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/95 text-[var(--color-primary)] opacity-0 shadow-md backdrop-blur-md transition-all duration-200 active:scale-90">
+      ${iconPanahAtas}
+    </button>
+
+    <!-- Backdrop Bottom Sheet -->
+    <div data-sheet-backdrop
+      class="pointer-events-none fixed inset-0 z-40 bg-black/45 opacity-0 backdrop-blur-[2px] transition-opacity duration-200"
+      aria-hidden="true"></div>
+
+    <!-- Bottom Sheet Menu Lainnya -->
+    <div id="penghuni-more-sheet" role="dialog" aria-modal="true" aria-label="Menu lainnya" aria-hidden="true"
+      class="fixed inset-x-0 bottom-0 z-50 translate-y-full rounded-t-3xl border-t border-[var(--color-primary)]/15 bg-[var(--color-surface)] px-4 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl transition-transform duration-250 ease-out">
+      <div data-sheet-handle class="mx-auto mb-3 flex w-full cursor-grab justify-center py-1 active:cursor-grabbing">
+        <span class="h-1.5 w-11 rounded-full bg-[var(--color-primary)]/25"></span>
+      </div>
+      <div class="mb-3 flex items-center justify-between px-1">
+        <p class="font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-primary)]">Menu Lainnya</p>
+        <button type="button" data-close-sheet aria-label="Tutup menu"
+          class="penghuni-tap rounded-full p-1.5 text-[var(--color-muted)] transition-colors hover:bg-black/5">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        ${sheetItems}
+        <a href="/penghuni/pembayaran" data-nav-id="pembayaran"
+          class="penghuni-tap flex items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/10 bg-[var(--color-cream)]/45 px-4 py-3 text-[var(--color-ink)] transition-all active:scale-[0.98] aria-[current=page]:border-[var(--color-primary)] aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-cream)]">
+          <span class="sheet-icon-wrap flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-surface)] shadow-xs">
+            <img src="${ICON_PATH}/pembayaran.webp" alt="" class="sheet-nav-icon h-5 w-5" />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-semibold leading-snug">Bayar Tagihan</span>
+            <span class="sheet-item-desc block truncate text-xs text-[var(--color-muted)]">Unggah bukti transfer bulanan</span>
+          </span>
+          <svg class="h-4 w-4 shrink-0 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </a>
+      </div>
+
+      <div class="mt-3 border-t border-[var(--color-primary)]/10 pt-3">
+        <button type="button" data-logout-sheet
+          class="penghuni-tap flex w-full items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50/70 px-4 py-3 text-sm font-semibold text-red-700 transition-all active:scale-[0.98] hover:bg-red-50">
+          ${iconKeluar}
+          <span>Keluar Akun</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Bar Kapsul Style Lama + Label & Tombol Menu -->
+    <nav data-mobile-bar aria-label="Menu penyewa"
+      class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex gap-1 rounded-full border border-white/40 bg-[var(--color-cream)]/70 p-1.5 shadow-lg backdrop-blur-md transition-all duration-250 ease-out">
+      ${primaryLinks}
+      <button type="button" data-open-sheet aria-expanded="false" aria-controls="penghuni-more-sheet" aria-label="Menu lainnya" title="Menu lainnya"
+        class="penghuni-tap flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-all duration-150 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:shadow-sm">
+        ${iconMenuLainnya}
+        <span class="max-w-full truncate text-[10px] font-semibold leading-tight">Menu</span>
+      </button>
     </nav>`;
 }
 
@@ -92,19 +172,168 @@ export function mountPenghuniNav({
   sidebarEl.innerHTML = renderSidebar({ items, brand });
   bottomEl.innerHTML  = renderBottom({ items });
 
-  [sidebarEl, bottomEl].forEach((root) => {
+  // Sidebar desktop tidak punya item terpisah "pembayaran", jadi sorot "tagihan"
+  const sidebarActive = active === 'pembayaran' ? 'tagihan' : active;
+
+  [
+    [sidebarEl, sidebarActive],
+    [bottomEl, active],
+  ].forEach(([root, targetActive]) => {
     root.querySelectorAll('[data-nav-id]').forEach((a) => {
-      if (a.dataset.navId === active) a.setAttribute('aria-current', 'page');
+      if (a.dataset.navId === targetActive) {
+        a.setAttribute('aria-current', 'page');
+
+        // Sidebar desktop: latar aktif krem → ikon gelap
+        const ic = a.querySelector('.nav-icon');
+        if (ic) ic.style.filter = 'none';
+
+        // Bottom bar mobile: latar aktif coklat → ikon putih agar kontras
+        const bottomIc = a.querySelector('.bottom-nav-icon');
+        if (bottomIc) bottomIc.style.filter = 'brightness(0) invert(1)';
+
+        // Sheet item aktif: ubah deskripsi agar kontras di atas latar coklat
+        const sheetDesc = a.querySelector('.sheet-item-desc');
+        if (sheetDesc) {
+          sheetDesc.classList.remove('text-[var(--color-muted)]');
+          sheetDesc.classList.add('text-[var(--color-cream)]/80');
+        }
+      }
     });
     root.querySelectorAll('img').forEach((img) =>
       img.addEventListener('error', () => img.classList.add('invisible'))
     );
   });
 
+  const sheet     = bottomEl.querySelector('#penghuni-more-sheet');
+  const backdrop  = bottomEl.querySelector('[data-sheet-backdrop]');
+  const btnOpen   = bottomEl.querySelector('[data-open-sheet]');
+  const btnClose  = bottomEl.querySelector('[data-close-sheet]');
+  const handleEl  = bottomEl.querySelector('[data-sheet-handle]');
+  const mobileBar = bottomEl.querySelector('[data-mobile-bar]');
+  const btnTop    = bottomEl.querySelector('[data-scroll-top]');
+
+  if (sheet && btnOpen && sheet.querySelector('[aria-current="page"]')) {
+    btnOpen.setAttribute('aria-current', 'page');
+  }
+
+  let sheetOpen = false;
+  function setSheetOpen(open) {
+    if (!sheet || !backdrop || !btnOpen) return;
+    sheetOpen = open;
+    btnOpen.setAttribute('aria-expanded', String(open));
+    sheet.setAttribute('aria-hidden', String(!open));
+    sheet.style.transform = '';
+    if (open) {
+      backdrop.classList.remove('pointer-events-none', 'opacity-0');
+      backdrop.classList.add('opacity-100');
+      sheet.classList.remove('translate-y-full');
+      sheet.classList.add('translate-y-0');
+    } else {
+      backdrop.classList.add('pointer-events-none', 'opacity-0');
+      backdrop.classList.remove('opacity-100');
+      sheet.classList.add('translate-y-full');
+      sheet.classList.remove('translate-y-0');
+    }
+  }
+
+  btnOpen?.addEventListener('click', () => setSheetOpen(!sheetOpen));
+  btnClose?.addEventListener('click', () => setSheetOpen(false));
+  backdrop?.addEventListener('click', () => setSheetOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sheetOpen) setSheetOpen(false);
+  });
+
+  // Gesture swipe-down untuk menutup bottom sheet
+  if (sheet && handleEl) {
+    let startY = 0;
+    let deltaY = 0;
+    let dragging = false;
+
+    const onStart = (e) => {
+      if (!sheetOpen) return;
+      startY = e.touches[0].clientY;
+      deltaY = 0;
+      dragging = true;
+      sheet.style.transition = 'none';
+    };
+    const onMove = (e) => {
+      if (!dragging) return;
+      deltaY = Math.max(0, e.touches[0].clientY - startY);
+      sheet.style.transform = `translateY(${deltaY}px)`;
+    };
+    const onEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      sheet.style.transition = '';
+      if (deltaY > 65) setSheetOpen(false);
+      else sheet.style.transform = '';
+    };
+
+    handleEl.addEventListener('touchstart', onStart, { passive: true });
+    handleEl.addEventListener('touchmove', onMove, { passive: true });
+    handleEl.addEventListener('touchend', onEnd);
+    handleEl.addEventListener('touchcancel', onEnd);
+  }
+
+  // Scroll interaktif: auto-hide bottom bar, elevasi header, dan tombol kembali ke atas
+  const mainEl   = document.querySelector('main');
+  const headerEl = document.querySelector('header');
+  if (mainEl && mobileBar) {
+    let lastY = mainEl.scrollTop;
+    let barHidden = false;
+    let ticking = false;
+
+    const setBarHidden = (hide) => {
+      if (barHidden === hide) return;
+      barHidden = hide;
+      mobileBar.classList.toggle('translate-y-[150%]', hide);
+      mobileBar.classList.toggle('opacity-0', hide);
+      mobileBar.classList.toggle('pointer-events-none', hide);
+    };
+
+    mainEl.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        ticking = false;
+        const y = mainEl.scrollTop;
+        const maxScroll = mainEl.scrollHeight - mainEl.clientHeight;
+        const diff = y - lastY;
+
+        headerEl?.classList.toggle('shadow-sm', y > 8);
+
+        if (btnTop) {
+          const showTop = y > 300;
+          btnTop.classList.toggle('opacity-0', !showTop);
+          btnTop.classList.toggle('translate-y-3', !showTop);
+          btnTop.classList.toggle('pointer-events-none', !showTop);
+        }
+
+        if (sheetOpen || y <= 36 || (maxScroll > 0 && y >= maxScroll - 24)) {
+          setBarHidden(false);
+        } else if (diff > 10 && y > 80) {
+          setBarHidden(true);
+        } else if (diff < -10) {
+          setBarHidden(false);
+        }
+
+        if (Math.abs(diff) > 8) lastY = y;
+      });
+    }, { passive: true });
+
+    btnTop?.addEventListener('click', () => {
+      mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+      setBarHidden(false);
+    });
+  }
+
   sidebarEl.querySelector('[data-logout]')?.addEventListener('click', () => onLogout?.());
+  bottomEl.querySelector('[data-logout-sheet]')?.addEventListener('click', () => {
+    setSheetOpen(false);
+    onLogout?.();
+  });
 
   let collapsed = localStorage.getItem(STORAGE_KEY) === 'true';
-  // Set initial width before applying collapsed state
   if (!sidebarEl.classList.contains('w-60') && !sidebarEl.classList.contains('w-16')) {
     sidebarEl.classList.add(collapsed ? 'w-16' : 'w-60');
   }

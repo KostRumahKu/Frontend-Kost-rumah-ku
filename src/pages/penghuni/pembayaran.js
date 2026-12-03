@@ -48,7 +48,7 @@ function init() {
   mountPenghuniNav({
     sidebarEl: $('sidebar'),
     bottomEl:  $('bottom-nav'),
-    active:    'tagihan',
+    active:    'pembayaran',
     onLogout:  logout,
   });
   $('logout-mobile').addEventListener('click', logout);
@@ -61,6 +61,17 @@ function init() {
 
   $('pilih-tagihan').addEventListener('change', perbaruiRingkasan);
   $('jumlah-bulan').addEventListener('input', perbaruiRingkasan);
+
+  $('btn-bulan-kurang')?.addEventListener('click', () => {
+    const cur = Math.max(1, Number($('jumlah-bulan').value) || 1);
+    $('jumlah-bulan').value = String(Math.max(1, cur - 1));
+    perbaruiRingkasan();
+  });
+  $('btn-bulan-tambah')?.addEventListener('click', () => {
+    const cur = Math.max(1, Number($('jumlah-bulan').value) || 1);
+    $('jumlah-bulan').value = String(Math.min(24, cur + 1));
+    perbaruiRingkasan();
+  });
 
   document.querySelectorAll('[data-quick-bulan]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -118,6 +129,15 @@ function perbaruiRingkasan() {
 
   const bulan = Math.max(1, Math.min(24, Number($('jumlah-bulan').value) || 1));
   const perBulan = Number(t['jumlah-tagihan'] ?? 0);
+
+  if ($('btn-bulan-kurang')) $('btn-bulan-kurang').disabled = bulan <= 1;
+  if ($('btn-bulan-tambah')) $('btn-bulan-tambah').disabled = bulan >= 24;
+  document.querySelectorAll('[data-quick-bulan]').forEach((btn) => {
+    const aktif = Number(btn.dataset.quickBulan) === bulan;
+    btn.className = aktif
+      ? 'penghuni-tap rounded-full border border-[var(--color-primary)] bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all active:scale-95'
+      : 'penghuni-tap rounded-full border border-[var(--color-primary)]/25 px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
+  });
 
   $('sum-nomor').textContent    = t['nomor-tagihan'] ?? getIdTagihan(t) ?? '-';
   $('sum-periode').textContent  = t['bulan-tagihan'] ?? '-';

@@ -34,60 +34,91 @@
       <p id="dash-error" role="alert" class="mb-4 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
 
       <!-- Banner selamat datang (sesuai copy mockup Figma) -->
-      <section class="relative mb-6 overflow-hidden rounded-2xl bg-[var(--color-primary)] px-6 py-5 text-[var(--color-cream)] shadow-sm">
+      <section class="relative mb-5 overflow-hidden rounded-2xl bg-[var(--color-primary)] px-5 py-5 text-[var(--color-cream)] shadow-sm sm:mb-6 sm:px-6">
         <div class="relative z-10">
           <p class="text-xs font-medium uppercase tracking-widest text-[var(--color-cream)]/60">Selamat datang</p>
           <h2 id="nama-penyewa" class="mt-1 font-[family-name:var(--font-heading)] text-2xl font-semibold md:text-3xl">—</h2>
           <p class="mt-1 text-sm text-[var(--color-cream)]/85">Kelola &amp; pantau pembayaran dan informasi terbaru kost di sini.</p>
+
+          <!-- Aksi Cepat Mobile (1-tap) -->
+          <div class="mt-4 grid grid-cols-4 gap-2 md:hidden">
+            <a href="/penghuni/pembayaran" class="penghuni-tap flex flex-col items-center gap-1 rounded-xl bg-white/12 px-2 py-2.5 text-center transition-all active:scale-95 hover:bg-white/20">
+              <svg class="h-4 w-4 text-[var(--color-cream)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" /></svg>
+              <span class="text-[11px] font-medium leading-tight">Bayar</span>
+            </a>
+            <a href="/penghuni/kamarku" class="penghuni-tap flex flex-col items-center gap-1 rounded-xl bg-white/12 px-2 py-2.5 text-center transition-all active:scale-95 hover:bg-white/20">
+              <svg class="h-4 w-4 text-[var(--color-cream)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.5 1.5 0 012.092 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" /></svg>
+              <span class="text-[11px] font-medium leading-tight">Kamar</span>
+            </a>
+            <a href="/penghuni/info-kost" class="penghuni-tap flex flex-col items-center gap-1 rounded-xl bg-white/12 px-2 py-2.5 text-center transition-all active:scale-95 hover:bg-white/20">
+              <svg class="h-4 w-4 text-[var(--color-cream)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" /></svg>
+              <span class="text-[11px] font-medium leading-tight">Info Kost</span>
+            </a>
+            <a href="/penghuni/profil" class="penghuni-tap flex flex-col items-center gap-1 rounded-xl bg-white/12 px-2 py-2.5 text-center transition-all active:scale-95 hover:bg-white/20">
+              <svg class="h-4 w-4 text-[var(--color-cream)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
+              <span class="text-[11px] font-medium leading-tight">Profil</span>
+            </a>
+          </div>
         </div>
         <!-- Dekorasi lingkaran -->
         <div class="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/5" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-10 -right-4 h-52 w-52 rounded-full bg-white/5" aria-hidden="true"></div>
       </section>
 
-      <!-- 3 Kartu Ringkasan Status (Kamarku, Tagihan Bulan Ini, Pengumuman) -->
-      <section aria-label="Ringkasan status" class="mb-6 grid gap-3 sm:grid-cols-3">
-        <!-- 1. Kamarku -->
-        <a href="/penghuni/kamarku"
-          class="group flex items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-4 shadow-sm transition-all hover:border-[var(--color-primary)]/35 hover:shadow-md">
-          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-cream)]">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.5 1.5 0 012.092 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
-          </div>
-          <div class="min-w-0 flex-1">
-            <span class="text-xs font-medium text-[var(--color-muted)]">Kamarku</span>
-            <p id="stat-kamar-judul" class="mt-0.5 truncate font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-ink)]">Info Kamar</p>
-            <p id="stat-kamar-sub" class="truncate text-xs capitalize text-[var(--color-muted)]">Detail &amp; fasilitas kamar</p>
-          </div>
-        </a>
-
-        <!-- 2. Tagihan Bulan Ini / Berikutnya -->
-        <a href="/penghuni/tagihan"
-          class="group flex items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-4 shadow-sm transition-all hover:border-[var(--color-primary)]/35 hover:shadow-md">
-          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-cream)]">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" /></svg>
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-2">
-              <span id="stat-tagihan-label" class="text-xs font-medium text-[var(--color-muted)]">Tagihan Bulan Ini</span>
-              <span id="stat-tagihan-badge" class="hidden rounded-full px-2 py-0.5 text-[10px] font-semibold"></span>
+      <!-- 3 Kartu Ringkasan Status (Swipeable snap carousel di mobile, grid 3 kolom di tablet/desktop) -->
+      <section aria-label="Ringkasan status" class="mb-6">
+        <div id="dash-stat-carousel" class="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0">
+          <!-- 1. Kamarku -->
+          <a href="/penghuni/kamarku"
+            class="penghuni-tap group flex w-[82%] shrink-0 snap-center items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-4 shadow-sm transition-all active:scale-[0.98] hover:border-[var(--color-primary)]/35 hover:shadow-md sm:w-auto sm:shrink">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-cream)]">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.5 1.5 0 012.092 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
             </div>
-            <p id="stat-tagihan-nominal" class="mt-0.5 truncate font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-ink)]">Cek Tagihan</p>
-            <p id="stat-tagihan-sub" class="truncate text-xs text-[var(--color-muted)]">Riwayat &amp; status bayar</p>
-          </div>
-        </a>
+            <div class="min-w-0 flex-1">
+              <span class="text-xs font-medium text-[var(--color-muted)]">Kamarku</span>
+              <p id="stat-kamar-judul" class="mt-0.5 truncate font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-ink)]">Info Kamar</p>
+              <p id="stat-kamar-sub" class="truncate text-xs capitalize text-[var(--color-muted)]">Detail &amp; fasilitas kamar</p>
+            </div>
+            <svg class="h-4 w-4 shrink-0 text-[var(--color-muted)]/60 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </a>
 
-        <!-- 3. Pengumuman -->
-        <a href="/penghuni/pengumuman"
-          class="group flex items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-4 shadow-sm transition-all hover:border-[var(--color-primary)]/35 hover:shadow-md">
-          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-cream)]">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46" /></svg>
-          </div>
-          <div class="min-w-0 flex-1">
-            <span class="text-xs font-medium text-[var(--color-muted)]">Pengumuman</span>
-            <p id="stat-pengumuman-jumlah" class="mt-0.5 truncate font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-ink)]">Pengumuman</p>
-            <p id="stat-pengumuman-sub" class="truncate text-xs text-[var(--color-muted)]">Info terbaru pengelola</p>
-          </div>
-        </a>
+          <!-- 2. Tagihan Bulan Ini / Berikutnya -->
+          <a href="/penghuni/tagihan"
+            class="penghuni-tap group flex w-[82%] shrink-0 snap-center items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-4 shadow-sm transition-all active:scale-[0.98] hover:border-[var(--color-primary)]/35 hover:shadow-md sm:w-auto sm:shrink">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-cream)]">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" /></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span id="stat-tagihan-label" class="text-xs font-medium text-[var(--color-muted)]">Tagihan Bulan Ini</span>
+                <span id="stat-tagihan-badge" class="hidden rounded-full px-2 py-0.5 text-[10px] font-semibold"></span>
+              </div>
+              <p id="stat-tagihan-nominal" class="mt-0.5 truncate font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-ink)]">Cek Tagihan</p>
+              <p id="stat-tagihan-sub" class="truncate text-xs text-[var(--color-muted)]">Riwayat &amp; status bayar</p>
+            </div>
+            <svg class="h-4 w-4 shrink-0 text-[var(--color-muted)]/60 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </a>
+
+          <!-- 3. Pengumuman -->
+          <a href="/penghuni/pengumuman"
+            class="penghuni-tap group flex w-[82%] shrink-0 snap-center items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-4 shadow-sm transition-all active:scale-[0.98] hover:border-[var(--color-primary)]/35 hover:shadow-md sm:w-auto sm:shrink">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-cream)]">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46" /></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <span class="text-xs font-medium text-[var(--color-muted)]">Pengumuman</span>
+              <p id="stat-pengumuman-jumlah" class="mt-0.5 truncate font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-ink)]">Pengumuman</p>
+              <p id="stat-pengumuman-sub" class="truncate text-xs text-[var(--color-muted)]">Info terbaru pengelola</p>
+            </div>
+            <svg class="h-4 w-4 shrink-0 text-[var(--color-muted)]/60 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </a>
+        </div>
+        <!-- Indikator geser mobile -->
+        <div id="dash-stat-dots" class="mt-2.5 flex justify-center gap-1.5 sm:hidden" aria-hidden="true">
+          <span data-dot="0" class="h-1.5 w-5 rounded-full bg-[var(--color-primary)] transition-all duration-200"></span>
+          <span data-dot="1" class="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]/25 transition-all duration-200"></span>
+          <span data-dot="2" class="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]/25 transition-all duration-200"></span>
+        </div>
       </section>
 
       <!-- Grid bawah: Informasi Sewa (sesuai Mockup Figma) + Pengumuman Terbaru -->
@@ -136,32 +167,32 @@
                   <!-- Detail sewa -->
                   <dl class="flex-1 space-y-2.5 text-sm">
                     <div class="flex items-baseline gap-2">
-                      <dt class="w-36 shrink-0 text-[var(--color-muted)]">Tipe Kamar</dt>
+                      <dt class="w-28 shrink-0 text-[var(--color-muted)] sm:w-36">Tipe Kamar</dt>
                       <span class="text-[var(--color-muted)]">:</span>
                       <dd id="sewa-tipe" class="font-semibold capitalize text-[var(--color-ink)]">—</dd>
                     </div>
                     <div class="flex items-baseline gap-2">
-                      <dt class="w-36 shrink-0 text-[var(--color-muted)]">Lantai Kamar</dt>
+                      <dt class="w-28 shrink-0 text-[var(--color-muted)] sm:w-36">Lantai Kamar</dt>
                       <span class="text-[var(--color-muted)]">:</span>
                       <dd id="sewa-lantai" class="font-semibold text-[var(--color-ink)]">—</dd>
                     </div>
                     <div class="flex items-baseline gap-2">
-                      <dt class="w-36 shrink-0 text-[var(--color-muted)]">Nomor Kamar</dt>
+                      <dt class="w-28 shrink-0 text-[var(--color-muted)] sm:w-36">Nomor/ID Kamar</dt>
                       <span class="text-[var(--color-muted)]">:</span>
                       <dd id="sewa-nomor" class="font-semibold text-[var(--color-ink)]">—</dd>
                     </div>
                     <div class="flex items-baseline gap-2">
-                      <dt class="w-36 shrink-0 text-[var(--color-muted)]">Harga Sewa</dt>
+                      <dt class="w-28 shrink-0 text-[var(--color-muted)] sm:w-36">Harga Sewa</dt>
                       <span class="text-[var(--color-muted)]">:</span>
                       <dd id="sewa-harga" class="font-semibold text-[var(--color-primary)]">—</dd>
                     </div>
                     <div class="flex items-baseline gap-2">
-                      <dt class="w-36 shrink-0 text-[var(--color-muted)]">Periode Penyewa</dt>
+                      <dt class="w-28 shrink-0 text-[var(--color-muted)] sm:w-36">Periode Penyewa</dt>
                       <span class="text-[var(--color-muted)]">:</span>
                       <dd id="sewa-periode" class="font-semibold text-[var(--color-primary)]">—</dd>
                     </div>
                     <div class="flex items-center gap-2 pt-0.5">
-                      <dt class="w-36 shrink-0 text-[var(--color-muted)]">Status</dt>
+                      <dt class="w-28 shrink-0 text-[var(--color-muted)] sm:w-36">Status</dt>
                       <span class="text-[var(--color-muted)]">:</span>
                       <dd id="sewa-status" class="font-semibold">—</dd>
                     </div>
@@ -210,18 +241,19 @@
       </div><!-- end grid -->
 
       <!-- Dialog Baca Pengumuman langsung dari Dashboard -->
-      <dialog id="dlg-pengumuman-dash" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-[var(--color-surface)] p-0 shadow-xl backdrop:bg-black/50">
-        <div class="p-6">
+      <dialog id="dlg-pengumuman-dash" class="penghuni-sheet m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-[var(--color-surface)] p-0 shadow-xl backdrop:bg-black/50">
+        <div class="p-5 sm:p-6">
+          <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--color-primary)]/20 sm:hidden" aria-hidden="true"></div>
           <div class="flex items-start justify-between gap-3">
             <div>
               <h3 id="dlg-p-judul" class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]"></h3>
               <p id="dlg-p-tanggal" class="mt-0.5 text-xs text-[var(--color-muted)]"></p>
             </div>
-            <button type="button" data-close aria-label="Tutup" class="rounded-lg p-1.5 hover:bg-black/5">
+            <button type="button" data-close aria-label="Tutup" class="penghuni-tap rounded-lg p-1.5 hover:bg-black/5">
               <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
           </div>
-          <div id="dlg-p-body" class="mt-4 space-y-3 text-sm leading-relaxed"></div>
+          <div id="dlg-p-body" class="mt-4 max-h-[60dvh] space-y-3 overflow-y-auto text-sm leading-relaxed"></div>
         </div>
       </dialog>
     </main>

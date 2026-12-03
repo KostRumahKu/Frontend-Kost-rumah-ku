@@ -338,6 +338,28 @@ $('kamar-track').addEventListener('transitionend', (e) => {
 $('btn-next').addEventListener('click', geserKanan);
 $('btn-prev').addEventListener('click', geserKiri);
 
+// Gesture swipe kiri/kanan pada slider kamar & galeri foto modal (mobile)
+function pasangSwipeHorizontal(el, onKiri, onKanan) {
+  if (!el) return;
+  let sx = 0;
+  let sy = 0;
+  el.addEventListener('touchstart', (e) => {
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) onKanan();
+      else onKiri();
+    }
+  }, { passive: true });
+}
+
+pasangSwipeHorizontal($('slider-viewport'), geserKiri, geserKanan);
+pasangSwipeHorizontal($('dlg-main-img')?.parentElement, () => $('dlg-img-prev')?.click(), () => $('dlg-img-next')?.click());
+
 window.addEventListener('resize', () => {
   slideIdx = ((slideIdx % Math.max(1, daftarTipe.length)) + Math.max(1, daftarTipe.length)) % Math.max(1, daftarTipe.length);
   setTrackOffset(slideIdx, false);

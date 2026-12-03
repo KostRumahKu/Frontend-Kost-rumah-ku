@@ -78,18 +78,22 @@
             </div>
 
             <!-- Detail Alamat -->
-            <dl class="space-y-2.5 rounded-xl bg-[var(--color-cream)]/60 p-4 text-sm">
-              <div class="flex items-baseline gap-2">
-                <dt class="w-28 shrink-0 text-[var(--color-muted)]">Alamat</dt>
-                <span class="text-[var(--color-muted)]">:</span>
-                <dd class="font-medium leading-relaxed text-[var(--color-ink)]">
-                  Jl. Kober No.15, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424
-                </dd>
+            <dl class="space-y-3 rounded-xl bg-[var(--color-cream)]/60 p-4 text-sm">
+              <div class="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                <div class="min-w-0 flex-1">
+                  <dt class="text-xs text-[var(--color-muted)]">Alamat</dt>
+                  <dd class="mt-0.5 font-medium leading-relaxed text-[var(--color-ink)]">
+                    Jl. Kober No.15, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424
+                  </dd>
+                </div>
+                <button type="button" data-copy="Jl. Kober No.15, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424"
+                  class="penghuni-tap w-fit shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-white px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]">
+                  Salin Alamat
+                </button>
               </div>
-              <div class="flex items-baseline gap-2">
-                <dt class="w-28 shrink-0 text-[var(--color-muted)]">Jam Layanan</dt>
-                <span class="text-[var(--color-muted)]">:</span>
-                <dd class="font-medium text-[var(--color-ink)]">Setiap Hari, 08.00 – 21.00 WIB</dd>
+              <div class="border-t border-[var(--color-primary)]/10 pt-2.5">
+                <dt class="text-xs text-[var(--color-muted)]">Jam Layanan</dt>
+                <dd class="mt-0.5 font-medium text-[var(--color-ink)]">Setiap Hari, 08.00 – 21.00 WIB</dd>
               </div>
             </dl>
           </div>

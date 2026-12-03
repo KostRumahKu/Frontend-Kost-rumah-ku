@@ -19,8 +19,12 @@ function init() {
     btn.addEventListener('click', () => {
       navigator.clipboard?.writeText(btn.dataset.copy ?? '');
       const awal = btn.textContent;
-      btn.textContent = 'Disalin';
-      setTimeout(() => { btn.textContent = awal; }, 1500);
+      btn.textContent = 'Disalin ✓';
+      btn.classList.add('border-green-300', 'bg-green-50', 'text-green-700');
+      setTimeout(() => {
+        btn.textContent = awal;
+        btn.classList.remove('border-green-300', 'bg-green-50', 'text-green-700');
+      }, 1500);
     });
   });
 
@@ -77,6 +81,7 @@ async function muatPeraturan() {
     }));
 
     listEl.classList.remove('hidden');
+    listEl.classList.add('grid');
   } catch {
     skeleton.classList.add('hidden');
     kosongEl.classList.remove('hidden');

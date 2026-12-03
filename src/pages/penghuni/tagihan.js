@@ -8,10 +8,8 @@ import {
   generateTagihanPdf,
 } from '../../services/penyewa-service.js';
 
-const sesi = requireRole('penyewa');
-if (sesi) init();
-
 let semuaTagihan = [];
+let filterRiwayat = 'semua';
 
 function init() {
   mountPenghuniNav({
@@ -27,8 +25,19 @@ function init() {
   $('btn-ajukan').addEventListener('click', (e) => ajukanTagihanBaru(e.currentTarget));
   $('btn-ajukan-kosong').addEventListener('click', (e) => ajukanTagihanBaru(e.currentTarget));
 
+  document.querySelectorAll('#riwayat-filter-tabs [data-riwayat-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filterRiwayat = btn.dataset.riwayatFilter ?? 'semua';
+      perbaruiFilterTabs();
+      renderRiwayat();
+    });
+  });
+
   muatTagihan();
 }
+
+const sesi = requireRole('penyewa');
+if (sesi) init();
 
 function formatTanggal(iso) {
   if (!iso) return '-';
@@ -120,9 +129,32 @@ const sedangMenunggu = (status) => {
   return ['menunggu-konfirmasi', 'menunggu-verifikasi', 'menunggu'].includes(s);
 };
 
-function statusBadge(status) {
-  const key = normalStatus(status);
-  const s = STATUS_MAP[key] ?? { label: status ?? '-', pill: 'bg-stone-100 text-stone-600' };
+function sudahLewatJatuhTempo(iso) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const awalHariIni = new Date();
+  awalHariIni.setHours(0, 0, 0, 0);
+  const batasTempo = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return batasTempo < awalHariIni;
+}
+
+function statusEfektif(t) {
+  const key = normalStatus(t?.status);
+  if (key === 'terlambat' && sudahLewatJatuhTempo(t?.['tanggal-jatuh-tempo']) === false) {
+    return 'belum-bayar';
+  }
+  return key;
+}
+
+function statusBadge(tagihanAtauStatus) {
+  const key = typeof tagihanAtauStatus === 'object' && tagihanAtauStatus !== null
+    ? statusEfektif(tagihanAtauStatus)
+    : normalStatus(tagihanAtauStatus);
+  const rawLabel = typeof tagihanAtauStatus === 'object' && tagihanAtauStatus !== null
+    ? tagihanAtauStatus.status
+    : tagihanAtauStatus;
+  const s = STATUS_MAP[key] ?? { label: rawLabel ?? '-', pill: 'bg-stone-100 text-stone-600' };
   const el = document.createElement('span');
   el.className   = `inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${s.pill}`;
   el.textContent = s.label;
@@ -180,7 +212,7 @@ async function muatTagihan() {
     $('tidak-ada-tagihan').classList.add('hidden');
 
     if (tagihanAktif) {
-      const key = normalStatus(tagihanAktif.status);
+      const key = statusEfektif(tagihanAktif);
       const s = STATUS_MAP[key] ?? { label: tagihanAktif.status ?? '-', box: 'border-stone-300 bg-stone-50 text-stone-700' };
       const isBulanIni = cocokBulanIni(tagihanAktif['bulan-tagihan']);
 
@@ -219,76 +251,161 @@ async function muatTagihan() {
     }
 
     // ── Riwayat ───────────────────────────────────────────────────────────────
-    if (semuaTagihan.length === 0) {
-      $('tabel-riwayat').classList.add('hidden');
-      $('riwayat-kosong').classList.remove('hidden');
-      return;
-    }
-
-    $('riwayat-kosong').classList.add('hidden');
-    const tbody = $('tbody-riwayat');
-    tbody.replaceChildren();
-
-    semuaTagihan.forEach((t) => {
-      const tr = document.createElement('tr');
-      tr.className = 'transition-colors hover:bg-[var(--color-cream)]/50';
-
-      const cells = [
-        { text: t['bulan-tagihan'] ?? '-',               cls: 'font-medium' },
-        { text: formatRupiah(t['jumlah-tagihan']),       cls: 'font-semibold text-[var(--color-primary)] whitespace-nowrap' },
-        { text: formatTanggal(t['tanggal-jatuh-tempo']), cls: 'text-[var(--color-muted)] whitespace-nowrap' },
-      ];
-
-      cells.forEach(({ text, cls }) => {
-        const td = document.createElement('td');
-        td.className   = `px-6 py-4 text-sm ${cls}`;
-        td.textContent = text;
-        tr.append(td);
-      });
-
-      const tdStatus = document.createElement('td');
-      tdStatus.className = 'px-6 py-4';
-      tdStatus.append(statusBadge(t.status));
-      tr.append(tdStatus);
-
-      const tdAksi = document.createElement('td');
-      tdAksi.className = 'px-6 py-4';
-      const aksiWrap = document.createElement('div');
-      aksiWrap.className = 'flex flex-wrap items-center gap-1.5';
-
-      if (bisaDibayar(t.status)) {
-        const aBayar = document.createElement('a');
-        aBayar.href = urlPembayaran(t);
-        aBayar.className = 'rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)]';
-        aBayar.textContent = 'Bayar';
-        aksiWrap.append(aBayar);
-      }
-
-      const btnDetail = document.createElement('button');
-      btnDetail.type        = 'button';
-      btnDetail.className   = 'rounded-lg border border-[var(--color-primary)]/30 bg-transparent px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/10';
-      btnDetail.textContent = 'Detail';
-      btnDetail.addEventListener('click', () => bukaDetail(t));
-
-      const btnPdf = document.createElement('button');
-      btnPdf.type        = 'button';
-      btnPdf.className   = 'rounded-lg border border-[var(--color-primary)]/30 bg-transparent px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/10 disabled:opacity-50';
-      btnPdf.textContent = 'PDF';
-      btnPdf.addEventListener('click', () => unduhPdf(t, btnPdf, false));
-
-      aksiWrap.append(btnDetail, btnPdf);
-      tdAksi.append(aksiWrap);
-      tr.append(tdAksi);
-
-      tbody.append(tr);
-    });
-
-    $('tabel-riwayat').classList.remove('hidden');
+    perbaruiFilterTabs();
+    renderRiwayat();
   } catch (err) {
     $('skeleton-bulan-ini').classList.add('hidden');
     $('skeleton-riwayat').classList.add('hidden');
     tampilPesan('error', err.message);
   }
+}
+
+function perbaruiFilterTabs() {
+  document.querySelectorAll('#riwayat-filter-tabs [data-riwayat-filter]').forEach((btn) => {
+    const aktif = btn.dataset.riwayatFilter === filterRiwayat;
+    btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
+    btn.className = aktif
+      ? 'penghuni-tap shrink-0 rounded-full bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-cream)] transition-all active:scale-95'
+      : 'penghuni-tap shrink-0 rounded-full bg-[var(--color-cream)]/70 px-3.5 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
+  });
+}
+
+function renderRiwayat() {
+  const tersaring = semuaTagihan.filter((t) => {
+    if (filterRiwayat === 'belum') return bisaDibayar(t.status) || sedangMenunggu(t.status);
+    if (filterRiwayat === 'lunas') return sudahLunas(t.status);
+    return true;
+  });
+
+  if (tersaring.length === 0) {
+    $('tabel-riwayat').classList.add('hidden');
+    $('riwayat-kosong').textContent = semuaTagihan.length === 0
+      ? 'Belum ada riwayat tagihan.'
+      : 'Tidak ada tagihan pada kategori ini.';
+    $('riwayat-kosong').classList.remove('hidden');
+    return;
+  }
+
+  $('riwayat-kosong').classList.add('hidden');
+
+  // 1. Kartu interaktif untuk mobile (< sm)
+  const listMobile = $('list-riwayat-mobile');
+  if (listMobile) {
+    listMobile.replaceChildren(...tersaring.map((t) => {
+      const card = document.createElement('article');
+      card.className = 'penghuni-tap p-4 transition-colors active:bg-[var(--color-cream)]/60';
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('a, button')) return;
+        bukaDetail(t);
+      });
+
+      const top = document.createElement('div');
+      top.className = 'flex items-start justify-between gap-2';
+
+      const left = document.createElement('div');
+      left.className = 'min-w-0';
+      const periode = document.createElement('p');
+      periode.className = 'text-sm font-semibold text-[var(--color-ink)]';
+      periode.textContent = t['bulan-tagihan'] ?? '-';
+      const jatuh = document.createElement('p');
+      jatuh.className = 'mt-0.5 text-xs text-[var(--color-muted)]';
+      jatuh.textContent = `Jatuh tempo ${formatTanggal(t['tanggal-jatuh-tempo'])}`;
+      left.append(periode, jatuh);
+
+      top.append(left, statusBadge(t));
+
+      const nominal = document.createElement('p');
+      nominal.className = 'mt-2.5 text-lg font-bold text-[var(--color-primary)]';
+      nominal.textContent = formatRupiah(t['jumlah-tagihan']);
+
+      const aksi = document.createElement('div');
+      aksi.className = 'mt-3 flex items-center gap-2';
+
+      if (bisaDibayar(t.status)) {
+        const aBayar = document.createElement('a');
+        aBayar.href = urlPembayaran(t);
+        aBayar.className = 'penghuni-tap flex-1 rounded-xl bg-[var(--color-primary)] px-3 py-2 text-center text-xs font-semibold text-[var(--color-cream)] transition-all active:scale-95 hover:bg-[var(--color-primary-dark)]';
+        aBayar.textContent = 'Bayar';
+        aksi.append(aBayar);
+      }
+
+      const btnDetail = document.createElement('button');
+      btnDetail.type = 'button';
+      btnDetail.className = 'penghuni-tap flex-1 rounded-xl border border-[var(--color-primary)]/25 bg-[var(--color-cream)]/40 px-3 py-2 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95';
+      btnDetail.textContent = 'Detail';
+      btnDetail.addEventListener('click', () => bukaDetail(t));
+
+      const btnPdf = document.createElement('button');
+      btnPdf.type = 'button';
+      btnPdf.className = 'penghuni-tap rounded-xl border border-[var(--color-primary)]/25 bg-transparent px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 disabled:opacity-50';
+      btnPdf.textContent = 'PDF';
+      btnPdf.addEventListener('click', () => unduhPdf(t, btnPdf, false));
+
+      aksi.append(btnDetail, btnPdf);
+      card.append(top, nominal, aksi);
+      return card;
+    }));
+  }
+
+  // 2. Tabel untuk tablet & desktop (>= sm)
+  const tbody = $('tbody-riwayat');
+  tbody.replaceChildren();
+
+  tersaring.forEach((t) => {
+    const tr = document.createElement('tr');
+    tr.className = 'transition-colors hover:bg-[var(--color-cream)]/50';
+
+    const cells = [
+      { text: t['bulan-tagihan'] ?? '-',               cls: 'font-medium' },
+      { text: formatRupiah(t['jumlah-tagihan']),       cls: 'font-semibold text-[var(--color-primary)] whitespace-nowrap' },
+      { text: formatTanggal(t['tanggal-jatuh-tempo']), cls: 'text-[var(--color-muted)] whitespace-nowrap' },
+    ];
+
+    cells.forEach(({ text, cls }) => {
+      const td = document.createElement('td');
+      td.className   = `px-6 py-4 text-sm ${cls}`;
+      td.textContent = text;
+      tr.append(td);
+    });
+
+    const tdStatus = document.createElement('td');
+    tdStatus.className = 'px-6 py-4';
+    tdStatus.append(statusBadge(t));
+    tr.append(tdStatus);
+
+    const tdAksi = document.createElement('td');
+    tdAksi.className = 'px-6 py-4';
+    const aksiWrap = document.createElement('div');
+    aksiWrap.className = 'flex flex-wrap items-center gap-1.5';
+
+    if (bisaDibayar(t.status)) {
+      const aBayar = document.createElement('a');
+      aBayar.href = urlPembayaran(t);
+      aBayar.className = 'rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)]';
+      aBayar.textContent = 'Bayar';
+      aksiWrap.append(aBayar);
+    }
+
+    const btnDetail = document.createElement('button');
+    btnDetail.type        = 'button';
+    btnDetail.className   = 'rounded-lg border border-[var(--color-primary)]/30 bg-transparent px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/10';
+    btnDetail.textContent = 'Detail';
+    btnDetail.addEventListener('click', () => bukaDetail(t));
+
+    const btnPdf = document.createElement('button');
+    btnPdf.type        = 'button';
+    btnPdf.className   = 'rounded-lg border border-[var(--color-primary)]/30 bg-transparent px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/10 disabled:opacity-50';
+    btnPdf.textContent = 'PDF';
+    btnPdf.addEventListener('click', () => unduhPdf(t, btnPdf, false));
+
+    aksiWrap.append(btnDetail, btnPdf);
+    tdAksi.append(aksiWrap);
+    tr.append(tdAksi);
+
+    tbody.append(tr);
+  });
+
+  $('tabel-riwayat').classList.remove('hidden');
 }
 
 // ── Trigger Ajukan Tagihan (generate tagihan bulan depan langsung di tabel) ──
@@ -415,7 +532,7 @@ function bukaDetail(t) {
   const dtStatus = document.createElement('dt');
   dtStatus.className   = 'text-sm text-[var(--color-muted)]';
   dtStatus.textContent = 'Status';
-  wrapStatus.append(dtStatus, statusBadge(t.status));
+  wrapStatus.append(dtStatus, statusBadge(t));
   dl.append(wrapStatus);
   body.append(dl);
 

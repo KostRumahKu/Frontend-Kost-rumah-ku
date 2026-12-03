@@ -23,11 +23,45 @@ function init(sesi) {
 
   $('logout-mobile').addEventListener('click', logout);
   pasangDialog($('dlg-pengumuman-dash'));
+  pasangIndikatorCarousel();
 
   updateSapaan(sesi.nama);
 
   muatDashboard();
   muatPengumuman();
+}
+
+function pasangIndikatorCarousel() {
+  const track = $('dash-stat-carousel');
+  const dotsWrap = $('dash-stat-dots');
+  if (!track || !dotsWrap) return;
+
+  const dots = [...dotsWrap.querySelectorAll('[data-dot]')];
+  const cards = [...track.children];
+  let raf = 0;
+
+  const updateDots = () => {
+    raf = 0;
+    const center = track.scrollLeft + track.clientWidth / 2;
+    let aktifIdx = 0;
+    let jarakMin = Infinity;
+    cards.forEach((card, idx) => {
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const d = Math.abs(cardCenter - center);
+      if (d < jarakMin) { jarakMin = d; aktifIdx = idx; }
+    });
+    dots.forEach((dot, idx) => {
+      const aktif = idx === aktifIdx;
+      dot.classList.toggle('w-5', aktif);
+      dot.classList.toggle('w-1.5', !aktif);
+      dot.classList.toggle('bg-[var(--color-primary)]', aktif);
+      dot.classList.toggle('bg-[var(--color-primary)]/25', !aktif);
+    });
+  };
+
+  track.addEventListener('scroll', () => {
+    if (!raf) raf = window.requestAnimationFrame(updateDots);
+  }, { passive: true });
 }
 
 function updateSapaan(nama) {

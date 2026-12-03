@@ -1,7 +1,7 @@
 import { mountPenghuniNav } from '../../components/penghuni-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { formatRupiah } from '../../utils/format.js';
-import { $, tampilPesan, urlAman, formatTanggalSaja } from '../../utils/dom.js';
+import { $, tampilPesan, urlAman, formatTanggalSaja, pasangDialog } from '../../utils/dom.js';
 import { apiFetch } from '../../services/api.js';
 import {
   getDashboardPenyewa,
@@ -22,6 +22,8 @@ function init() {
     onLogout:  logout,
   });
   $('logout-mobile').addEventListener('click', logout);
+  pasangDialog($('dlg-foto-kamar'));
+  pasangMobileTabs();
 
   const todayIso = new Date().toISOString().slice(0, 10);
   $('p-tanggal').min = todayIso;
@@ -31,6 +33,39 @@ function init() {
 
   muatKamar();
   muatPengajuan();
+}
+
+function pasangMobileTabs() {
+  const tabs = document.querySelectorAll('#kamarku-mobile-tabs [data-kamar-tab]');
+  const panelInfo = $('panel-kamar-info');
+  const panelPengajuan = $('panel-kamar-pengajuan');
+  if (!tabs.length || !panelInfo || !panelPengajuan) return;
+
+  const setTab = (aktif) => {
+    const isInfo = aktif === 'info';
+    panelInfo.classList.toggle('hidden', !isInfo);
+    panelPengajuan.classList.toggle('hidden', isInfo);
+    panelPengajuan.classList.toggle('grid', !isInfo);
+
+    tabs.forEach((btn) => {
+      const selected = btn.dataset.kamarTab === aktif;
+      btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+      btn.className = selected
+        ? 'penghuni-tap inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all active:scale-95'
+        : 'penghuni-tap inline-flex items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 py-2 text-xs font-medium text-[var(--color-primary)] transition-all active:scale-95';
+      const badge = btn.querySelector('#badge-jml-pengajuan');
+      if (badge) {
+        badge.classList.toggle('bg-[var(--color-cream)]/20', selected);
+        badge.classList.toggle('text-[var(--color-cream)]', selected);
+        badge.classList.toggle('bg-[var(--color-primary)]/15', !selected);
+        badge.classList.toggle('text-[var(--color-primary)]', !selected);
+      }
+    });
+  };
+
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => setTab(btn.dataset.kamarTab));
+  });
 }
 
 function formatTanggalSingkat(iso) {
@@ -316,6 +351,12 @@ async function muatKamar() {
 
     if (fotos.length > 0) {
       fotoImg.src = fotos[0];
+      fotoImg.classList.add('cursor-zoom-in');
+      fotoImg.addEventListener('click', () => {
+        if (!fotoImg.src) return;
+        $('dlg-foto-kamar-img').src = fotoImg.src;
+        $('dlg-foto-kamar').showModal();
+      });
       fotoImg.onerror = () => {
         fotoWrap.classList.add('hidden');
         fotoPh.classList.replace('hidden', 'flex');
@@ -324,18 +365,29 @@ async function muatKamar() {
 
       if (fotos.length > 1) {
         const thumbs = $('kamar-galeri-thumbs');
-        thumbs.replaceChildren(...fotos.slice(0, 4).map((url) => {
+        const thumbButtons = fotos.slice(0, 4).map((url, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'h-12 overflow-hidden rounded-lg border border-[var(--color-primary)]/20 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]';
+          btn.className = idx === 0
+            ? 'penghuni-tap h-12 overflow-hidden rounded-lg border-2 border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/25 transition-all'
+            : 'penghuni-tap h-12 overflow-hidden rounded-lg border border-[var(--color-primary)]/20 opacity-80 transition-all hover:opacity-100';
           const img = document.createElement('img');
           img.src = url;
-          img.alt = 'Thumbnail kamar';
+          img.alt = `Thumbnail kamar ${idx + 1}`;
           img.className = 'h-full w-full object-cover';
           btn.append(img);
-          btn.addEventListener('click', () => { fotoImg.src = url; });
+          btn.addEventListener('click', () => {
+            fotoImg.src = url;
+            thumbButtons.forEach((b, i) => {
+              const aktif = i === idx;
+              b.className = aktif
+                ? 'penghuni-tap h-12 overflow-hidden rounded-lg border-2 border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/25 transition-all'
+                : 'penghuni-tap h-12 overflow-hidden rounded-lg border border-[var(--color-primary)]/20 opacity-80 transition-all hover:opacity-100';
+            });
+          });
           return btn;
-        }));
+        });
+        thumbs.replaceChildren(...thumbButtons);
         thumbs.classList.replace('hidden', 'grid');
       }
     } else {
@@ -407,6 +459,12 @@ async function muatPengajuan() {
     const data = await getPengajuan();
     const list = extractList(data, ['pengajuan', 'riwayat', 'daftar', 'items', 'data']);
     skeleton.classList.add('hidden');
+
+    const badgeJml = $('badge-jml-pengajuan');
+    if (badgeJml) {
+      badgeJml.textContent = String(list.length);
+      badgeJml.classList.toggle('hidden', list.length === 0);
+    }
 
     if (list.length === 0) {
       listEl.classList.add('hidden');

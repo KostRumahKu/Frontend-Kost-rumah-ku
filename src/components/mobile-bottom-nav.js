@@ -13,21 +13,23 @@ const variants = {
 };
 
 export const landingNavItems = [
-  { id: 'beranda', label: 'Beranda', icon: 'home', href: '/' },
-  { id: 'informasi', label: 'Informasi', icon: 'location', href: '/informasi' },
-  { id: 'testimoni', label: 'Testimoni', icon: 'testimonial', href: '/testimoni' },
-  { id: 'fasilitas', label: 'Fasilitas', icon: 'facilities', href: '/fasilitas' },
-  { id: 'akun', label: 'Akun', icon: 'account', href: '/auth/login' },
+  { id: 'beranda',   label: 'Beranda',   shortLabel: 'Beranda',   icon: 'home',        href: '/' },
+  { id: 'informasi', label: 'Informasi', shortLabel: 'Informasi', icon: 'location',    href: '/informasi' },
+  { id: 'testimoni', label: 'Testimoni', shortLabel: 'Testimoni', icon: 'testimonial', href: '/testimoni' },
+  { id: 'fasilitas', label: 'Fasilitas', shortLabel: 'Fasilitas', icon: 'facilities',  href: '/fasilitas' },
+  { id: 'akun',      label: 'Akun',      shortLabel: 'Akun',      icon: 'account',     href: '/auth/login' },
 ];
 
 function renderNav({ items, variant, variantName }) {
   const links = items.map((item) => {
-    const content = icon(item.icon ?? 'placeholder', 'mobile-bottom-nav__icon');
-    const common = `data-nav-id="${item.id}" aria-label="${item.label}" class="mobile-bottom-nav__item"`;
+    const svg = icon(item.icon ?? 'placeholder', 'mobile-bottom-nav__icon');
+    const teks = item.shortLabel ?? item.label;
+    const labelHtml = `<span class="mobile-bottom-nav__label">${teks}</span>`;
+    const common = `data-nav-id="${item.id}" aria-label="${item.label}" title="${item.label}" class="mobile-bottom-nav__item"`;
 
     return item.href
-      ? `<a href="${item.href}" ${common}>${content}</a>`
-      : `<button type="button" ${common}>${content}</button>`;
+      ? `<a href="${item.href}" ${common}>${svg}${labelHtml}</a>`
+      : `<button type="button" ${common}>${svg}${labelHtml}</button>`;
   }).join('');
 
   return `
@@ -68,8 +70,9 @@ export function mountMobileBottomNav({
     scrollFrame = window.requestAnimationFrame(() => {
       scrollFrame = 0;
       const currentY = Math.max(0, window.scrollY);
+      const maxY = document.documentElement.scrollHeight - window.innerHeight;
       const distance = currentY - lastScrollY;
-      if (currentY <= 24) setVisible(true);
+      if (currentY <= 24 || (maxY > 0 && currentY >= maxY - 24)) setVisible(true);
       else if (distance > 8) setVisible(false);
       else if (distance < -8) setVisible(true);
       if (Math.abs(distance) > 8) lastScrollY = currentY;
