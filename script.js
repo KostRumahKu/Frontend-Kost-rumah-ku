@@ -201,6 +201,8 @@ app.get("/booking/:id", (_req, res) =>
   res.sendFile(path.join(__dirname, "pages", "booking-detail.html")));
 app.get("/informasi", (_req, res) =>
   res.sendFile(path.join(__dirname, "pages", "informasi.html")));
+app.get("/testimoni", (_req, res) =>
+  res.redirect(302, "/#testimoni"));
 
 app.get("/auth/login",          (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "login.html")));
 app.get("/auth/admin-login",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "admin-login.html")));

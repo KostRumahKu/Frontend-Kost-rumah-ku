@@ -2,6 +2,7 @@ import { mountPenghuniNav } from '../../components/penghuni-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { formatRupiah } from '../../utils/format.js';
 import { $, tampilPesan, urlAman, pasangDialog } from '../../utils/dom.js';
+import { pasangSlidingPill } from '../../utils/sliding-pill.js';
 import {
   getTagihan,
   mintaTagihan,
@@ -10,6 +11,7 @@ import {
 
 let semuaTagihan = [];
 let filterRiwayat = 'semua';
+let filterPill = null;
 
 function init() {
   mountPenghuniNav({
@@ -25,10 +27,16 @@ function init() {
   $('btn-ajukan').addEventListener('click', (e) => ajukanTagihanBaru(e.currentTarget));
   $('btn-ajukan-kosong').addEventListener('click', (e) => ajukanTagihanBaru(e.currentTarget));
 
+  filterPill = pasangSlidingPill($('riwayat-filter-tabs'), {
+    itemSelector: '[data-riwayat-filter]',
+    pillClass: 'rounded-full bg-[var(--color-primary)] shadow-xs',
+  });
+  perbaruiFilterTabs(false);
+
   document.querySelectorAll('#riwayat-filter-tabs [data-riwayat-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       filterRiwayat = btn.dataset.riwayatFilter ?? 'semua';
-      perbaruiFilterTabs();
+      perbaruiFilterTabs(true);
       renderRiwayat();
     });
   });
@@ -251,7 +259,7 @@ async function muatTagihan() {
     }
 
     // ── Riwayat ───────────────────────────────────────────────────────────────
-    perbaruiFilterTabs();
+    perbaruiFilterTabs(false);
     renderRiwayat();
   } catch (err) {
     $('skeleton-bulan-ini').classList.add('hidden');
@@ -260,14 +268,17 @@ async function muatTagihan() {
   }
 }
 
-function perbaruiFilterTabs() {
+function perbaruiFilterTabs(animate = true) {
+  let aktifBtn = null;
   document.querySelectorAll('#riwayat-filter-tabs [data-riwayat-filter]').forEach((btn) => {
     const aktif = btn.dataset.riwayatFilter === filterRiwayat;
+    if (aktif) aktifBtn = btn;
     btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
     btn.className = aktif
-      ? 'penghuni-tap shrink-0 rounded-full bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-cream)] transition-all active:scale-95'
-      : 'penghuni-tap shrink-0 rounded-full bg-[var(--color-cream)]/70 px-3.5 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
+      ? 'penghuni-tap relative z-10 shrink-0 rounded-full bg-transparent px-3.5 py-1.5 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
+      : 'penghuni-tap relative z-10 shrink-0 rounded-full bg-transparent px-3.5 py-1.5 text-xs font-medium text-[var(--color-primary)]/80 transition-colors duration-200 active:scale-95 hover:text-[var(--color-primary)]';
   });
+  filterPill?.moveTo(aktifBtn, { animate });
 }
 
 function renderRiwayat() {

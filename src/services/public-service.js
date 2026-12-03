@@ -68,3 +68,22 @@ export async function getFasilitasKostPublik() {
   }
   return [];
 }
+
+// ── Review / Testimoni Penyewa Publik ─────────────────────────────────────────
+export async function getReviewPublik() {
+  const res = await fetch(`${API_BASE_URL()}/api/public/review`, {
+    headers: { Accept: 'application/json' },
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(json?.pesan ?? json?.message ?? 'Gagal memuat testimoni penghuni.');
+  }
+  const payload = json?.data ?? json;
+  if (Array.isArray(payload)) return payload;
+  if (payload && typeof payload === 'object') {
+    for (const k of ['review', 'reviews', 'testimoni', 'ulasan', 'daftar', 'items', 'list', 'data']) {
+      if (Array.isArray(payload[k])) return payload[k];
+    }
+  }
+  return [];
+}

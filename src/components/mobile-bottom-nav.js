@@ -1,4 +1,5 @@
 import { icon } from './icons.js';
+import { pasangSlidingPill } from '../utils/sliding-pill.js';
 
 const variants = {
   landing: {
@@ -13,11 +14,11 @@ const variants = {
 };
 
 export const landingNavItems = [
-  { id: 'beranda',   label: 'Beranda',   shortLabel: 'Beranda',   icon: 'home',        href: '/' },
-  { id: 'informasi', label: 'Informasi', shortLabel: 'Informasi', icon: 'location',    href: '/informasi' },
-  { id: 'testimoni', label: 'Testimoni', shortLabel: 'Testimoni', icon: 'testimonial', href: '/testimoni' },
-  { id: 'fasilitas', label: 'Fasilitas', shortLabel: 'Fasilitas', icon: 'facilities',  href: '/fasilitas' },
-  { id: 'akun',      label: 'Akun',      shortLabel: 'Akun',      icon: 'account',     href: '/auth/login' },
+  { id: 'beranda',   label: 'Beranda',   shortLabel: 'Beranda',   icon: 'home',       href: '/' },
+  { id: 'informasi', label: 'Informasi', shortLabel: 'Informasi', icon: 'location',   href: '/informasi' },
+  { id: 'kamar',     label: 'Kamar',     shortLabel: 'Kamar',     icon: 'rooms',      href: '/kamar' },
+  { id: 'fasilitas', label: 'Fasilitas', shortLabel: 'Fasilitas', icon: 'facilities', href: '/fasilitas' },
+  { id: 'akun',      label: 'Akun',      shortLabel: 'Akun',      icon: 'account',    href: '/auth/login' },
 ];
 
 function renderNav({ items, variant, variantName }) {
@@ -84,25 +85,45 @@ export function mountMobileBottomNav({
   nav.addEventListener('focusin', showOnFocus);
   window.requestAnimationFrame(() => setVisible(true));
 
-  function setActive(id) {
+  const storageKey = `mobile-bottom-prev-${variantName}`;
+  const slidingPill = pasangSlidingPill(nav, {
+    itemSelector: '[data-nav-id]',
+    pillClass: 'mobile-bottom-nav__pill',
+    storageKey,
+    getId: (el) => el.dataset.navId ?? '',
+  });
+
+  function setActive(id, { animate = true, fromId = null } = {}) {
+    let targetEl = null;
     nav.querySelectorAll('[data-nav-id]').forEach((el) => {
       const isActive = el.dataset.navId === id;
-      if (isActive) el.setAttribute('aria-current', 'page');
-      else el.removeAttribute('aria-current');
+      if (isActive) {
+        el.setAttribute('aria-current', 'page');
+        targetEl = el;
+      } else {
+        el.removeAttribute('aria-current');
+      }
     });
+    slidingPill.moveTo(targetEl, { animate, fromId });
   }
 
   nav.addEventListener('click', (event) => {
     const item = event.target.closest('[data-nav-id]');
     if (!item) return;
-    setActive(item.dataset.navId);
-    if (item.tagName === 'BUTTON') onSelect?.(item.dataset.navId);
+    // Untuk tombol non-link (in-page), geser pill langsung; untuk <a> biarkan storageKey tetap menyimpan halaman asal agar meluncur mulus saat halaman tujuan terbuka
+    if (item.tagName === 'BUTTON') {
+      setActive(item.dataset.navId, { animate: true });
+      onSelect?.(item.dataset.navId);
+    }
   });
 
-  setActive(active);
+  let prevId = null;
+  try { prevId = sessionStorage.getItem(storageKey); } catch { /* noop */ }
+  setActive(active, { animate: true, fromId: prevId });
   return {
     setActive,
     destroy() {
+      slidingPill.destroy();
       window.removeEventListener('scroll', handleScroll);
       nav.removeEventListener('focusin', showOnFocus);
       if (scrollFrame) window.cancelAnimationFrame(scrollFrame);

@@ -2,6 +2,7 @@ import { mountPenghuniNav } from '../../components/penghuni-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { formatRupiah } from '../../utils/format.js';
 import { $, tampilPesan, urlAman, formatTanggalSaja, pasangDialog } from '../../utils/dom.js';
+import { pasangSlidingPill } from '../../utils/sliding-pill.js';
 import { apiFetch } from '../../services/api.js';
 import {
   getDashboardPenyewa,
@@ -36,23 +37,31 @@ function init() {
 }
 
 function pasangMobileTabs() {
+  const wrap = $('kamarku-mobile-tabs');
   const tabs = document.querySelectorAll('#kamarku-mobile-tabs [data-kamar-tab]');
   const panelInfo = $('panel-kamar-info');
   const panelPengajuan = $('panel-kamar-pengajuan');
-  if (!tabs.length || !panelInfo || !panelPengajuan) return;
+  if (!wrap || !tabs.length || !panelInfo || !panelPengajuan) return;
 
-  const setTab = (aktif) => {
+  const pill = pasangSlidingPill(wrap, {
+    itemSelector: '[data-kamar-tab]',
+    pillClass: 'rounded-xl bg-[var(--color-primary)] shadow-xs',
+  });
+
+  const setTab = (aktif, animate = true) => {
     const isInfo = aktif === 'info';
     panelInfo.classList.toggle('hidden', !isInfo);
     panelPengajuan.classList.toggle('hidden', isInfo);
     panelPengajuan.classList.toggle('grid', !isInfo);
 
+    let aktifBtn = null;
     tabs.forEach((btn) => {
       const selected = btn.dataset.kamarTab === aktif;
+      if (selected) aktifBtn = btn;
       btn.setAttribute('aria-selected', selected ? 'true' : 'false');
       btn.className = selected
-        ? 'penghuni-tap inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all active:scale-95'
-        : 'penghuni-tap inline-flex items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 py-2 text-xs font-medium text-[var(--color-primary)] transition-all active:scale-95';
+        ? 'penghuni-tap relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 py-2 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
+        : 'penghuni-tap relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 py-2 text-xs font-medium text-[var(--color-primary)] transition-colors duration-200 active:scale-95';
       const badge = btn.querySelector('#badge-jml-pengajuan');
       if (badge) {
         badge.classList.toggle('bg-[var(--color-cream)]/20', selected);
@@ -61,10 +70,12 @@ function pasangMobileTabs() {
         badge.classList.toggle('text-[var(--color-primary)]', !selected);
       }
     });
+    pill.moveTo(aktifBtn, { animate });
   };
 
+  setTab('info', false);
   tabs.forEach((btn) => {
-    btn.addEventListener('click', () => setTab(btn.dataset.kamarTab));
+    btn.addEventListener('click', () => setTab(btn.dataset.kamarTab, true));
   });
 }
 

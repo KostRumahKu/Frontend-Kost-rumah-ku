@@ -266,85 +266,189 @@ function renderStepper(state) {
   const s2Done = state === 'menunggu-validasi' || state === 'disetujui';
   const s2Active = state === 'menunggu-pembayaran' || state === 'ditolak';
   const s3Done = state === 'disetujui';
-  const s3Active = state === 'menunggu-validasi' || state === 'dibatalkan';
+  const s3Active = state === 'menunggu-validasi';
+  const s3Cancelled = state === 'dibatalkan';
 
   const items = [
-    { num: '1', label: 'Booking Dibuat', done: s1Done, active: false },
-    { num: '2', label: state === 'ditolak' ? 'Unggah Ulang Bukti' : 'Pembayaran', done: s2Done, active: s2Active },
+    { num: '1', label: 'Booking Dibuat', done: s1Done, active: false, cancelled: false },
+    {
+      num: '2',
+      label: state === 'ditolak' ? 'Unggah Ulang' : 'Pembayaran',
+      done: s2Done,
+      active: s2Active,
+      cancelled: false,
+      ringColor: state === 'ditolak' ? 'text-red-600' : 'text-[var(--color-primary)]',
+      badgeCls: state === 'ditolak' ? 'bg-red-700 text-white' : 'bg-[var(--color-primary)] text-[var(--color-cream)]',
+    },
     {
       num: '3',
-      label: state === 'disetujui' ? 'Disetujui & Akun Aktif' : (state === 'dibatalkan' ? 'Dibatalkan' : 'Validasi Admin'),
+      label: state === 'disetujui' ? 'Akun Aktif' : (s3Cancelled ? 'Dibatalkan' : 'Validasi Admin'),
       done: s3Done,
       active: s3Active,
+      cancelled: s3Cancelled,
+      ringColor: 'text-blue-600',
+      badgeCls: 'bg-blue-700 text-white',
     },
   ];
 
-  stepsEl.replaceChildren(...items.map((st) => {
+  const nodes = [];
+  items.forEach((st, idx) => {
     const li = document.createElement('li');
     const isStrong = st.done || st.active;
-    li.className = `flex items-center gap-2.5 ${isStrong ? 'font-semibold text-[var(--color-primary)]' : 'text-[var(--color-muted)]'}`;
+    li.className = `flex shrink-0 items-center gap-2 ${isStrong ? 'font-semibold text-[var(--color-primary)]' : 'text-[var(--color-muted)]'}`;
+
+    const badgeWrap = document.createElement('span');
+    badgeWrap.className = 'relative flex h-9 w-9 shrink-0 items-center justify-center';
+
+    if (st.active) {
+      // Lingkaran loading halus berputar di sekeliling nomor step aktif
+      const ring = document.createElement('span');
+      ring.setAttribute('aria-hidden', 'true');
+      ring.className = `pointer-events-none absolute inset-0 ${st.ringColor}`;
+      ring.innerHTML =
+        '<svg class="workflow-ring-spin h-full w-full" viewBox="0 0 36 36" fill="none">' +
+        '<circle cx="18" cy="18" r="16" stroke="currentColor" stroke-opacity="0.18" stroke-width="2.25" />' +
+        '<circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="32 70" />' +
+        '</svg>';
+      badgeWrap.append(ring);
+    }
 
     const circle = document.createElement('span');
-    circle.className = st.done
-      ? 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-700 text-white'
-      : (st.active
-        ? 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-cream)]'
-        : 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-[var(--color-primary)]');
-    circle.textContent = st.done ? '✓' : st.num;
+    if (st.done) {
+      circle.className = 'workflow-check-pop flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-xs font-bold text-white shadow-xs';
+      circle.textContent = '✓';
+    } else if (st.active) {
+      circle.className = `flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold shadow-xs ${st.badgeCls}`;
+      circle.textContent = st.num;
+    } else if (st.cancelled) {
+      circle.className = 'flex h-7 w-7 items-center justify-center rounded-full bg-stone-500 text-xs font-bold text-white';
+      circle.textContent = '✕';
+    } else {
+      circle.className = 'flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-primary)]/20 bg-white text-xs font-semibold text-[var(--color-muted)]';
+      circle.textContent = st.num;
+    }
+
+    badgeWrap.append(circle);
 
     const text = document.createElement('span');
+    text.className = 'text-[11px] leading-tight sm:text-xs';
     text.textContent = st.label;
-    li.append(circle, text);
-    return li;
-  }));
+
+    li.append(badgeWrap, text);
+    nodes.push(li);
+
+    if (idx < items.length - 1) {
+      const nextStep = items[idx + 1];
+      const lineTrack = document.createElement('li');
+      lineTrack.setAttribute('aria-hidden', 'true');
+      lineTrack.className = 'relative h-1 flex-1 overflow-hidden rounded-full bg-[var(--color-primary)]/12';
+
+      if (st.done) {
+        const fill = document.createElement('span');
+        const sedangMenujuAktif = nextStep.active;
+        const fillBg = s3Done
+          ? 'bg-emerald-600'
+          : (nextStep.active && state === 'menunggu-validasi'
+            ? 'bg-blue-600'
+            : (nextStep.active && state === 'ditolak'
+              ? 'bg-red-600'
+              : 'bg-[var(--color-primary)]'));
+        fill.className = `workflow-line-fill relative block h-full w-full rounded-full ${fillBg} ${sedangMenujuAktif ? 'workflow-line-shimmer' : ''}`;
+        if (idx === 1 && s3Done) {
+          fill.style.animationDelay = '280ms';
+        }
+        lineTrack.append(fill);
+      }
+
+      nodes.push(lineTrack);
+    }
+  });
+
+  stepsEl.replaceChildren(...nodes);
 }
 
-function renderBanner(state, booking, info) {
+function renderBanner(state, booking, info, baruDibuat = false) {
   const banner = $('status-banner');
   const email = info?.email || 'email terdaftar';
   const catatan = booking?.['catatan-admin'] ?? booking?.catatanAdmin ?? '';
 
   const config = {
     'menunggu-pembayaran': {
-      cls: 'border-amber-300 bg-amber-50 text-amber-950',
-      judul: 'Pesanan Berhasil Dibuat — Silakan Lakukan Pembayaran',
-      isi: `Pilih rekening resmi di sebelah kanan, transfer sesuai total tagihan, lalu unggah bukti pembayaran. Jika perlu keluar dari web terlebih dahulu, kamu bisa membuka kembali halaman tagihan ini lewat tautan jalan pintas yang dikirim ke ${email}.`,
+      iconWrap: 'bg-[var(--color-primary)] text-[var(--color-cream)]',
+      iconSvg: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" /></svg>',
+      tag: baruDibuat ? 'Pesanan berhasil dibuat' : 'Langkah 2 dari 3',
+      tagCls: baruDibuat
+        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+        : 'bg-[var(--color-cream)] text-[var(--color-primary)] border-[var(--color-primary)]/15',
+      judul: 'Selesaikan Pembayaran Kamar',
+      isi: `Pilih rekening resmi di bawah, transfer sesuai total tagihan, lalu unggah bukti pembayaran. Tautan halaman ini juga sudah dikirim ke ${email} agar bisa dibuka kembali kapan saja.`,
     },
     'menunggu-validasi': {
-      cls: 'border-blue-300 bg-blue-50 text-blue-950',
-      judul: 'Bukti Pembayaran Diterima — Menunggu Validasi Admin',
-      isi: `Bukti pembayaranmu sedang diperiksa oleh admin. Kamu aman keluar dari halaman ini dan bisa mengecek status kapan saja melalui tautan jalan pintas di email ${email}.`,
+      iconWrap: 'bg-blue-700 text-white',
+      iconSvg: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>',
+      tag: 'Langkah 3 dari 3 • Verifikasi',
+      tagCls: 'bg-blue-50 text-blue-800 border-blue-200',
+      judul: 'Bukti Diterima, Menunggu Validasi Admin',
+      isi: `Bukti pembayaranmu sedang diperiksa oleh pengelola KostRumahKu. Kamu aman keluar dari halaman ini dan bisa mengecek status kapan saja lewat tautan di ${email}.`,
     },
     'disetujui': {
-      cls: 'border-green-300 bg-green-50 text-green-950',
-      judul: 'Pembayaran Disetujui — Akun Penghuni Sudah Aktif!',
-      isi: `Selamat! Pembayaran dan pesanan kamar kamu telah disetujui oleh admin. Silakan cek email kamu (${email}) di kotak masuk atau folder spam untuk melihat password login, lalu masuk ke halaman login.`,
+      iconWrap: 'bg-emerald-700 text-white',
+      iconSvg: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>',
+      tag: 'Selesai • Terverifikasi',
+      tagCls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      judul: 'Pembayaran Disetujui & Akun Penghuni Aktif',
+      isi: `Selamat bergabung di KostRumahKu! Silakan cek kotak masuk (atau folder spam) email ${email} untuk melihat password login akun penghunimu.`,
     },
     'ditolak': {
-      cls: 'border-red-300 bg-red-50 text-red-950',
-      judul: 'Bukti Pembayaran Ditolak — Kesempatan ke-2 Unggah Ulang',
+      iconWrap: 'bg-red-700 text-white',
+      iconSvg: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" /></svg>',
+      tag: 'Perlu Tindakan • Kesempatan ke-2',
+      tagCls: 'bg-red-50 text-red-800 border-red-200',
+      judul: 'Bukti Pembayaran Perlu Diunggah Ulang',
       isi: catatan && catatan !== '-'
-        ? `Alasan penolakan admin: "${catatan}". Silakan periksa kembali bukti transfer dan unggah ulang bukti pembayaran yang valid di sebelah kanan.`
-        : 'Bukti pembayaran sebelumnya ditolak oleh admin. Kamu diberikan kesempatan ke-2 untuk mengunggah ulang bukti pembayaran yang valid di sebelah kanan.',
+        ? `Catatan admin: "${catatan}". Silakan periksa kembali bukti transfer dan unggah ulang bukti pembayaran yang valid di sebelah kanan.`
+        : 'Bukti pembayaran sebelumnya ditolak oleh admin. Kamu diberikan kesempatan ke-2 untuk mengunggah ulang bukti pembayaran yang valid.',
     },
     'dibatalkan': {
-      cls: 'border-stone-300 bg-stone-100 text-stone-900',
+      iconWrap: 'bg-stone-600 text-white',
+      iconSvg: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>',
+      tag: 'Dibatalkan',
+      tagCls: 'bg-stone-100 text-stone-700 border-stone-200',
       judul: 'Pemesanan Dibatalkan',
       isi: catatan && catatan !== '-'
-        ? `Pemesanan ini telah dibatalkan (${catatan}). Jika kamu masih ingin menyewa kamar di KostRumahKu, silakan buat pemesanan baru.`
+        ? `Pemesanan ini telah dibatalkan (${catatan}). Jika masih ingin menyewa kamar di KostRumahKu, silakan buat pemesanan baru.`
         : 'Pemesanan ini telah dibatalkan. Jika kamu masih ingin menyewa kamar di KostRumahKu, silakan buat pemesanan baru.',
     },
   }[state];
 
-  banner.className = `rounded-2xl border p-5 shadow-sm ${config.cls}`;
+  banner.className = 'p-5 sm:p-6';
   banner.replaceChildren();
+
+  const row = document.createElement('div');
+  row.className = 'flex items-start gap-4';
+
+  const iconBox = document.createElement('div');
+  iconBox.className = `flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-xs ${config.iconWrap}`;
+  iconBox.innerHTML = config.iconSvg;
+
+  const content = document.createElement('div');
+  content.className = 'min-w-0 flex-1';
+
+  const tag = document.createElement('span');
+  tag.className = `inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${config.tagCls}`;
+  tag.textContent = baruDibuat && state === 'menunggu-pembayaran' ? `✓ ${config.tag}` : config.tag;
+
   const h = document.createElement('h2');
-  h.className = 'font-[family-name:var(--font-heading)] text-lg font-semibold';
+  h.className = 'mt-2 font-[family-name:var(--font-heading)] text-lg font-semibold leading-snug text-[var(--color-primary)] sm:text-xl';
   h.textContent = config.judul;
+
   const p = document.createElement('p');
-  p.className = 'mt-1 text-sm leading-relaxed opacity-90';
+  p.className = 'mt-1 text-sm leading-relaxed text-[var(--color-muted)]';
   p.textContent = config.isi;
-  banner.append(h, p);
+
+  content.append(tag, h, p);
+  row.append(iconBox, content);
+  banner.append(row);
 }
 
 function renderPanelKanan(state, booking, info) {
@@ -361,7 +465,7 @@ function renderPanelKanan(state, booking, info) {
       $('btn-kirim-bukti').textContent = 'Kirim Ulang Bukti Pembayaran';
     } else {
       $('upload-judul').textContent = 'Pembayaran & Unggah Bukti';
-      $('upload-sub').textContent = 'Transfer sesuai total tagihan ke salah satu rekening resmi berikut, lalu kirim URL foto bukti pembayaran.';
+      $('upload-sub').textContent = 'Transfer sesuai total tagihan ke salah satu rekening resmi berikut, lalu unggah foto bukti pembayaran.';
       $('btn-kirim-bukti').textContent = 'Kirim Bukti Pembayaran';
     }
 
@@ -657,7 +761,15 @@ async function muatDetailBooking(pesanSukses = '') {
       $('bukti-terunggah-box').classList.add('hidden');
     }
 
-    renderBanner(state, b, info);
+    let baruDibuat = false;
+    try {
+      if (sessionStorage.getItem(`booking-baru:${bookingId}`) === '1') {
+        sessionStorage.removeItem(`booking-baru:${bookingId}`);
+        baruDibuat = true;
+      }
+    } catch { /* abaikan */ }
+
+    renderBanner(state, b, info, baruDibuat);
     renderStepper(state);
     renderPanelKanan(state, b, info);
 
@@ -665,14 +777,6 @@ async function muatDetailBooking(pesanSukses = '') {
 
     if (pesanSukses) {
       tampilPesan('ok', pesanSukses);
-    } else {
-      // Tampilkan pesan sukses sekali jika baru saja redirect dari halaman pesan
-      try {
-        if (sessionStorage.getItem(`booking-baru:${bookingId}`) === '1') {
-          sessionStorage.removeItem(`booking-baru:${bookingId}`);
-          tampilPesan('ok', 'Pesanan berhasil dibuat! Silakan pilih rekening dan unggah bukti pembayaran.');
-        }
-      } catch { /* abaikan */ }
     }
   } catch (err) {
     $('booking-skeleton').classList.add('hidden');

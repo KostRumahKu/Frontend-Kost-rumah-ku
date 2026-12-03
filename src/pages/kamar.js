@@ -3,6 +3,7 @@ import { mountNavbar } from '../components/navbar.js';
 import { landingNavItems, mountMobileBottomNav } from '../components/mobile-bottom-nav.js';
 import { API_BASE_URL } from '../utils/config.js';
 import { $, pasangDialog } from '../utils/dom.js';
+import { pasangSlidingPill } from '../utils/sliding-pill.js';
 
 mountNavbar({
   topEl: $('top-nav'),
@@ -58,6 +59,7 @@ let daftarTipe = [];
 let slideIdx = 0;
 let isAnimating = false;
 let animTimer = null;
+let dotsPill = null;
 
 function formatHargaKartu(angka) {
   return `Rp ${new Intl.NumberFormat('id-ID').format(Number(angka || 0))}`;
@@ -250,7 +252,7 @@ function renderTrack() {
   slideIdx = 0;
   setTrackOffset(0, false);
   renderDots();
-  updateActiveDot();
+  updateActiveDot(false);
 }
 
 function getStepWidth() {
@@ -279,21 +281,30 @@ function renderDots() {
       if (isAnimating) return;
       slideIdx = i;
       setTrackOffset(slideIdx, true);
-      updateActiveDot();
+      updateActiveDot(true);
     });
     dots.append(btn);
   });
+
+  dotsPill?.destroy();
+  dotsPill = pasangSlidingPill(dots, {
+    itemSelector: 'button[role="tab"]',
+    pillClass: 'rounded-full bg-[var(--color-primary)] shadow-sm',
+  });
 }
 
-function updateActiveDot() {
+function updateActiveDot(animate = true) {
   const realIdx = ((slideIdx % daftarTipe.length) + daftarTipe.length) % daftarTipe.length;
-  $('slider-dots').querySelectorAll('button').forEach((btn, i) => {
+  let aktifBtn = null;
+  $('slider-dots').querySelectorAll('button[role="tab"]').forEach((btn, i) => {
     const aktif = i === realIdx;
+    if (aktif) aktifBtn = btn;
     btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
     btn.className = aktif
-      ? 'inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-[var(--color-primary)] px-5 font-[family-name:var(--font-body)] text-xs font-semibold leading-none tracking-[0.025em] text-[var(--color-cream)] shadow-sm transition-all duration-200 ease-out active:scale-[0.97]'
-      : 'inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-5 font-[family-name:var(--font-body)] text-xs font-medium leading-none tracking-[0.025em] text-[var(--color-primary)]/75 transition-all duration-200 ease-out hover:bg-[var(--color-cream)] hover:text-[var(--color-primary)] active:scale-[0.97]';
+      ? 'penghuni-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-5 font-[family-name:var(--font-body)] text-xs font-semibold leading-none tracking-[0.025em] text-[var(--color-cream)] transition-colors duration-200 ease-out active:scale-[0.97]'
+      : 'penghuni-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-5 font-[family-name:var(--font-body)] text-xs font-medium leading-none tracking-[0.025em] text-[var(--color-primary)]/75 transition-colors duration-200 ease-out hover:text-[var(--color-primary)] active:scale-[0.97]';
   });
+  dotsPill?.moveTo(aktifBtn, { animate });
 }
 
 function selesaiAnimasi() {

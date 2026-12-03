@@ -1,6 +1,10 @@
 // Navbar penyewa: sidebar collapsible (desktop) + bar melayang berkapsul & bottom sheet (mobile)
-const ICON_PATH   = '/public/icons';
-const STORAGE_KEY = 'penghuni-sidebar-collapsed';
+import { pasangSlidingPill } from '../utils/sliding-pill.js';
+
+const ICON_PATH       = '/public/icons';
+const STORAGE_KEY     = 'penghuni-sidebar-collapsed';
+const PREV_ACTIVE_KEY = 'penghuni-sidebar-prev-active';
+const PREV_BOTTOM_KEY = 'penghuni-bottom-prev-active';
 
 export const penghuniItems = [
   { id: 'dashboard',  label: 'Dashboard',      shortLabel: 'Beranda', icon: 'home.webp',      href: '/dashboard-penghuni',  desc: 'Ringkasan sewa & aktivitas' },
@@ -28,32 +32,36 @@ const iconPanahAtas =
 
 function renderSidebar({ items, brand }) {
   const links = items.map((i) => `
-    <li>
-      <a href="${i.href}" data-nav-id="${i.id}"
-        class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--color-cream)] transition-colors hover:bg-white/10 aria-[current=page]:bg-[var(--color-cream)] aria-[current=page]:text-[var(--color-primary)]">
-        <img src="${ICON_PATH}/${i.icon}" alt="" class="nav-icon h-5 w-5 shrink-0" style="filter:brightness(0) invert(1)" />
+    <li class="relative z-10">
+      <a href="${i.href}" data-nav-id="${i.id}" title="${i.label}"
+        class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--color-cream)]/90 transition-all duration-200 hover:bg-white/10 hover:text-[var(--color-cream)] active:scale-[0.98] aria-[current=page]:bg-transparent aria-[current=page]:font-semibold aria-[current=page]:text-[var(--color-primary)] aria-[current=page]:hover:bg-transparent">
+        <img src="${ICON_PATH}/${i.icon}" alt="" class="nav-icon h-5 w-5 shrink-0 transition-[filter] duration-200" style="filter:brightness(0) invert(1)" />
         <span class="nav-label truncate">${i.label}</span>
       </a>
     </li>`).join('');
 
   return `
     <div class="flex h-full flex-col bg-[var(--color-primary)] text-[var(--color-cream)]">
-      <div class="flex items-center justify-between px-4 py-4">
+      <div class="sidebar-header flex items-center justify-between border-b border-white/10 px-4 py-4">
         <a href="${brand.href}" class="brand-link flex items-center gap-2 font-[family-name:var(--font-heading)] text-lg font-semibold leading-tight overflow-hidden">
           ${logo}
           <span class="nav-label truncate">${brand.name}</span>
         </a>
-        <button type="button" data-toggle-sidebar aria-label="Tutup sidebar"
+        <button type="button" data-toggle-sidebar aria-label="Tutup sidebar" title="Tutup sidebar"
           class="ml-1 shrink-0 rounded-lg p-1.5 transition-colors hover:bg-white/10">
           ${iconChevron}
         </button>
       </div>
-      <nav aria-label="Menu penyewa" class="flex-1 px-2">
-        <ul class="space-y-0.5">${links}</ul>
+      <nav aria-label="Menu penyewa" class="sidebar-nav flex-1 overflow-y-auto px-3 py-3">
+        <ul class="sidebar-menu-list relative space-y-1">
+          ${links}
+          <li aria-hidden="true" data-sidebar-pill
+            class="pointer-events-none absolute inset-x-0 top-0 z-0 !mt-0 rounded-xl bg-[var(--color-cream)] opacity-0 shadow-xs will-change-transform"></li>
+        </ul>
       </nav>
-      <div class="px-2 pb-4">
-        <button type="button" data-logout
-          class="nav-link flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-white/10">
+      <div class="sidebar-footer border-t border-white/10 px-3 py-3.5">
+        <button type="button" data-logout title="Keluar"
+          class="nav-link flex w-full cursor-pointer items-center gap-3 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-left text-sm font-semibold text-[var(--color-cream)] transition-all duration-150 hover:border-red-300/40 hover:bg-red-500/20 hover:text-red-100 active:scale-[0.98]">
           ${iconKeluar}
           <span class="nav-label">Keluar</span>
         </button>
@@ -66,9 +74,9 @@ function renderBottom({ items }) {
   const lainnya = items.slice(4);
 
   const primaryLinks = utama.map((i) => `
-    <a href="${i.href}" data-nav-id="${i.id}" aria-label="${i.label}" title="${i.label}"
-      class="penghuni-tap flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-all duration-150 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:shadow-sm">
-      <img src="${ICON_PATH}/${i.icon}" alt="" class="bottom-nav-icon h-5 w-5 shrink-0" />
+    <a href="${i.href}" data-nav-id="${i.id}" data-bar-id="${i.id}" aria-label="${i.label}" title="${i.label}"
+      class="penghuni-tap relative z-10 flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-colors duration-200 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-transparent aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:hover:bg-transparent">
+      <img src="${ICON_PATH}/${i.icon}" alt="" class="bottom-nav-icon h-5 w-5 shrink-0 transition-[filter] duration-200" />
       <span class="max-w-full truncate text-[10px] font-semibold leading-tight">${i.shortLabel ?? i.label}</span>
     </a>`).join('');
 
@@ -139,8 +147,8 @@ function renderBottom({ items }) {
     <nav data-mobile-bar aria-label="Menu penyewa"
       class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex gap-1 rounded-full border border-white/40 bg-[var(--color-cream)]/70 p-1.5 shadow-lg backdrop-blur-md transition-all duration-250 ease-out">
       ${primaryLinks}
-      <button type="button" data-open-sheet aria-expanded="false" aria-controls="penghuni-more-sheet" aria-label="Menu lainnya" title="Menu lainnya"
-        class="penghuni-tap flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-all duration-150 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:shadow-sm">
+      <button type="button" data-open-sheet data-bar-id="menu" aria-expanded="false" aria-controls="penghuni-more-sheet" aria-label="Menu lainnya" title="Menu lainnya"
+        class="penghuni-tap relative z-10 flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-colors duration-200 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-transparent aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:hover:bg-transparent">
         ${iconMenuLainnya}
         <span class="max-w-full truncate text-[10px] font-semibold leading-tight">Menu</span>
       </button>
@@ -148,16 +156,34 @@ function renderBottom({ items }) {
 }
 
 function applyCollapsed(el, collapsed) {
+  const toggleBtn = el.querySelector('[data-toggle-sidebar]');
+  const navWrap   = el.querySelector('.sidebar-nav');
+  const footWrap  = el.querySelector('.sidebar-footer');
+
   if (collapsed) {
     el.classList.replace('w-60', 'w-16');
     el.querySelectorAll('.nav-label').forEach((n) => n.classList.add('hidden'));
+    el.querySelectorAll('.nav-link').forEach((n) => {
+      n.classList.add('justify-center', 'px-0');
+      n.classList.remove('px-3');
+    });
+    navWrap?.classList.replace('px-3', 'px-2');
+    footWrap?.classList.replace('px-3', 'px-2');
     el.querySelector('.chevron-icon')?.classList.add('rotate-180');
-    el.querySelector('[data-toggle-sidebar]')?.setAttribute('aria-label', 'Buka sidebar');
+    toggleBtn?.setAttribute('aria-label', 'Buka sidebar');
+    toggleBtn?.setAttribute('title', 'Buka sidebar');
   } else {
     el.classList.replace('w-16', 'w-60');
     el.querySelectorAll('.nav-label').forEach((n) => n.classList.remove('hidden'));
+    el.querySelectorAll('.nav-link').forEach((n) => {
+      n.classList.remove('justify-center', 'px-0');
+      n.classList.add('px-3');
+    });
+    navWrap?.classList.replace('px-2', 'px-3');
+    footWrap?.classList.replace('px-2', 'px-3');
     el.querySelector('.chevron-icon')?.classList.remove('rotate-180');
-    el.querySelector('[data-toggle-sidebar]')?.setAttribute('aria-label', 'Tutup sidebar');
+    toggleBtn?.setAttribute('aria-label', 'Tutup sidebar');
+    toggleBtn?.setAttribute('title', 'Tutup sidebar');
   }
 }
 
@@ -214,6 +240,20 @@ export function mountPenghuniNav({
 
   if (sheet && btnOpen && sheet.querySelector('[aria-current="page"]')) {
     btnOpen.setAttribute('aria-current', 'page');
+  }
+
+  // Animasi pill meluncur kiri–kanan pada bottom bar mobile
+  const activeBarEl = mobileBar?.querySelector('[data-bar-id][aria-current="page"]') ?? null;
+  const bottomPill = pasangSlidingPill(mobileBar, {
+    itemSelector: '[data-bar-id]',
+    pillClass: 'rounded-full bg-[var(--color-primary)] shadow-sm',
+    storageKey: PREV_BOTTOM_KEY,
+    getId: (el) => el.dataset.barId ?? '',
+  });
+  if (activeBarEl) {
+    let prevBarId = null;
+    try { prevBarId = sessionStorage.getItem(PREV_BOTTOM_KEY); } catch { /* noop */ }
+    bottomPill.moveTo(activeBarEl, { animate: true, fromId: prevBarId });
   }
 
   let sheetOpen = false;
@@ -340,9 +380,47 @@ export function mountPenghuniNav({
   applyCollapsed(sidebarEl, collapsed);
   sidebarEl.style.transition = 'width 200ms ease';
 
+  // Animasi pill aktif naik–turun dengan mulus di sidebar desktop
+  const pillEl   = sidebarEl.querySelector('[data-sidebar-pill]');
+  const activeEl = sidebarEl.querySelector(`[data-nav-id="${sidebarActive}"]`);
+
+  const posisikanPill = (targetEl, animate) => {
+    if (!pillEl || !targetEl) return;
+    const li = targetEl.closest('li');
+    if (!li) return;
+    pillEl.style.transition = animate
+      ? 'transform 360ms cubic-bezier(0.22, 1, 0.36, 1), height 240ms ease, opacity 180ms ease'
+      : 'none';
+    pillEl.style.height = `${li.offsetHeight}px`;
+    pillEl.style.transform = `translate3d(0, ${li.offsetTop}px, 0)`;
+    pillEl.style.opacity = '1';
+  };
+
+  if (pillEl && activeEl) {
+    let prevId = null;
+    try { prevId = sessionStorage.getItem(PREV_ACTIVE_KEY); } catch { /* noop */ }
+    const prevEl = prevId && prevId !== sidebarActive
+      ? sidebarEl.querySelector(`[data-nav-id="${prevId}"]`)
+      : null;
+
+    if (prevEl) {
+      // Mulai dari posisi menu sebelumnya, paksa layout flush, lalu meluncur mulus naik/turun
+      posisikanPill(prevEl, false);
+      void pillEl.getBoundingClientRect();
+      window.requestAnimationFrame(() => posisikanPill(activeEl, true));
+    } else {
+      posisikanPill(activeEl, false);
+    }
+
+    try { sessionStorage.setItem(PREV_ACTIVE_KEY, sidebarActive); } catch { /* noop */ }
+
+    window.addEventListener('resize', () => posisikanPill(activeEl, false), { passive: true });
+  }
+
   sidebarEl.querySelector('[data-toggle-sidebar]')?.addEventListener('click', () => {
     collapsed = !collapsed;
     localStorage.setItem(STORAGE_KEY, String(collapsed));
     applyCollapsed(sidebarEl, collapsed);
+    if (activeEl) posisikanPill(activeEl, false);
   });
 }

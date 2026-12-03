@@ -205,4 +205,47 @@
       transform: translateY(0);
     }
   }
+
+  /* ── Booking Workflow Stepper Animations ───────────────────────────────── */
+  .workflow-line-fill {
+    transform-origin: left center;
+    animation: workflow-line-grow 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .workflow-line-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 250, 241, 0.7) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: workflow-shimmer 2.1s ease-in-out infinite 650ms;
+  }
+
+  .workflow-ring-spin {
+    animation: workflow-spin 1.7s linear infinite;
+  }
+
+  .workflow-check-pop {
+    animation: workflow-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes workflow-line-grow {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  @keyframes workflow-shimmer {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(120%); }
+  }
+
+  @keyframes workflow-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  @keyframes workflow-pop {
+    from { transform: scale(0.75); opacity: 0.5; }
+    to   { transform: scale(1); opacity: 1; }
+  }
 }

@@ -2,10 +2,12 @@ import { mountPenghuniNav } from '../../components/penghuni-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { formatTanggal } from '../../utils/format.js';
 import { $, urlAman, pasangDialog } from '../../utils/dom.js';
+import { pasangSlidingPill } from '../../utils/sliding-pill.js';
 import { getPengumuman } from '../../services/penyewa-service.js';
 
 let daftarPengumuman = [];
 let filterAktif = 'aktif';
+let tabPill = null;
 
 const KATEGORI_STYLE = {
   pemeliharaan: 'bg-amber-100 text-amber-900',
@@ -241,14 +243,17 @@ function renderDaftar() {
   listEl.classList.add('grid');
 }
 
-function perbaruiTabAktif() {
+function perbaruiTabAktif(animate = true) {
+  let aktifBtn = null;
   document.querySelectorAll('#filter-tabs [data-filter]').forEach((btn) => {
     const aktif = btn.dataset.filter === filterAktif;
+    if (aktif) aktifBtn = btn;
     btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
     btn.className = aktif
-      ? 'penghuni-tap inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-[var(--color-primary)] px-4 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all duration-200 active:scale-95'
-      : 'penghuni-tap inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-medium text-[var(--color-primary)]/80 transition-all duration-200 active:scale-95 hover:bg-[var(--color-cream)] hover:text-[var(--color-primary)]';
+      ? 'penghuni-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
+      : 'penghuni-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-medium text-[var(--color-primary)]/80 transition-colors duration-200 active:scale-95 hover:text-[var(--color-primary)]';
   });
+  tabPill?.moveTo(aktifBtn, { animate });
 }
 
 async function muatPengumuman() {
@@ -288,11 +293,17 @@ function init() {
   $('logout-mobile').addEventListener('click', logout);
   pasangDialog($('dlg-pengumuman-detail'));
 
+  tabPill = pasangSlidingPill($('filter-tabs'), {
+    itemSelector: '[data-filter]',
+    pillClass: 'rounded-full bg-[var(--color-primary)] shadow-xs',
+  });
+  perbaruiTabAktif(false);
+
   document.querySelectorAll('#filter-tabs [data-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (filterAktif === btn.dataset.filter) return;
       filterAktif = btn.dataset.filter;
-      perbaruiTabAktif();
+      perbaruiTabAktif(true);
       muatPengumuman();
     });
   });

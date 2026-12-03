@@ -30,13 +30,13 @@
 
       <!-- Tab Segmented Khusus Mobile (< lg) -->
       <div id="kamarku-mobile-tabs" role="tablist" aria-label="Bagian Kamarku"
-        class="mb-4 grid grid-cols-2 gap-1 rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-1 shadow-xs lg:hidden">
+        class="relative mb-4 grid grid-cols-2 gap-1 rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-1 shadow-xs lg:hidden">
         <button type="button" role="tab" data-kamar-tab="info" aria-selected="true"
-          class="penghuni-tap rounded-xl bg-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all active:scale-95">
+          class="penghuni-tap relative z-10 rounded-xl bg-transparent px-3 py-2 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95">
           Info &amp; Fasilitas
         </button>
         <button type="button" role="tab" data-kamar-tab="pengajuan" aria-selected="false"
-          class="penghuni-tap inline-flex items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 py-2 text-xs font-medium text-[var(--color-primary)] transition-all active:scale-95">
+          class="penghuni-tap relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 py-2 text-xs font-medium text-[var(--color-primary)] transition-colors duration-200 active:scale-95">
           <span>Pengajuan</span>
           <span id="badge-jml-pengajuan" class="hidden rounded-full bg-[var(--color-primary)]/15 px-1.5 py-0.5 text-[10px] font-bold text-[var(--color-primary)]">0</span>
         </button>
