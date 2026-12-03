@@ -13,8 +13,20 @@ import {
   batalkanPengajuan,
 } from '../../services/penyewa-service.js';
 
+let idKamarSaatIni = '';
+
 const sesi = requireRole('penyewa');
 if (sesi) init();
+
+function sinkronInputKamarTujuan() {
+  const isPindah = $('p-jenis').value === 'pindah-kamar';
+  const wrap = $('wrap-p-kamar-tujuan');
+  const input = $('p-kamar-tujuan');
+  if (!wrap || !input) return;
+  wrap.classList.toggle('hidden', !isPindah);
+  input.required = isPindah;
+  if (!isPindah) input.value = '';
+}
 
 function init() {
   mountPenghuniNav({
@@ -30,6 +42,16 @@ function init() {
   const todayIso = new Date().toISOString().slice(0, 10);
   $('p-tanggal').min = todayIso;
   $('p-tanggal').value = todayIso;
+
+  sinkronInputKamarTujuan();
+  $('p-jenis').addEventListener('change', () => {
+    sinkronInputKamarTujuan();
+    $('pengajuan-form-error').classList.add('hidden');
+  });
+  $('p-kamar-tujuan').addEventListener('input', () => {
+    const cleaned = $('p-kamar-tujuan').value.replace(/\D/g, '').slice(0, 10);
+    if ($('p-kamar-tujuan').value !== cleaned) $('p-kamar-tujuan').value = cleaned;
+  });
 
   $('form-pengajuan').addEventListener('submit', kirimPengajuan);
   $('btn-kamar-ulang').addEventListener('click', () => {
@@ -417,6 +439,11 @@ async function muatKamar() {
 
     $('k-judul-besar').textContent = nomorKamar ? `Kamar ${nomorKamar}` : 'Kamar Kost';
     $('k-nomor').textContent       = nomorKamar ?? '-';
+    idKamarSaatIni = idKamarRaw !== null ? String(idKamarRaw).trim() : '';
+    const hintTujuan = $('p-kamar-tujuan-hint');
+    if (hintTujuan && (nomorKamar || idKamarSaatIni)) {
+      hintTujuan.textContent = `Kamarmu saat ini: Kamar ${nomorKamar ?? idKamarSaatIni}. Masukkan ID kamar tujuan yang berbeda.`;
+    }
     $('k-tipe').textContent        = tipeKamar ?? 'Standard';
     $('k-lantai').textContent      = lantai ? `Lantai ${lantai}` : '-';
     $('k-harga').textContent       = harga ? `${formatRupiah(harga)} / bulan` : '-';
@@ -472,6 +499,19 @@ const LABEL_JENIS = {
   'berhenti-sewa': 'Berhenti Sewa',
 };
 
+function getIdPengajuan(p) {
+  if (!p || typeof p !== 'object') return '';
+  return (
+    p._id ??
+    p.id ??
+    p['id-pengajuan'] ??
+    p.idPengajuan ??
+    p['id_pengajuan'] ??
+    p.pengajuanId ??
+    ''
+  );
+}
+
 async function muatPengajuan() {
   const skeleton = $('pengajuan-skeleton');
   const listEl   = $('pengajuan-list');
@@ -521,7 +561,15 @@ async function muatPengajuan() {
 
       const tgl = document.createElement('p');
       tgl.className = 'mt-1 text-xs text-[var(--color-muted)]';
-      tgl.textContent = `Target: ${formatTanggalSaja(p['tanggal-target'])}`;
+      const tujuanRaw = p['id-kamar-tujuan'] ?? p['id-kamar-baru'];
+      const tujuanNama = tujuanRaw && typeof tujuanRaw === 'object'
+        ? (tujuanRaw['nama-kamar'] ?? tujuanRaw['nomor-kamar'] ?? tujuanRaw._id ?? tujuanRaw.id)
+        : tujuanRaw;
+      const metaParts = [`Target: ${formatTanggalSaja(p['tanggal-target'])}`];
+      if (tujuanNama !== undefined && tujuanNama !== null && String(tujuanNama).trim() !== '') {
+        metaParts.push(`Kamar tujuan: ${tujuanNama}`);
+      }
+      tgl.textContent = metaParts.join(' • ');
 
       const alasan = document.createElement('p');
       alasan.className = 'mt-2 text-sm text-[var(--color-ink)]';
@@ -541,9 +589,9 @@ async function muatPengajuan() {
         aksi.className = 'mt-3 flex justify-end border-t border-[var(--color-primary)]/10 pt-3';
         const btnBatal = document.createElement('button');
         btnBatal.type = 'button';
-        btnBatal.className = 'rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-60';
+        btnBatal.className = 'penghuni-tap cursor-pointer rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 transition-all hover:bg-red-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
         btnBatal.textContent = 'Batalkan Pengajuan';
-        btnBatal.addEventListener('click', () => aksiBatalkan(p._id ?? p.id, btnBatal));
+        btnBatal.addEventListener('click', () => aksiBatalkan(getIdPengajuan(p), btnBatal));
         aksi.append(btnBatal);
         card.append(aksi);
       }
@@ -567,9 +615,10 @@ async function kirimPengajuan(e) {
   const formErr = $('pengajuan-form-error');
   formErr.classList.add('hidden');
 
-  const jenis   = $('p-jenis').value;
-  const tanggal = $('p-tanggal').value;
-  const alasan  = $('p-alasan').value.trim();
+  const jenis          = $('p-jenis').value;
+  const idKamarTujuan  = $('p-kamar-tujuan').value.trim();
+  const tanggal        = $('p-tanggal').value;
+  const alasan         = $('p-alasan').value.trim();
 
   if (!jenis || !tanggal || !alasan) {
     formErr.textContent = 'Harap lengkapi jenis pengajuan, tanggal target, dan alasan.';
@@ -577,16 +626,43 @@ async function kirimPengajuan(e) {
     return;
   }
 
+  if (jenis === 'pindah-kamar') {
+    if (!idKamarTujuan) {
+      formErr.textContent = 'Harap masukkan ID / nomor kamar tujuan untuk pengajuan pindah kamar.';
+      formErr.classList.remove('hidden');
+      $('p-kamar-tujuan').focus();
+      return;
+    }
+    if (!/^\d+$/.test(idKamarTujuan)) {
+      formErr.textContent = 'ID kamar tujuan harus berupa angka (contoh: 1002).';
+      formErr.classList.remove('hidden');
+      $('p-kamar-tujuan').focus();
+      return;
+    }
+    if (idKamarSaatIni && idKamarTujuan === idKamarSaatIni) {
+      formErr.textContent = 'ID kamar tujuan tidak boleh sama dengan kamarmu saat ini.';
+      formErr.classList.remove('hidden');
+      $('p-kamar-tujuan').focus();
+      return;
+    }
+  }
+
   const btn = $('btn-kirim-pengajuan');
   btn.disabled = true;
   btn.textContent = 'Mengirim...';
 
   try {
-    await buatPengajuan({
+    const payload = {
       'jenis-pengajuan': jenis,
       'tanggal-target': tanggal,
       alasan,
-    });
+    };
+    if (jenis === 'pindah-kamar') {
+      payload['id-kamar-tujuan'] = Number(idKamarTujuan);
+    }
+
+    await buatPengajuan(payload);
+    $('p-kamar-tujuan').value = '';
     $('p-alasan').value = '';
     tampilPesan('ok', 'Pengajuan berhasil dikirim! Menunggu konfirmasi dari admin.');
     await muatPengajuan();
@@ -600,7 +676,10 @@ async function kirimPengajuan(e) {
 }
 
 async function aksiBatalkan(id, btn) {
-  if (!id) return;
+  if (!id) {
+    tampilPesan('error', 'ID pengajuan tidak ditemukan. Silakan muat ulang halaman lalu coba lagi.');
+    return;
+  }
   const yakin = await konfirmasiAksi({
     judul: 'Batalkan Pengajuan?',
     pesan: 'Pengajuan pindah kamar atau berhenti sewa ini akan dibatalkan dan tidak dapat dikembalikan.',

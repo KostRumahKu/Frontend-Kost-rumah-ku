@@ -60,7 +60,9 @@ export async function apiFetch(path, { method = 'GET', body, auth = true } = {})
   }
 
   if (!res.ok || hasil?.status !== 'sukses') {
-    throw new Error(hasil?.pesan ?? hasil?.message ?? 'Terjadi kesalahan. Silakan coba lagi.');
+    const err = new Error(hasil?.pesan ?? hasil?.message ?? 'Terjadi kesalahan. Silakan coba lagi.');
+    err.status = res.status;
+    throw err;
   }
 
   if (isGet) { cacheSet(path, hasil.data); } else { clearApiCache(); }

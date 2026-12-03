@@ -157,12 +157,48 @@ export const getPengumuman = (filter) =>
 // ── Pengajuan Kamar (Pindah Kamar / Berhenti Sewa) ────────────────────────────
 export const getPengajuan = () => apiFetch('/api/penyewa/pengajuan');
 
-// data: { 'jenis-pengajuan': 'pindah-kamar' | 'berhenti-sewa', 'tanggal-target': 'YYYY-MM-DD', alasan }
-export const buatPengajuan = (data) =>
-  apiFetch('/api/penyewa/pengajuan', { method: 'POST', body: data });
+// data: { 'jenis-pengajuan': 'pindah-kamar' | 'berhenti-sewa', 'tanggal-target': 'YYYY-MM-DD', alasan, 'id-kamar-tujuan'?: number }
+export async function buatPengajuan(data) {
+  try {
+    return await apiFetch('/api/penyewa/pengajuan', { method: 'POST', body: data });
+  } catch (err) {
+    const isPindah = data?.['jenis-pengajuan'] === 'pindah-kamar';
+    const idTujuan = data?.['id-kamar-tujuan'];
+    const msg = String(err?.message ?? '');
+    const isFieldMissing = /(kamar[- ]?baru|id[- ]?kamar|wajib|harus|required|kosong)/i.test(msg);
 
-export const batalkanPengajuan = (id) =>
-  apiFetch(`/api/penyewa/${encodeURIComponent(id)}/batalkan`, { method: 'PUT' });
+    if (isPindah && idTujuan !== undefined && isFieldMissing) {
+      const { 'id-kamar-tujuan': _, ...sisa } = data;
+      try {
+        return await apiFetch('/api/penyewa/pengajuan', {
+          method: 'POST',
+          body: { ...sisa, 'id-kamar-baru': idTujuan },
+        });
+      } catch (err2) {
+        if (/(id[- ]?kamar|wajib|harus|required|kosong)/i.test(String(err2?.message ?? ''))) {
+          return apiFetch('/api/penyewa/pengajuan', {
+            method: 'POST',
+            body: { ...sisa, 'id-kamar': idTujuan },
+          });
+        }
+        throw err2;
+      }
+    }
+    throw err;
+  }
+}
+
+export async function batalkanPengajuan(id) {
+  const safeId = encodeURIComponent(id);
+  try {
+    return await apiFetch(`/api/penyewa/${safeId}/batalkan`, { method: 'PUT' });
+  } catch (err) {
+    if (err?.status === 404 || err?.status === 405) {
+      return apiFetch(`/api/penyewa/pengajuan/${safeId}/batalkan`, { method: 'PUT' });
+    }
+    throw err;
+  }
+}
 
 // ── Profil ────────────────────────────────────────────────────────────────────
 // data: { nama-lengkap, nomor-telepon, nama-kontak-darurat?, nomor-kontak-darurat?, foto-profil? }
