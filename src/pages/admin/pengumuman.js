@@ -2,6 +2,7 @@
 import { mountAdminNav } from '../../components/admin-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { getRiwayatPengumuman, buatPengumuman, ubahPengumuman, hapusPengumuman } from '../../services/admin-service.js';
+import { pasangUploaderGambar } from '../../services/upload-service.js';
 import { Button } from '../../components/button.js';
 import { FormDialog } from '../../components/dialog.js';
 import { formatTanggal } from '../../utils/format.js';
@@ -122,6 +123,43 @@ function pasangForm() {
     el.addEventListener('input', () => el.removeAttribute('aria-invalid'))
   );
 
+  const previewWrap = document.getElementById('pengumuman-preview-wrap');
+  const previewImg  = document.getElementById('pengumuman-preview-img');
+  const updatePreview = (rawUrl) => {
+    const ok = typeof rawUrl === 'string' && /^https?:\/\//.test(rawUrl);
+    if (ok) {
+      previewImg.src = rawUrl;
+      previewWrap.classList.remove('hidden');
+    } else {
+      previewImg.removeAttribute('src');
+      previewWrap.classList.add('hidden');
+    }
+  };
+
+  gambarInput.addEventListener('input', () => updatePreview(gambarInput.value.trim()));
+
+  const uploaderPengumuman = pasangUploaderGambar({
+    inputFile: document.getElementById('gambar-file'),
+    dropzone: document.getElementById('pengumuman-dropzone'),
+    statusEl: document.getElementById('pengumuman-upload-status'),
+    progressWrap: document.getElementById('pengumuman-progress-wrap'),
+    progressBar: document.getElementById('pengumuman-progress-bar'),
+    folder: 'pengumuman',
+    auth: true,
+    onUploaded: ({ url }) => {
+      gambarInput.value = url;
+      gambarInput.removeAttribute('aria-invalid');
+      updatePreview(url);
+      setMessage(errorEl, '');
+    },
+    onError: (msg) => {
+      if (msg) setMessage(errorEl, msg);
+    },
+    onStateChange: (sedangUpload) => {
+      submitBtn.disabled = sedangUpload;
+    },
+  });
+
   const tandai = (el) => el.setAttribute('aria-invalid', 'true');
 
   form.addEventListener('submit', async (e) => {
@@ -129,6 +167,11 @@ function pasangForm() {
     setMessage(errorEl, '');
     setMessage(successEl, '');
     inputs.forEach((el) => el.removeAttribute('aria-invalid'));
+
+    if (uploaderPengumuman.isUploading()) {
+      setMessage(errorEl, 'Tunggu hingga proses unggah gambar selesai.');
+      return;
+    }
 
     const judul = judulInput.value.trim();
     const pesan = pesanInput.value.trim();
@@ -146,13 +189,12 @@ function pasangForm() {
       pesanInput.focus();
       return;
     }
-    // validasi dimatikan sementara karena nanti dipakai untuk test gambar non-CDN/uploader
-    // if (gambar && !/^https?:\/\/\S+$/.test(gambar)) {
-    //   tandai(gambarInput);
-    //   setMessage(errorEl, 'Link gambar harus diawali http:// atau https://.');
-    //   gambarInput.focus();
-    //   return;
-    // }
+    if (gambar && !/^https?:\/\/\S+$/.test(gambar)) {
+      tandai(gambarInput);
+      setMessage(errorEl, 'Link gambar harus diawali http:// atau https://.');
+      gambarInput.focus();
+      return;
+    }
 
     // Email tidak bisa ditarik setelah terkirim, jadi minta konfirmasi dulu
     if (!window.confirm('Pengumuman akan dikirim ke email semua penyewa aktif dan tidak bisa ditarik kembali. Lanjutkan?')) {
@@ -164,6 +206,8 @@ function pasangForm() {
     try {
       await buatPengumuman({ judul, pesan, gambar });
       form.reset();
+      uploaderPengumuman.reset();
+      updatePreview('');
       setMessage(successEl, 'Pengumuman berhasil dibuat dan sedang dikirim ke email penyewa aktif.');
       await muatRiwayat();
     } catch (err) {

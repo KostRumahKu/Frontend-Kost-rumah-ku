@@ -198,28 +198,39 @@
             <p class="mt-0.5 text-xs text-[var(--color-muted)]">Estimasi biaya sesuai pilihan kamarmu.</p>
           </div>
 
-          <dl class="mt-4 space-y-3 text-sm">
-            <div class="flex items-baseline justify-between gap-3">
-              <dt class="text-[var(--color-muted)]">Tipe Kamar</dt>
-              <dd id="sum-tipe" class="text-right font-semibold capitalize text-[var(--color-ink)]">—</dd>
-            </div>
-            <div class="flex items-baseline justify-between gap-3">
-              <dt class="text-[var(--color-muted)]">Lantai</dt>
-              <dd id="sum-lantai" class="text-right font-medium text-[var(--color-ink)]">Lantai 1</dd>
-            </div>
-            <div class="flex items-baseline justify-between gap-3">
-              <dt class="text-[var(--color-muted)]">Harga / Bulan</dt>
-              <dd id="sum-harga" class="text-right font-medium text-[var(--color-ink)]">—</dd>
-            </div>
-            <div class="flex items-baseline justify-between gap-3">
-              <dt class="text-[var(--color-muted)]">Durasi Sewa</dt>
-              <dd id="sum-durasi" class="text-right font-medium text-[var(--color-ink)]">1 Bulan</dd>
-            </div>
-          </dl>
+          <!-- Skeleton Ringkasan saat katalog dimuat -->
+          <div id="sum-skeleton" class="mt-4 animate-pulse space-y-3" aria-hidden="true">
+            <div class="flex justify-between gap-3"><div class="h-4 w-24 rounded bg-[var(--color-primary)]/10"></div><div class="h-4 w-28 rounded bg-[var(--color-primary)]/15"></div></div>
+            <div class="flex justify-between gap-3"><div class="h-4 w-16 rounded bg-[var(--color-primary)]/10"></div><div class="h-4 w-20 rounded bg-[var(--color-primary)]/15"></div></div>
+            <div class="flex justify-between gap-3"><div class="h-4 w-28 rounded bg-[var(--color-primary)]/10"></div><div class="h-4 w-24 rounded bg-[var(--color-primary)]/15"></div></div>
+            <div class="flex justify-between gap-3"><div class="h-4 w-24 rounded bg-[var(--color-primary)]/10"></div><div class="h-4 w-16 rounded bg-[var(--color-primary)]/15"></div></div>
+            <div class="mt-2 h-14 w-full rounded-xl bg-[var(--color-primary)]/10"></div>
+          </div>
 
-          <div class="mt-5 flex items-baseline justify-between gap-3 rounded-xl border border-[var(--color-primary)]/10 bg-[var(--color-cream)]/75 px-4 py-3.5">
-            <span class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-muted)]">Estimasi Total</span>
-            <span id="sum-total" class="font-[family-name:var(--font-heading)] text-2xl font-bold tracking-[0.01em] text-[var(--color-primary)]">—</span>
+          <div id="sum-konten" class="hidden">
+            <dl class="mt-4 space-y-3 text-sm">
+              <div class="flex items-baseline justify-between gap-3">
+                <dt class="text-[var(--color-muted)]">Tipe Kamar</dt>
+                <dd id="sum-tipe" class="text-right font-semibold capitalize text-[var(--color-ink)]">—</dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-3">
+                <dt class="text-[var(--color-muted)]">Lantai</dt>
+                <dd id="sum-lantai" class="text-right font-medium text-[var(--color-ink)]">Lantai 1</dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-3">
+                <dt class="text-[var(--color-muted)]">Harga / Bulan</dt>
+                <dd id="sum-harga" class="text-right font-medium text-[var(--color-ink)]">—</dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-3">
+                <dt class="text-[var(--color-muted)]">Durasi Sewa</dt>
+                <dd id="sum-durasi" class="text-right font-medium text-[var(--color-ink)]">1 Bulan</dd>
+              </div>
+            </dl>
+
+            <div class="mt-5 flex items-baseline justify-between gap-3 rounded-xl border border-[var(--color-primary)]/10 bg-[var(--color-cream)]/75 px-4 py-3.5">
+              <span class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-muted)]">Estimasi Total</span>
+              <span id="sum-total" class="font-[family-name:var(--font-heading)] text-2xl font-bold tracking-[0.01em] text-[var(--color-primary)]">—</span>
+            </div>
           </div>
         </section>
 

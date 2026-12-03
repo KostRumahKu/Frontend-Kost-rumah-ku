@@ -10,16 +10,42 @@ import {
   verifyOtpEmail,
   gantiPassword,
 } from '../../services/penyewa-service.js';
-
-const sesi = requireRole('penyewa');
-if (sesi) init();
+import { pasangUploaderGambar } from '../../services/upload-service.js';
 
 let emailBaru = '';
 let profilSaatIni = {};
+let uploaderFoto = null;
 
 const se = (el, msg) => { el.textContent = msg; el.classList.remove('hidden'); };
 const he = (el) => { el.textContent = ''; el.classList.add('hidden'); };
 const setInvalid = (el, v) => el.setAttribute('aria-invalid', String(v));
+
+function bersihkanNomorLokal(raw) {
+  let digits = String(raw ?? '').replace(/\D/g, '');
+  if (digits.startsWith('62')) digits = digits.slice(2);
+  while (digits.startsWith('0')) digits = digits.slice(1);
+  return digits.slice(0, 14);
+}
+
+function getNomorDengan62(inputId) {
+  const lokal = bersihkanNomorLokal($(inputId).value);
+  return lokal ? `62${lokal}` : '';
+}
+
+function normalisasiPenuh62(raw) {
+  const lokal = bersihkanNomorLokal(raw);
+  return lokal ? `62${lokal}` : '';
+}
+
+function setWrapInvalid(wrapId, invalid) {
+  const w = $(wrapId);
+  if (!w) return;
+  w.classList.toggle('border-red-500', Boolean(invalid));
+  w.classList.toggle('border-[var(--color-primary)]/30', !invalid);
+}
+
+const sesi = requireRole('penyewa');
+if (sesi) init();
 
 function setPageMsg(type, msg) {
   he($('page-error'));
@@ -59,10 +85,44 @@ function init() {
   });
 
   $('f-foto-url').addEventListener('input', () => updatePreviewFoto($('f-foto-url').value.trim()));
+  uploaderFoto = pasangUploaderGambar({
+    inputFile: $('f-foto-file'),
+    dropzone: $('foto-dropzone'),
+    statusEl: $('foto-upload-status'),
+    progressWrap: $('foto-progress-wrap'),
+    progressBar: $('foto-progress-bar'),
+    folder: 'profil',
+    auth: true,
+    onUploaded: ({ url }) => {
+      $('f-foto-url').value = url;
+      updatePreviewFoto(url);
+      he($('foto-error'));
+    },
+    onError: (msg) => {
+      if (msg) se($('foto-error'), msg);
+      else he($('foto-error'));
+    },
+    onStateChange: (sedangUpload) => {
+      $('btn-simpan-foto').disabled = sedangUpload;
+    },
+  });
   $('form-foto').addEventListener('submit', simpanFotoProfil);
   $('btn-hapus-foto').addEventListener('click', aksiHapusFoto);
 
   $('form-info').addEventListener('submit', simpanInfoProfil);
+
+  [
+    ['f-telepon', 'f-telepon-err', 'wrap-f-telepon'],
+    ['f-darurat-telp', 'f-darurat-telp-err', 'wrap-f-darurat-telp'],
+  ].forEach(([inputId, errId, wrapId]) => {
+    $(inputId).addEventListener('input', () => {
+      const cleaned = bersihkanNomorLokal($(inputId).value);
+      if ($(inputId).value !== cleaned) $(inputId).value = cleaned;
+      he($(errId));
+      setInvalid($(inputId), false);
+      setWrapInvalid(wrapId, false);
+    });
+  });
   $('form-email-1').addEventListener('submit', submitRequestOtp);
   $('form-email-2').addEventListener('submit', submitVerifyOtp);
   $('btn-resend-otp').addEventListener('click', kirimUlangOtp);
@@ -106,9 +166,9 @@ async function muatProfil() {
     }
 
     $('f-nama').value         = profil['nama-lengkap'] ?? '';
-    $('f-telepon').value      = profil['nomor-telepon'] ?? '';
+    $('f-telepon').value      = bersihkanNomorLokal(profil['nomor-telepon']);
     $('f-darurat-nama').value = profil['nama-kontak-darurat'] ?? '';
-    $('f-darurat-telp').value = profil['nomor-kontak-darurat'] ?? '';
+    $('f-darurat-telp').value = bersihkanNomorLokal(profil['nomor-kontak-darurat']);
 
     const s = getSession();
     if (s && profil['nama-lengkap'] && s.nama !== profil['nama-lengkap']) {
@@ -172,6 +232,7 @@ function updatePreviewFoto(rawUrl) {
 
 function bukaDialogFoto() {
   he($('foto-error'));
+  uploaderFoto?.reset();
   const current = profilSaatIni['foto-profil'] ?? '';
   $('f-foto-url').value = current;
   updatePreviewFoto(current);
@@ -182,14 +243,19 @@ async function simpanFotoProfil(e) {
   e.preventDefault();
   he($('foto-error'));
 
+  if (uploaderFoto?.isUploading()) {
+    se($('foto-error'), 'Tunggu hingga proses unggah foto selesai.');
+    return;
+  }
+
   const fotoUrl = $('f-foto-url').value.trim();
   if (!urlAman(fotoUrl)) {
-    se($('foto-error'), 'Masukkan URL foto yang valid (diawali http:// atau https://).');
+    se($('foto-error'), 'Unggah foto profil terlebih dahulu atau masukkan URL foto yang valid.');
     return;
   }
 
   const nama = $('f-nama').value.trim() || profilSaatIni['nama-lengkap'] || '';
-  const telepon = $('f-telepon').value.trim() || profilSaatIni['nomor-telepon'] || '';
+  const telepon = getNomorDengan62('f-telepon') || normalisasiPenuh62(profilSaatIni['nomor-telepon']);
   if (!nama || !telepon) {
     se($('foto-error'), 'Lengkapi nama lengkap dan nomor telepon terlebih dahulu.');
     return;
@@ -204,7 +270,7 @@ async function simpanFotoProfil(e) {
       'foto-profil': fotoUrl,
     };
     const daruratNama = $('f-darurat-nama').value.trim();
-    const daruratTelp = $('f-darurat-telp').value.trim();
+    const daruratTelp = getNomorDengan62('f-darurat-telp');
     if (daruratNama) payload['nama-kontak-darurat'] = daruratNama;
     if (daruratTelp) payload['nomor-kontak-darurat'] = daruratTelp;
 
@@ -242,11 +308,16 @@ async function simpanInfoProfil(e) {
   he($('info-success'));
   he($('f-nama-err'));
   he($('f-telepon-err'));
+  he($('f-darurat-telp-err'));
   setInvalid($('f-nama'), false);
   setInvalid($('f-telepon'), false);
+  setInvalid($('f-darurat-telp'), false);
+  setWrapInvalid('wrap-f-telepon', false);
+  setWrapInvalid('wrap-f-darurat-telp', false);
 
   const nama = $('f-nama').value.trim();
-  const telepon = $('f-telepon').value.trim();
+  const telepon = getNomorDengan62('f-telepon');
+  const daruratTelp = getNomorDengan62('f-darurat-telp');
   let ok = true;
 
   if (!nama) {
@@ -255,8 +326,20 @@ async function simpanInfoProfil(e) {
     ok = false;
   }
   if (!telepon) {
-    se($('f-telepon-err'), 'Nomor telepon wajib diisi.');
+    se($('f-telepon-err'), 'Nomor telepon wajib diisi (diawali 62).');
     setInvalid($('f-telepon'), true);
+    setWrapInvalid('wrap-f-telepon', true);
+    ok = false;
+  } else if (!/^62\d{8,14}$/.test(telepon)) {
+    se($('f-telepon-err'), 'Nomor telepon harus diawali 62 dan terdiri dari 10–16 digit.');
+    setInvalid($('f-telepon'), true);
+    setWrapInvalid('wrap-f-telepon', true);
+    ok = false;
+  }
+  if (daruratTelp && !/^62\d{8,14}$/.test(daruratTelp)) {
+    se($('f-darurat-telp-err'), 'Nomor kontak darurat harus diawali 62 dan terdiri dari 10–16 digit.');
+    setInvalid($('f-darurat-telp'), true);
+    setWrapInvalid('wrap-f-darurat-telp', true);
     ok = false;
   }
   if (!ok) return;
@@ -268,7 +351,7 @@ async function simpanInfoProfil(e) {
       'nama-lengkap': nama,
       'nomor-telepon': telepon,
       'nama-kontak-darurat':  $('f-darurat-nama').value.trim() || undefined,
-      'nomor-kontak-darurat': $('f-darurat-telp').value.trim() || undefined,
+      'nomor-kontak-darurat': daruratTelp || undefined,
     };
     if (urlAman(profilSaatIni['foto-profil'])) {
       payload['foto-profil'] = profilSaatIni['foto-profil'];

@@ -18,7 +18,6 @@ function init(sesi) {
   document.getElementById('logout-mobile').addEventListener('click', logout);
   document.getElementById('salam').textContent = sesi.nama ? `Halo, ${sesi.nama}` : '';
 
-  renderStats(null); // tampilkan kartu dulu dengan nilai "..."
   muatRingkasan();
 }
 

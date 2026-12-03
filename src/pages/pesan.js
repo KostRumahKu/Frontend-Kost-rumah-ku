@@ -270,6 +270,8 @@ async function muatKatalog() {
 
   sinkronkanPilihanLantai(prefLantai);
   perbaruiRingkasan();
+  $('sum-skeleton')?.classList.add('hidden');
+  $('sum-konten')?.classList.remove('hidden');
 }
 
 const DURASI_MIN = 1;

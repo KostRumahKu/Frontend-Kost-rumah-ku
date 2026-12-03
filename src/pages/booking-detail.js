@@ -6,6 +6,7 @@ import {
   getDaftarRekeningPublik,
   uploadBuktiBooking,
 } from '../services/public-service.js';
+import { pasangUploaderGambar } from '../services/upload-service.js';
 import { formatRupiah } from '../utils/format.js';
 import { $, tampilPesan, urlAman, formatTanggalSaja } from '../utils/dom.js';
 
@@ -679,14 +680,45 @@ async function muatDetailBooking(pesanSukses = '') {
   }
 }
 
-$('bukti-url').addEventListener('input', () => {
-  const url = urlAman($('bukti-url').value.trim());
+function updatePreviewBukti(rawUrl) {
+  const url = urlAman(rawUrl);
   if (url) {
     $('preview-img').src = url;
     $('preview-wrap').classList.remove('hidden');
   } else {
     $('preview-wrap').classList.add('hidden');
   }
+}
+
+$('bukti-url').addEventListener('input', () => {
+  updatePreviewBukti($('bukti-url').value.trim());
+});
+
+const uploaderBukti = pasangUploaderGambar({
+  inputFile: $('bukti-file'),
+  dropzone: $('bukti-dropzone'),
+  statusEl: $('bukti-upload-status'),
+  progressWrap: $('bukti-progress-wrap'),
+  progressBar: $('bukti-progress-bar'),
+  folder: 'bukti-booking',
+  auth: false,
+  onUploaded: ({ url }) => {
+    $('bukti-url').value = url;
+    updatePreviewBukti(url);
+    $('upload-error').classList.add('hidden');
+  },
+  onError: (msg) => {
+    const errEl = $('upload-error');
+    if (msg) {
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    } else {
+      errEl.classList.add('hidden');
+    }
+  },
+  onStateChange: (sedangUpload) => {
+    $('btn-kirim-bukti').disabled = sedangUpload;
+  },
 });
 
 $('form-upload-bukti').addEventListener('submit', async (e) => {
@@ -694,6 +726,12 @@ $('form-upload-bukti').addEventListener('submit', async (e) => {
   const errEl = $('upload-error');
   errEl.classList.add('hidden');
   tampilPesan('', '');
+
+  if (uploaderBukti.isUploading()) {
+    errEl.textContent = 'Tunggu hingga proses unggah gambar selesai.';
+    errEl.classList.remove('hidden');
+    return;
+  }
 
   const idRekening = document.querySelector('input[name="id-rekening"]:checked')?.value ?? '';
   const buktiUrl = $('bukti-url').value.trim();
@@ -704,7 +742,7 @@ $('form-upload-bukti').addEventListener('submit', async (e) => {
     return;
   }
   if (!urlAman(buktiUrl)) {
-    errEl.textContent = 'URL bukti pembayaran harus diawali http:// atau https://.';
+    errEl.textContent = 'Unggah foto bukti pembayaran terlebih dahulu (atau masukkan URL http:// / https://).';
     errEl.classList.remove('hidden');
     return;
   }
@@ -722,6 +760,7 @@ $('form-upload-bukti').addEventListener('submit', async (e) => {
     });
     $('bukti-url').value = '';
     $('preview-wrap').classList.add('hidden');
+    uploaderBukti.reset();
     await muatDetailBooking('Bukti pembayaran berhasil dikirim! Kamu bisa keluar dari web dan memantau status kapan saja lewat tautan di emailmu.');
   } catch (err) {
     errEl.textContent = err.message;

@@ -15,6 +15,7 @@ import {
   entryDataLama,
   pindahKamar,
 } from '../../services/admin-service.js';
+import { pasangUploaderGambar } from '../../services/upload-service.js';
 
 /* ---------- Helper ---------- */
 const $ = (id) => document.getElementById(id);
@@ -215,9 +216,63 @@ function aturModeForm(mode) {
   setMessage($('form-error'), '');
 }
 
+function renderPreviewFotoKamar() {
+  const wrap = $('kamar-foto-preview');
+  const urls = $('f-foto').value
+    .split('\n')
+    .map((s) => s.trim())
+    .filter((s) => /^https?:\/\//.test(s));
+
+  wrap.replaceChildren();
+  if (urls.length === 0) {
+    wrap.classList.add('hidden');
+    wrap.classList.remove('flex');
+    return;
+  }
+
+  urls.forEach((url) => {
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Pratinjau foto kamar';
+    img.className = 'h-16 w-20 rounded-lg border border-black/10 bg-white object-cover';
+    img.addEventListener('error', () => img.remove());
+    wrap.append(img);
+  });
+  wrap.classList.remove('hidden');
+  wrap.classList.add('flex');
+}
+
+const uploaderFotoKamar = pasangUploaderGambar({
+  inputFile: $('f-foto-file'),
+  dropzone: $('kamar-foto-dropzone'),
+  statusEl: $('kamar-foto-status'),
+  progressWrap: $('kamar-foto-progress-wrap'),
+  progressBar: $('kamar-foto-progress-bar'),
+  folder: 'kamar',
+  auth: true,
+  multiple: true,
+  onUploaded: (hasilList) => {
+    const baru = hasilList.map((x) => x.url).filter(Boolean);
+    const lama = $('f-foto').value.split('\n').map((s) => s.trim()).filter(Boolean);
+    $('f-foto').value = [...lama, ...baru].join('\n');
+    renderPreviewFotoKamar();
+    setMessage($('form-error'), '');
+  },
+  onError: (msg) => {
+    if (msg) setMessage($('form-error'), msg);
+  },
+  onStateChange: (sedangUpload) => {
+    $('f-submit').disabled = sedangUpload;
+  },
+});
+
+$('f-foto').addEventListener('input', renderPreviewFotoKamar);
+
 function bukaFormTambah() {
   tampilPesan('', '');
   $('form-kamar').reset();
+  uploaderFotoKamar.reset();
+  renderPreviewFotoKamar();
   aturModeForm('add');
   $('dlg-form-title').textContent = 'Tambah kamar';
   $('f-submit').textContent = 'Simpan kamar';
@@ -227,6 +282,7 @@ function bukaFormTambah() {
 function bukaFormUbah(room) {
   dlgDetail.close();
   $('form-kamar').reset();
+  uploaderFotoKamar.reset();
   aturModeForm('edit');
   $('dlg-form-title').textContent = `Ubah kamar ${room['nama-kamar']}`;
   $('f-submit').textContent = 'Simpan perubahan';
@@ -235,6 +291,7 @@ function bukaFormUbah(room) {
   $('f-status').value = room.status ?? '';
   $('f-foto').value  = (room.foto ?? []).join('\n');
   $('f-fasilitas').value = (room.fasilitas ?? []).join('\n');
+  renderPreviewFotoKamar();
   dlgForm.showModal();
 }
 
@@ -248,6 +305,11 @@ $('form-kamar').addEventListener('submit', async (e) => {
   e.preventDefault();
   setMessage($('form-error'), '');
   document.querySelectorAll('#form-kamar [aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
+
+  if (uploaderFotoKamar.isUploading()) {
+    setMessage($('form-error'), 'Tunggu hingga proses unggah foto kamar selesai.');
+    return;
+  }
 
   const foto   = $('f-foto').value.split('\n').map((s) => s.trim()).filter(Boolean);
   const fasilitas = $('f-fasilitas').value.split('\n').map((s) => s.trim()).filter(Boolean);

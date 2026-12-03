@@ -169,7 +169,6 @@ function init() {
   $('logout-mobile').addEventListener('click', logout);
   $('cari').addEventListener('input', () => { halaman = 1; renderTabel(); });
   ['filter-status', 'filter-penyewa'].forEach((id) => $(id).addEventListener('change', () => { halaman = 1; renderTabel(); }));
-  renderStats();
   muat();
 }
 

@@ -190,7 +190,6 @@ function init() {
   $('btn-buat').addEventListener('click', bukaBuat);
   $('cari').addEventListener('input', () => { halaman = 1; renderTabel(); });
   ['filter-periode', 'filter-status'].forEach((id) => $(id).addEventListener('change', () => { halaman = 1; renderTabel(); }));
-  renderStats();
   muat();
 }
 

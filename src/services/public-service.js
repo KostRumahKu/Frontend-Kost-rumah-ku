@@ -30,3 +30,41 @@ export const uploadBuktiBooking = (data) =>
 // Cek detail & status booking (halaman khusus /booking/:id)
 export const getDetailBookingPublik = (id) =>
   apiFetch(`/api/public/booking/${encodeURIComponent(id)}`, { auth: false });
+
+// ── Peraturan & Tata Tertib Kost Publik ───────────────────────────────────────
+export async function getSemuaPeraturanPublik() {
+  const res = await fetch(`${API_BASE_URL()}/api/public/semua-peraturan`, {
+    headers: { Accept: 'application/json' },
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(json?.pesan ?? json?.message ?? 'Gagal memuat peraturan kost.');
+  }
+  const payload = json?.data ?? json;
+  if (Array.isArray(payload)) return payload;
+  if (payload && typeof payload === 'object') {
+    for (const k of ['peraturan', 'daftar', 'items', 'list', 'data']) {
+      if (Array.isArray(payload[k])) return payload[k];
+    }
+  }
+  return [];
+}
+
+// ── Fasilitas Kost Publik ─────────────────────────────────────────────────────
+export async function getFasilitasKostPublik() {
+  const res = await fetch(`${API_BASE_URL()}/api/public/fasilitas-kost`, {
+    headers: { Accept: 'application/json' },
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(json?.pesan ?? json?.message ?? 'Gagal memuat data fasilitas kost.');
+  }
+  const payload = json?.data ?? json;
+  if (Array.isArray(payload)) return payload;
+  if (payload && typeof payload === 'object') {
+    for (const k of ['fasilitas', 'fasilitasKost', 'fasilitas-kost', 'daftar', 'items', 'list', 'data']) {
+      if (Array.isArray(payload[k])) return payload[k];
+    }
+  }
+  return [];
+}

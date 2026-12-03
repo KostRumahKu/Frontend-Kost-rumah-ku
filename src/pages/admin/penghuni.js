@@ -135,7 +135,6 @@ function init() {
   $('cari').addEventListener('input', () => { halaman = 1; renderTabel(); });
   $('filter-status').addEventListener('change', () => { halaman = 1; renderTabel(); });
 
-  renderStats();
   muat();
 }
 

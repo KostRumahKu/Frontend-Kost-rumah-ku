@@ -117,8 +117,11 @@
                 </div>
                 <div>
                   <label for="f-telepon" class="mb-1.5 block text-sm font-medium">Nomor telepon <span class="text-red-600">*</span></label>
-                  <input id="f-telepon" type="tel" inputmode="tel"
-                    class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 aria-[invalid=true]:border-red-400" />
+                  <div id="wrap-f-telepon" class="flex overflow-hidden rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 focus-within:border-[var(--color-primary)] focus-within:bg-white focus-within:ring-2 focus-within:ring-[var(--color-accent)]/40">
+                    <span class="flex select-none items-center border-r border-[var(--color-primary)]/20 bg-[var(--color-primary)]/10 px-3 text-sm font-semibold text-[var(--color-primary)]">62</span>
+                    <input id="f-telepon" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="81234567890" aria-describedby="f-telepon-err"
+                      class="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm focus:outline-none" />
+                  </div>
                   <p id="f-telepon-err" class="mt-1 hidden text-xs text-red-600"></p>
                 </div>
               </div>
@@ -130,8 +133,12 @@
                 </div>
                 <div>
                   <label for="f-darurat-telp" class="mb-1.5 block text-sm font-medium">Kontak darurat <span class="font-normal text-[var(--color-muted)]">(telepon)</span></label>
-                  <input id="f-darurat-telp" type="tel" inputmode="tel"
-                    class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40" />
+                  <div id="wrap-f-darurat-telp" class="flex overflow-hidden rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 focus-within:border-[var(--color-primary)] focus-within:bg-white focus-within:ring-2 focus-within:ring-[var(--color-accent)]/40">
+                    <span class="flex select-none items-center border-r border-[var(--color-primary)]/20 bg-[var(--color-primary)]/10 px-3 text-sm font-semibold text-[var(--color-primary)]">62</span>
+                    <input id="f-darurat-telp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="81234567890" aria-describedby="f-darurat-telp-err"
+                      class="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm focus:outline-none" />
+                  </div>
+                  <p id="f-darurat-telp-err" class="mt-1 hidden text-xs text-red-600"></p>
                 </div>
               </div>
               <div class="flex justify-end border-t border-[var(--color-primary)]/10 pt-4">
@@ -233,7 +240,7 @@
           <div class="flex items-start justify-between gap-3">
             <div>
               <h3 class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]">Ganti Foto Profil</h3>
-              <p class="mt-0.5 text-xs text-[var(--color-muted)]">Masukkan URL gambar foto profil (disarankan format .webp)</p>
+              <p class="mt-0.5 text-xs text-[var(--color-muted)]">Unggah foto dari perangkatmu (otomatis disimpan di Cloudinary) atau masukkan URL gambar.</p>
             </div>
             <button type="button" data-close aria-label="Tutup" class="rounded-lg p-1.5 hover:bg-black/5">
               <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
@@ -253,9 +260,22 @@
             </div>
 
             <div>
-              <label for="f-foto-url" class="mb-1.5 block text-sm font-medium">URL Foto Profil <span class="text-red-600">*</span></label>
-              <input id="f-foto-url" type="url" required placeholder="https://contoh.com/foto.webp"
-                class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40" />
+              <div id="foto-dropzone" role="button" tabindex="0"
+                class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[var(--color-primary)]/30 bg-[var(--color-cream)]/45 px-4 py-4 text-center transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--color-cream)]/80">
+                <p class="text-xs font-semibold text-[var(--color-primary)]">Klik untuk pilih foto atau seret gambar ke sini</p>
+                <p class="mt-0.5 text-[11px] text-[var(--color-muted)]">JPG, PNG, atau WebP (maks. 5 MB)</p>
+                <input id="f-foto-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" class="hidden" />
+              </div>
+              <div id="foto-progress-wrap" class="mt-2 hidden h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-primary)]/15">
+                <div id="foto-progress-bar" class="h-full w-0 rounded-full bg-[var(--color-primary)] transition-all duration-150"></div>
+              </div>
+              <p id="foto-upload-status" class="mt-1.5 hidden text-xs font-medium"></p>
+            </div>
+
+            <div>
+              <label for="f-foto-url" class="mb-1 block text-xs font-medium text-[var(--color-muted)]">URL Foto Profil (terisi otomatis setelah unggah) <span class="text-red-600">*</span></label>
+              <input id="f-foto-url" type="url" required placeholder="https://res.cloudinary.com/..."
+                class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-3.5 py-2 text-xs focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40" />
             </div>
           </div>
 

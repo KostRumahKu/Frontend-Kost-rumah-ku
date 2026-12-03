@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Informasi | KostRumahKu</title>
+  <meta name="description" content="Informasi lokasi, alamat lengkap, dan kontak pengelola KostRumahKu." />
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+  <link rel="stylesheet" href="/src/css/mobile-bottom-nav.css" />
+</head>
+
+<body class="min-h-dvh overflow-x-hidden bg-[var(--color-cream)] font-[family-name:var(--font-body)] text-[var(--color-ink)]">
+
+  <!-- Navbar desktop -->
+  <header id="top-nav" class="sticky top-0 z-30 hidden shadow-sm md:block"></header>
+
+  <!-- Header mobile -->
+  <header class="flex items-center justify-between bg-[var(--color-primary)] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-[var(--color-cream)] md:hidden">
+    <a href="/" class="flex items-center gap-2 font-[family-name:var(--font-heading)] text-base font-semibold tracking-[0.04em]">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3L12 3Z" /></svg>
+      KostRumahKu
+    </a>
+  </header>
+
+  <main class="mx-auto max-w-6xl overflow-x-hidden px-4 py-8 pb-28 sm:px-6 md:px-8 md:py-10 md:pb-16">
+
+    <!-- Header halaman -->
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-accent)]">Informasi Kost</p>
+        <h1 class="mt-1.5 font-[family-name:var(--font-heading)] text-3xl font-semibold leading-tight tracking-[0.015em] text-[var(--color-primary)] sm:text-[2.25rem]">
+          Lokasi &amp; Kontak
+        </h1>
+        <p class="mt-2 max-w-xl text-sm leading-relaxed text-[var(--color-muted)]">
+          Temukan lokasi KostRumahKu dan hubungi pengelola untuk survei kamar atau pertanyaan seputar pemesanan.
+        </p>
+      </div>
+      <a href="/kamar" class="inline-flex w-fit items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold tracking-[0.01em] text-[var(--color-primary)] transition-colors duration-200 hover:bg-[var(--color-primary)]/5 hover:text-[var(--color-primary-dark)]">
+        <span>Lihat Pilihan Kamar</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+
+    <!-- Grid Utama: Lokasi Kost + Kontak Pengelola -->
+    <div class="mt-7 grid gap-6 lg:grid-cols-5 lg:gap-7">
+
+      <!-- Kiri: Lokasi & Peta -->
+      <section aria-labelledby="judul-lokasi" class="lg:col-span-3">
+        <div class="flex h-full flex-col rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-primary)]/10 px-5 py-4 sm:px-6">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-cream)]">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                </svg>
+              </span>
+              <h2 id="judul-lokasi" class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]">Lokasi Kost</h2>
+            </div>
+            <a href="https://www.google.com/maps/place/-6.3608881,106.8347226/@-6.3608881,106.8347226,20z"
+              target="_blank" rel="noopener noreferrer"
+              class="text-xs font-semibold text-[var(--color-accent)] transition-colors hover:text-[var(--color-primary)] hover:underline underline-offset-4">
+              Buka di Google Maps &nearr;
+            </a>
+          </div>
+
+          <div class="flex flex-1 flex-col gap-4 p-5 sm:p-6">
+            <!-- Embed Peta -->
+            <div class="h-64 w-full overflow-hidden rounded-xl border border-[var(--color-primary)]/15 bg-[var(--color-cream)] sm:h-72">
+              <iframe
+                title="Peta Lokasi KostRumahKu"
+                class="h-full w-full border-0"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q=-6.3608881,106.8347226&amp;hl=id&amp;z=19&amp;output=embed">
+              </iframe>
+            </div>
+
+            <!-- Detail Alamat -->
+            <dl class="space-y-2.5 rounded-xl bg-[var(--color-cream)]/60 p-4 text-sm">
+              <div class="flex items-baseline gap-2">
+                <dt class="w-28 shrink-0 text-[var(--color-muted)]">Alamat</dt>
+                <span class="text-[var(--color-muted)]">:</span>
+                <dd class="font-medium leading-relaxed text-[var(--color-ink)]">
+                  Jl. Kober No.15, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424
+                </dd>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <dt class="w-28 shrink-0 text-[var(--color-muted)]">Jam Layanan</dt>
+                <span class="text-[var(--color-muted)]">:</span>
+                <dd class="font-medium text-[var(--color-ink)]">Setiap Hari, 08.00 – 21.00 WIB</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kanan: Kontak Pengelola -->
+      <section aria-labelledby="judul-kontak" class="lg:col-span-2">
+        <div class="flex h-full flex-col rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm">
+          <div class="flex items-center gap-2.5 border-b border-[var(--color-primary)]/10 px-5 py-4 sm:px-6">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-cream)]">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+              </svg>
+            </span>
+            <h2 id="judul-kontak" class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]">Kontak Pengelola</h2>
+          </div>
+
+          <div class="flex flex-1 flex-col justify-between gap-5 p-5 sm:p-6">
+            <div class="space-y-3 text-sm">
+              <p class="text-xs leading-relaxed text-[var(--color-muted)]">
+                Hubungi pengelola kost untuk jadwal survei kamar, informasi ketersediaan, atau bantuan pemesanan.
+              </p>
+
+              <!-- Nama Pengelola -->
+              <div class="flex items-center justify-between gap-3 rounded-xl bg-[var(--color-cream)]/60 px-4 py-3">
+                <div>
+                  <p class="text-xs text-[var(--color-muted)]">Nama Pengelola</p>
+                  <p class="mt-0.5 font-semibold text-[var(--color-ink)]">Auvia</p>
+                </div>
+                <span class="rounded-full bg-[var(--color-primary)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--color-primary)]">Pengelola</span>
+              </div>
+
+              <!-- Telepon / WA -->
+              <div class="flex items-center justify-between gap-3 rounded-xl bg-[var(--color-cream)]/60 px-4 py-3">
+                <div class="min-w-0">
+                  <p class="text-xs text-[var(--color-muted)]">Telepon / WhatsApp</p>
+                  <p class="mt-0.5 font-semibold text-[var(--color-ink)]">+62 819-4341-7132</p>
+                </div>
+                <button type="button" data-copy="+6281943417132"
+                  class="shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-white px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-cream)]">
+                  Salin
+                </button>
+              </div>
+
+              <!-- Email -->
+              <div class="flex items-center justify-between gap-3 rounded-xl bg-[var(--color-cream)]/60 px-4 py-3">
+                <div class="min-w-0">
+                  <p class="text-xs text-[var(--color-muted)]">Email</p>
+                  <p class="mt-0.5 truncate font-semibold text-[var(--color-ink)]">kostrumahku08@gmail.com</p>
+                </div>
+                <button type="button" data-copy="kostrumahku08@gmail.com"
+                  class="shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-white px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-cream)]">
+                  Salin
+                </button>
+              </div>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex flex-col gap-2.5 border-t border-[var(--color-primary)]/10 pt-4 sm:flex-row">
+              <a href="https://wa.me/6281943417132?text=Halo%20Kak%20Auvia%2C%20saya%20ingin%20bertanya%20mengenai%20KostRumahKu..."
+                target="_blank" rel="noopener noreferrer"
+                class="inline-flex h-10 flex-1 items-center justify-center rounded-xl bg-[var(--color-primary)] px-4 text-xs font-semibold tracking-[0.02em] text-[var(--color-cream)] shadow-xs transition-all duration-200 hover:bg-[var(--color-primary-dark)] active:scale-[0.98]">
+                Chat WhatsApp
+              </a>
+              <a href="mailto:kostrumahku08@gmail.com"
+                class="inline-flex h-10 flex-1 items-center justify-center rounded-xl border border-[var(--color-primary)]/30 bg-white px-4 text-xs font-semibold tracking-[0.02em] text-[var(--color-primary)] transition-all duration-200 hover:bg-[var(--color-primary)]/5 active:scale-[0.98]">
+                Kirim Email
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Peraturan & Tata Tertib Kost (dimuat dari GET /api/public/semua-peraturan) -->
+    <section id="sec-peraturan" aria-labelledby="judul-peraturan" class="mt-7">
+      <div class="rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm">
+        <div class="flex items-center gap-2.5 border-b border-[var(--color-primary)]/10 px-5 py-4 sm:px-6">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-cream)]">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+            </svg>
+          </span>
+          <h2 id="judul-peraturan" class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]">Peraturan &amp; Tata Tertib Kost</h2>
+        </div>
+
+        <div class="p-5 sm:p-6">
+          <div id="peraturan-skeleton" class="animate-pulse space-y-3">
+            <div class="h-4 w-5/6 rounded bg-[var(--color-primary)]/10"></div>
+            <div class="h-4 w-3/4 rounded bg-[var(--color-primary)]/10"></div>
+            <div class="h-4 w-4/5 rounded bg-[var(--color-primary)]/10"></div>
+          </div>
+
+          <ol id="peraturan-list" class="hidden gap-3 sm:grid-cols-2"></ol>
+          <p id="peraturan-kosong" class="hidden text-sm text-[var(--color-muted)]">Belum ada daftar peraturan kost yang ditampilkan.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="bottom-nav" class="md:hidden"></div>
+
+  <script type="module">
+    try {
+      const r = await fetch('/config');
+      window.__ENV__ = await r.json();
+    } catch { window.__ENV__ = {}; }
+    await import('/src/pages/informasi.js');
+  </script>
+</body>
+</html>

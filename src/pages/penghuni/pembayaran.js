@@ -6,12 +6,11 @@ import {
   kirimPembayaran,
   getDaftarRekening,
 } from '../../services/penyewa-service.js';
-
-const sesi = requireRole('penyewa');
-if (sesi) init();
+import { pasangUploaderGambar } from '../../services/upload-service.js';
 
 let tagihanBelumLunas = [];
 let rekeningList = [];
+let uploaderBukti = null;
 
 const getIdTagihan = (t) => t?._id ?? t?.id ?? t?.['id-tagihan'] ?? '';
 
@@ -22,6 +21,9 @@ const bisaDibayar = (status) => {
   const s = normalStatus(status);
   return ['belum-bayar', 'belum-lunas', 'menunggu-pembayaran', 'unpaid', 'pending', 'ditolak', 'terlambat'].includes(s);
 };
+
+const sesi = requireRole('penyewa');
+if (sesi) init();
 
 function extractTagihanList(data) {
   if (Array.isArray(data)) return data;
@@ -67,14 +69,37 @@ function init() {
     });
   });
 
-  $('bukti-url').addEventListener('input', () => {
-    const url = urlAman($('bukti-url').value.trim());
+  const updatePreview = (rawUrl) => {
+    const url = urlAman(rawUrl);
     if (url) {
       $('preview-img').src = url;
       $('preview-wrap').classList.remove('hidden');
     } else {
       $('preview-wrap').classList.add('hidden');
     }
+  };
+
+  $('bukti-url').addEventListener('input', () => updatePreview($('bukti-url').value.trim()));
+
+  uploaderBukti = pasangUploaderGambar({
+    inputFile: $('bukti-file'),
+    dropzone: $('bukti-dropzone'),
+    statusEl: $('bukti-upload-status'),
+    progressWrap: $('bukti-progress-wrap'),
+    progressBar: $('bukti-progress-bar'),
+    folder: 'bukti-pembayaran',
+    auth: true,
+    onUploaded: ({ url }) => {
+      $('bukti-url').value = url;
+      updatePreview(url);
+      tampilPesan('', '');
+    },
+    onError: (msg) => {
+      if (msg) tampilPesan('error', msg);
+    },
+    onStateChange: (sedangUpload) => {
+      $('btn-submit-bayar').disabled = sedangUpload;
+    },
   });
 
   $('form-pembayaran').addEventListener('submit', submitPembayaran);
@@ -240,8 +265,12 @@ async function submitPembayaran(e) {
     tampilPesan('error', 'Pilih rekening tujuan pembayaran terlebih dahulu.');
     return;
   }
+  if (uploaderBukti?.isUploading()) {
+    tampilPesan('error', 'Tunggu hingga proses unggah bukti selesai.');
+    return;
+  }
   if (!urlAman(buktiUrl)) {
-    tampilPesan('error', 'URL bukti pembayaran harus diawali http:// atau https://.');
+    tampilPesan('error', 'Unggah foto bukti pembayaran terlebih dahulu (atau masukkan URL http:// / https://).');
     return;
   }
 

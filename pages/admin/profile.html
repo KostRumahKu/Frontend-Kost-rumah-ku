@@ -29,10 +29,22 @@
       <div class="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="judul-profil" class="rounded-xl bg-[var(--color-surface)] p-5 shadow-sm md:p-6">
           <h2 id="judul-profil" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Data akun</h2>
-          <div id="ringkas" class="mt-4"></div>
+          <div id="ringkas" class="mt-4">
+            <div class="animate-pulse space-y-2.5 rounded-xl bg-[var(--color-cream)]/60 p-4" aria-hidden="true">
+              <div class="h-4 w-2/3 rounded bg-[var(--color-primary)]/15"></div>
+              <div class="h-4 w-3/4 rounded bg-[var(--color-primary)]/10"></div>
+              <div class="h-4 w-1/2 rounded bg-[var(--color-primary)]/10"></div>
+            </div>
+          </div>
           <p id="profil-error" role="alert" class="mt-4 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
           <p id="profil-sukses" role="status" class="mt-4 hidden rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800"></p>
-          <form id="form-profil" class="mt-4 space-y-4" novalidate></form>
+          <form id="form-profil" class="mt-4 space-y-4" novalidate>
+            <div class="animate-pulse space-y-3" aria-hidden="true">
+              <div class="h-10 w-full rounded-lg bg-[var(--color-primary)]/10"></div>
+              <div class="h-10 w-full rounded-lg bg-[var(--color-primary)]/10"></div>
+              <div class="h-10 w-full rounded-lg bg-[var(--color-primary)]/10"></div>
+            </div>
+          </form>
         </section>
 
         <section aria-labelledby="judul-sandi" class="rounded-xl bg-[var(--color-surface)] p-5 shadow-sm md:p-6 lg:self-start">

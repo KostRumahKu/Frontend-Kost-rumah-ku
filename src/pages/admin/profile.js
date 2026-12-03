@@ -127,6 +127,7 @@ async function init() {
     pasangFormProfil(profil);
   } catch (err) {
     $('ringkas').replaceChildren(el('p', 'text-sm text-red-800', err.message));
+    $('form-profil').replaceChildren();
   }
 }
 
