@@ -38,6 +38,7 @@ export function isiTabel(tbody, kolom, baris, pesanKosong = 'Tidak ada data.') {
     const tr = el('tr', 'border-b border-[var(--color-primary)]/10');
     kolom.forEach((k) => {
       const td = el('td', `px-3 py-3 ${k.cls ?? ''}`);
+      if (k.label) td.dataset.label = k.label;
       const isi = k.render(row);
       if (isi instanceof Node) td.append(isi);
       else td.textContent = isi ?? '-';

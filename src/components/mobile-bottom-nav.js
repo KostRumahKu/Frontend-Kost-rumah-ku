@@ -7,6 +7,9 @@ const variants = {
   tenant: {
     label: 'Navigasi penyewa',
   },
+  owner: {
+    label: 'Navigasi pemilik',
+  },
 };
 
 export const landingNavItems = [

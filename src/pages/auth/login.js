@@ -26,7 +26,7 @@ if (new URLSearchParams(window.location.search).get('reset') === 'sukses') {
 const turnstile = mountTurnstile(document.getElementById('turnstile-widget'), {
   siteKey: TURNSTILE_SITE_KEY(),
   required: TURNSTILE_REQUIRED(),
-  action: 'tenant_login',
+  action: 'penyewa_login',
   onToken: (token) => {
     if (token && formError.textContent === 'Selesaikan verifikasi keamanan sebelum masuk.') {
       clearError(formError);

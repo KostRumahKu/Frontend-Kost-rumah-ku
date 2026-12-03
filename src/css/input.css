@@ -80,3 +80,86 @@
   --font-decorative: 'Cormorant Garamond', Georgia, serif;
   --font-body: 'Lato', system-ui, -apple-system, sans-serif;
 }
+
+@layer components {
+  .owner-experience :is(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .owner-experience button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+
+  .owner-data-table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  @media (max-width: 639px) {
+    .owner-data-table,
+    .owner-data-table tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .owner-data-table thead {
+      display: none;
+    }
+
+    .owner-data-table tbody tr {
+      display: block;
+      margin: 0.75rem;
+      overflow: hidden;
+      border: 1px solid rgb(92 59 40 / 16%);
+      border-radius: 0.75rem;
+      background: var(--color-surface);
+      box-shadow: 0 1px 3px rgb(43 29 20 / 8%);
+    }
+
+    .owner-data-table tbody tr:has(td[colspan]) {
+      border: 0;
+      box-shadow: none;
+    }
+
+    .owner-data-table tbody td {
+      display: grid;
+      grid-template-columns: minmax(6.5rem, 0.8fr) minmax(0, 1.2fr);
+      gap: 0.75rem;
+      align-items: start;
+      padding: 0.75rem;
+      border-bottom: 1px solid rgb(92 59 40 / 10%);
+      font-size: 1rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .owner-data-table tbody td:last-child {
+      border-bottom: 0;
+    }
+
+    .owner-data-table tbody td[data-label]::before {
+      content: attr(data-label);
+      color: var(--color-muted);
+      font-weight: 700;
+    }
+
+    .owner-data-table tbody td[colspan] {
+      display: block;
+      border: 0;
+      padding: 1.25rem 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .owner-experience *,
+    .owner-experience *::before,
+    .owner-experience *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

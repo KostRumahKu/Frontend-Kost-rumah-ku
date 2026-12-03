@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Portal Pemilik | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+</head>
+
+<body class="flex h-dvh overflow-hidden bg-[var(--color-cream)] font-[family-name:var(--font-body)] text-[var(--color-ink)]">
+  <aside id="sidebar" class="hidden shrink-0 md:block"></aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 bg-[var(--color-surface)] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8 md:py-4">
+      <div>
+        <h1 class="font-[family-name:var(--font-heading)] text-xl font-semibold md:text-2xl">Portal Pemilik</h1>
+        <p id="salam" class="text-sm text-[var(--color-muted)]"></p>
+      </div>
+      <button id="logout-mobile" type="button" class="rounded-lg border border-[var(--color-primary)]/30 px-4 py-2 text-sm font-medium text-[var(--color-primary)] md:hidden">Keluar</button>
+    </header>
+
+    <main id="owner-content" class="min-h-0 flex-1 overflow-y-auto p-4 pb-28 md:p-8 md:pb-4">
+      <p id="page-error" role="alert" class="mb-4 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+
+      <section id="dashboard" aria-labelledby="dashboard-title" class="scroll-mt-4">
+        <div class="mb-4">
+          <h2 id="dashboard-title" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Ringkasan kost</h2>
+          <p class="text-sm text-[var(--color-muted)]">Gambaran okupansi, arus kas, tagihan, dan rating kost.</p>
+        </div>
+        <div id="stats" aria-label="Ringkasan" class="grid grid-cols-2 gap-4 xl:grid-cols-4"></div>
+      </section>
+
+      <section id="analisa" aria-labelledby="analisa-title" class="mt-8 scroll-mt-4">
+        <div class="mb-4">
+          <h2 id="analisa-title" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Analisa operasional</h2>
+          <p class="text-sm text-[var(--color-muted)]">Pantau tren arus kas dan komposisi kamar untuk membantu evaluasi kost.</p>
+        </div>
+        <p id="analisa-loading" role="status" class="mb-3 text-sm text-[var(--color-muted)]">Memuat analisa…</p>
+        <div id="owner-analytics" class="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1fr]"></div>
+      </section>
+
+      <section id="kamar" aria-labelledby="kamar-title" class="mt-8 scroll-mt-4">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="kamar-title" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Ketersediaan kamar</h2>
+            <p class="text-sm text-[var(--color-muted)]">Status kamar dan informasi penghuni aktif.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="sr-only" for="filter-kamar-status">Filter status kamar</label>
+            <select id="filter-kamar-status" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm">
+              <option value="">Semua status</option>
+              <option value="kosong">Kosong</option>
+              <option value="dipesan">Dipesan</option>
+              <option value="terisi">Terisi</option>
+              <option value="perbaikan">Perbaikan</option>
+            </select>
+            <label class="sr-only" for="filter-kamar-tipe">Filter tipe kamar</label>
+            <select id="filter-kamar-tipe" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm">
+              <option value="">Semua tipe</option>
+              <option value="standart">Standart</option>
+              <option value="tulip">Tulip</option>
+              <option value="amarilis">Amarilis</option>
+            </select>
+          </div>
+        </div>
+        <p id="kamar-error" role="alert" class="mb-3 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+        <div class="overflow-x-auto rounded-xl bg-[var(--color-surface)] shadow-sm">
+          <table class="w-full min-w-[640px] text-left text-sm">
+            <thead class="bg-[var(--color-primary)]/5 text-xs uppercase text-[var(--color-muted)]">
+              <tr><th class="px-3 py-3">Kamar</th><th class="px-3 py-3">Tipe</th><th class="px-3 py-3">Lantai</th><th class="px-3 py-3">Harga / bulan</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Penghuni</th></tr>
+            </thead>
+            <tbody id="kamar-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="keuangan" aria-labelledby="keuangan-title" class="mt-8 scroll-mt-4">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="keuangan-title" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Keuangan</h2>
+            <p id="periode-label" class="text-sm text-[var(--color-muted)]">Ringkasan transaksi dan saldo.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="sr-only" for="filter-periode">Pilih periode keuangan</label>
+            <select id="filter-periode" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm">
+              <option value="">Semua waktu</option>
+              <option value="bulan-ini" selected>Bulan ini</option>
+              <option value="bulan-lalu">Bulan lalu</option>
+              <option value="tahun-ini">Tahun ini</option>
+            </select>
+            <button id="download-laporan" type="button" class="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-cream)] hover:bg-[var(--color-primary-dark)]">Unduh laporan PDF</button>
+          </div>
+        </div>
+        <p id="keuangan-error" role="alert" class="mb-3 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+        <div id="keuangan-stats" class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3"></div>
+        <div class="overflow-x-auto rounded-xl bg-[var(--color-surface)] shadow-sm">
+          <table class="w-full min-w-[640px] text-left text-sm">
+            <thead class="bg-[var(--color-primary)]/5 text-xs uppercase text-[var(--color-muted)]">
+              <tr><th class="px-3 py-3">Tanggal</th><th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Kategori</th><th class="px-3 py-3">Keterangan</th><th class="px-3 py-3">Nominal</th></tr>
+            </thead>
+            <tbody id="transaksi-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tagihan" aria-labelledby="tagihan-title" class="mt-8 scroll-mt-4">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="tagihan-title" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Tagihan penyewa</h2>
+            <p class="text-sm text-[var(--color-muted)]">Pantau status pembayaran dan unduh invoice atau kuitansi.</p>
+          </div>
+          <form id="filter-tagihan-form" class="flex flex-wrap gap-2">
+            <label class="sr-only" for="filter-tagihan-status">Filter status tagihan</label>
+            <select id="filter-tagihan-status" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm">
+              <option value="">Semua status</option>
+              <option value="belum-bayar">Belum bayar</option>
+              <option value="menunggu-validasi">Menunggu validasi</option>
+              <option value="terlambat">Terlambat</option>
+              <option value="lunas">Lunas</option>
+              <option value="dibatalkan">Dibatalkan</option>
+            </select>
+            <label class="sr-only" for="cari-tagihan">Cari tagihan atau penyewa</label>
+            <input id="cari-tagihan" type="search" placeholder="Cari tagihan / penyewa" class="w-52 rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm" />
+            <button type="submit" class="rounded-lg border border-[var(--color-primary)]/30 px-4 py-2 text-sm font-medium text-[var(--color-primary)]">Cari</button>
+          </form>
+        </div>
+        <p id="tagihan-error" role="alert" class="mb-3 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+        <div class="overflow-x-auto rounded-xl bg-[var(--color-surface)] shadow-sm">
+          <table class="w-full min-w-[900px] text-left text-sm">
+            <thead class="bg-[var(--color-primary)]/5 text-xs uppercase text-[var(--color-muted)]">
+              <tr><th class="px-3 py-3">Nomor</th><th class="px-3 py-3">Periode</th><th class="px-3 py-3">Penyewa</th><th class="px-3 py-3">Kamar</th><th class="px-3 py-3">Jatuh tempo</th><th class="px-3 py-3">Nominal</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Dokumen</th></tr>
+            </thead>
+            <tbody id="tagihan-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="bottom-nav" class="md:hidden"></div>
+
+  <script type="module">
+    try {
+      const r = await fetch('/config');
+      window.__ENV__ = r.ok ? await r.json() : {};
+    } catch { window.__ENV__ = {}; }
+
+    await import('/src/pages/owner/dashboard-owner.js');
+  </script>
+</body>
+</html>

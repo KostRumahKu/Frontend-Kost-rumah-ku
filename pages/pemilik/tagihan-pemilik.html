@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tagihan | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+  <link rel="stylesheet" href="/src/css/mobile-bottom-nav.css" />
+</head>
+
+<body>
+  <main id="konten-halaman-pemilik">
+    <section aria-labelledby="judul-tagihan">
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div class="w-full">
+          <h2 id="judul-tagihan" class="font-[family-name:var(--font-heading)] text-xl font-semibold sm:text-2xl">Tagihan penyewa</h2>
+          <p class="mt-1 text-base leading-relaxed text-[var(--color-muted)]">Pantau pembayaran dan unduh invoice atau kuitansi.</p>
+        </div>
+        <form id="form-filter-tagihan" class="grid w-full grid-cols-1 gap-3 sm:grid-cols-[minmax(12rem,1fr)_minmax(12rem,1fr)_auto] sm:items-end">
+          <label class="flex flex-col gap-1.5 text-base font-semibold" for="filter-status-tagihan">Status tagihan
+          <select id="filter-status-tagihan" class="min-h-12 rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2.5 text-base font-normal">
+            <option value="">Semua status</option>
+            <option value="belum-bayar">Belum bayar</option>
+            <option value="menunggu-validasi">Menunggu validasi</option>
+            <option value="terlambat">Terlambat</option>
+            <option value="lunas">Lunas</option>
+            <option value="dibatalkan">Dibatalkan</option>
+          </select>
+          </label>
+          <label class="flex flex-col gap-1.5 text-base font-semibold" for="cari-tagihan">Nama penyewa atau nomor tagihan
+          <input id="cari-tagihan" type="search" placeholder="Contoh: Budi atau INV-001" class="min-h-12 rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2.5 text-base font-normal" />
+          </label>
+          <button type="submit" class="min-h-12 rounded-lg border border-[var(--color-primary)]/30 px-5 py-3 text-base font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5">Cari tagihan</button>
+        </form>
+      </div>
+      <p id="pesan-tagihan-gagal" role="alert" class="mb-3 hidden rounded-lg bg-red-50 px-4 py-3 text-base text-red-800"></p>
+      <p class="mb-2 text-sm text-[var(--color-muted)] md:hidden">Setiap tagihan ditampilkan dalam kartu; tekan tombol dokumen untuk mengunduh PDF.</p>
+      <div class="overflow-x-auto rounded-xl bg-[var(--color-surface)] shadow-sm" role="region" aria-label="Daftar tagihan" tabindex="0">
+        <table class="owner-data-table w-full text-left text-base">
+          <thead class="bg-[var(--color-primary)]/5 text-sm text-[var(--color-muted)]">
+            <tr><th class="px-3 py-3">Nomor</th><th class="px-3 py-3">Periode</th><th class="px-3 py-3">Penyewa</th><th class="px-3 py-3">Kamar</th><th class="px-3 py-3">Jatuh tempo</th><th class="px-3 py-3">Nominal</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Dokumen</th></tr>
+          </thead>
+          <tbody id="baris-tagihan"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/pages/pemilik/tagihan-pemilik.js"></script>
+</body>
+</html>
