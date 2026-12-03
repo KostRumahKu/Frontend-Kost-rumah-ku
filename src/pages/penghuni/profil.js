@@ -139,11 +139,17 @@ function init() {
   });
 
   $('form-password').addEventListener('submit', submitGantiPassword);
+  $('btn-profil-ulang')?.addEventListener('click', muatProfil);
 
   muatProfil();
 }
 
 async function muatProfil() {
+  const errorBox = $('profil-load-error');
+  errorBox?.classList.add('hidden');
+  $('profil-konten').classList.add('hidden');
+  $('profil-skeleton').classList.remove('hidden');
+
   try {
     const data = await getDashboardPenyewa();
     const profil = data?.profil ?? data?.pengguna ?? data?.penyewa ?? {};
@@ -177,7 +183,12 @@ async function muatProfil() {
     }
   } catch (err) {
     $('profil-skeleton').classList.add('hidden');
-    se($('page-error'), err.message);
+    if (errorBox) {
+      $('profil-load-error-teks').textContent = err.message;
+      errorBox.classList.remove('hidden');
+    } else {
+      se($('page-error'), err.message);
+    }
   }
 }
 

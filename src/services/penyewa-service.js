@@ -15,8 +15,22 @@ export const mintaTagihan = () =>
 
 // Bayar tagihan (bisa 1 bulan atau multi bulan)
 // data: { 'id-tagihan-Dasar', 'jumlah-bulan', 'bukti-pembayaran', 'id-rekening' }
-export const kirimPembayaran = (data) =>
-  apiFetch('/api/penyewa/pembayaran', { method: 'POST', body: data });
+export async function kirimPembayaran(data) {
+  try {
+    return await apiFetch('/api/penyewa/pembayaran', { method: 'POST', body: data });
+  } catch (err) {
+    const idDasar = data?.['id-tagihan-Dasar'];
+    const msg = String(err?.message ?? '');
+    if (idDasar !== undefined && /(tagihan[- ]?dasar|wajib|harus|required|kosong)/i.test(msg)) {
+      const { 'id-tagihan-Dasar': _, ...sisa } = data;
+      return apiFetch('/api/penyewa/pembayaran', {
+        method: 'POST',
+        body: { ...sisa, 'id-tagihan-dasar': idDasar },
+      });
+    }
+    throw err;
+  }
+}
 
 // Daftar rekening pembayaran resmi kost
 export const getDaftarRekening = () =>

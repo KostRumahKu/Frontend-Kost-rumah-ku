@@ -9,8 +9,15 @@ export function el(tag, className = '', text = '') {
 }
 
 export function setMessage(node, message) {
+  if (!node) return;
   node.textContent = message;
-  node.classList.toggle('hidden', !message);
+  const tampil = Boolean(message);
+  node.classList.toggle('hidden', !tampil);
+  if (tampil) {
+    node.classList.remove('banner-slide-in');
+    void node.offsetWidth;
+    node.classList.add('banner-slide-in');
+  }
 }
 
 /** Tampilkan pesan sukses/error di elemen #page-success dan #page-error. */

@@ -302,6 +302,190 @@ function sinkronDotsMobile(listEl) {
   });
 }
 
+let testimoniSudahTampak = false;
+let ringkasanSudahTampak = false;
+let rataRatingTarget = 0;
+let ratingCountRaf = 0;
+let scrollAnimId = 0;
+
+function gulirHalusKe(targetEl, durasiMs = 720) {
+  if (!targetEl) return;
+  if (scrollAnimId) {
+    window.cancelAnimationFrame(scrollAnimId);
+    scrollAnimId = 0;
+  }
+
+  const headerTinggi = $('top-nav')?.offsetHeight ?? 0;
+  const awalY = window.scrollY || window.pageYOffset;
+  const tujuanY = Math.max(0, targetEl.getBoundingClientRect().top + awalY - headerTinggi);
+  const jarak = tujuanY - awalY;
+  if (Math.abs(jarak) < 2) return;
+
+  const mulai = performance.now();
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  const langkah = (sekarang) => {
+    const progres = Math.min(1, (sekarang - mulai) / durasiMs);
+    window.scrollTo({ top: awalY + jarak * easeOutCubic(progres), behavior: 'instant' });
+    if (progres < 1) {
+      scrollAnimId = window.requestAnimationFrame(langkah);
+    } else {
+      scrollAnimId = 0;
+    }
+  };
+  scrollAnimId = window.requestAnimationFrame(langkah);
+}
+
+function putarPopInTestimoni() {
+  const listEl = $('testimoni-list');
+  if (!listEl) return;
+  [...listEl.children].forEach((card, idx) => {
+    card.classList.remove('opacity-0', 'testimoni-pop-in');
+    card.style.setProperty('--reveal-delay', `${Math.min(idx, 6) * 85}ms`);
+    void card.offsetWidth;
+    card.classList.add('testimoni-pop-in');
+  });
+}
+
+function sembunyikanSebelumPopIn() {
+  const listEl = $('testimoni-list');
+  if (!listEl) return;
+  [...listEl.children].forEach((card) => {
+    card.classList.remove('testimoni-pop-in');
+    card.classList.add('opacity-0');
+  });
+}
+
+function terapkanAnimasiKartuTestimoni(listEl) {
+  if (!listEl) return;
+  [...listEl.children].forEach((card, idx) => {
+    card.classList.remove('testimoni-pop-in', 'opacity-0');
+    card.style.setProperty('--reveal-delay', `${Math.min(idx, 6) * 85}ms`);
+    if (testimoniSudahTampak) {
+      void card.offsetWidth;
+      card.classList.add('testimoni-pop-in');
+    } else {
+      card.classList.add('opacity-0');
+    }
+  });
+}
+
+function putarAnimasiRingkasanRating() {
+  const ringkasan = $('testimoni-ringkasan');
+  const angkaEl   = $('rating-rata-angka');
+  const bintangEl = $('rating-rata-bintang');
+  if (!ringkasan || ringkasan.classList.contains('hidden')) return;
+
+  if (ratingCountRaf) {
+    window.cancelAnimationFrame(ratingCountRaf);
+    ratingCountRaf = 0;
+  }
+
+  ringkasan.classList.remove('opacity-0', 'testimoni-pop-in');
+  ringkasan.style.setProperty('--reveal-delay', '0ms');
+  void ringkasan.offsetWidth;
+  ringkasan.classList.add('testimoni-pop-in');
+
+  // Pop-in bintang satu per satu dari kiri ke kanan
+  if (bintangEl) {
+    [...bintangEl.children].forEach((star, idx) => {
+      star.classList.remove('opacity-0', 'rating-star-pop');
+      star.style.setProperty('--star-delay', `${120 + idx * 65}ms`);
+      void star.offsetWidth;
+      star.classList.add('rating-star-pop');
+    });
+  }
+
+  // Count-up halus dari 0.0 ke angka rata-rata
+  if (angkaEl) {
+    const target = rataRatingTarget;
+    const durasi = 680;
+    const mulai  = performance.now();
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+    const langkah = (sekarang) => {
+      const progres = Math.min(1, (sekarang - mulai) / durasi);
+      angkaEl.textContent = (target * easeOutCubic(progres)).toFixed(1);
+      if (progres < 1) {
+        ratingCountRaf = window.requestAnimationFrame(langkah);
+      } else {
+        angkaEl.textContent = target.toFixed(1);
+        ratingCountRaf = 0;
+      }
+    };
+    ratingCountRaf = window.requestAnimationFrame(langkah);
+  }
+}
+
+function sembunyikanRingkasanRating() {
+  if (ratingCountRaf) {
+    window.cancelAnimationFrame(ratingCountRaf);
+    ratingCountRaf = 0;
+  }
+  const ringkasan = $('testimoni-ringkasan');
+  const angkaEl   = $('rating-rata-angka');
+  const bintangEl = $('rating-rata-bintang');
+  if (!ringkasan) return;
+  ringkasan.classList.remove('testimoni-pop-in');
+  ringkasan.classList.add('opacity-0');
+  if (angkaEl) angkaEl.textContent = '0.0';
+  if (bintangEl) {
+    [...bintangEl.children].forEach((star) => {
+      star.classList.remove('rating-star-pop');
+      star.classList.add('opacity-0');
+    });
+  }
+}
+
+function pasangObserverTestimoni() {
+  const ringkasanEl = $('testimoni-ringkasan');
+  if (ringkasanEl && typeof IntersectionObserver === 'function') {
+    const ioRating = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      if (entry.isIntersecting) {
+        if (!ringkasanSudahTampak && rataRatingTarget > 0) {
+          ringkasanSudahTampak = true;
+          putarAnimasiRingkasanRating();
+        }
+      } else if (entry.boundingClientRect.top > window.innerHeight * 0.95) {
+        ringkasanSudahTampak = false;
+        sembunyikanRingkasanRating();
+      }
+    }, {
+      threshold: 0.35,
+      rootMargin: '0px 0px -12% 0px',
+    });
+    ioRating.observe(ringkasanEl);
+  } else {
+    ringkasanSudahTampak = true;
+  }
+
+  const listEl = $('testimoni-list');
+  if (!listEl || typeof IntersectionObserver !== 'function') {
+    testimoniSudahTampak = true;
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    const entry = entries[0];
+    if (!entry) return;
+    if (entry.isIntersecting) {
+      if (!testimoniSudahTampak) {
+        testimoniSudahTampak = true;
+        putarPopInTestimoni();
+      }
+    } else if (entry.boundingClientRect.top > window.innerHeight * 0.95) {
+      // Kembali penuh ke hero di atas → siapkan agar pop-in main lagi saat turun kembali
+      testimoniSudahTampak = false;
+      sembunyikanSebelumPopIn();
+    }
+  }, {
+    threshold: 0.25,
+    rootMargin: '0px 0px -18% 0px',
+  });
+  io.observe(listEl);
+}
+
 function renderTestimoni() {
   const kontenEl = $('testimoni-konten');
   const listEl   = $('testimoni-list');
@@ -342,6 +526,7 @@ function renderTestimoni() {
     : tersaring;
 
   listEl.replaceChildren(...daftarTampil.map(buatKartuTestimoni));
+  terapkanAnimasiKartuTestimoni(listEl);
   listEl.scrollLeft = 0;
 
   // Indikator titik carousel mobile
@@ -398,11 +583,16 @@ async function muatTestimoni() {
     if (semuaReview.length > 0) {
       const totalBintang = semuaReview.reduce((acc, r) => acc + r.bintang, 0);
       const rata = totalBintang / semuaReview.length;
-      $('rating-rata-angka').textContent = rata.toFixed(1);
+      rataRatingTarget = rata;
       $('rating-rata-bintang').innerHTML = buatBintangHtml(rata);
       $('rating-total-teks').textContent = `dari ${semuaReview.length} ulasan penghuni`;
       ringkasan.classList.remove('hidden');
       ringkasan.classList.add('inline-flex');
+      if (ringkasanSudahTampak) {
+        putarAnimasiRingkasanRating();
+      } else {
+        sembunyikanRingkasanRating();
+      }
 
       filterWrap.classList.remove('hidden');
       filterWrap.classList.add('flex');
@@ -418,7 +608,25 @@ async function muatTestimoni() {
 }
 
 function initTestimoni() {
+  pasangObserverTestimoni();
   pasangDialog($('dlg-testimoni'));
+
+  // Gulir halus berbasis requestAnimationFrame saat klik tombol "Lihat Testimoni"
+  document.querySelectorAll('[data-scroll-testimoni], a[href="#testimoni"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const target = $('testimoni');
+      if (!target) return;
+      e.preventDefault();
+      if (window.location.hash !== '#testimoni') {
+        window.history.replaceState(null, '', '#testimoni');
+      }
+      gulirHalusKe(target, 720);
+    });
+  });
+
+  if (window.location.hash === '#testimoni') {
+    window.setTimeout(() => gulirHalusKe($('testimoni'), 720), 120);
+  }
 
   filterPill = pasangSlidingPill($('testimoni-filter-tabs'), {
     itemSelector: '[data-bintang]',

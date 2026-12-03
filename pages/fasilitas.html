@@ -43,7 +43,9 @@
     </div>
 
     <!-- Filter Kategori (tampil otomatis bila data backend memiliki kategori) -->
-    <div id="filter-wrap" class="no-scrollbar mt-6 hidden items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" role="tablist" aria-label="Filter kategori fasilitas"></div>
+    <div id="filter-scroll" class="no-scrollbar mt-6 hidden overflow-x-auto pb-1 sm:overflow-visible sm:pb-0">
+      <div id="filter-wrap" class="relative inline-flex items-center gap-1 rounded-full border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-1 shadow-xs" role="tablist" aria-label="Filter kategori fasilitas"></div>
+    </div>
 
     <!-- Error state -->
     <div id="fasilitas-error" role="alert" class="mt-6 hidden rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">

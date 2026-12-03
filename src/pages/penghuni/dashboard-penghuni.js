@@ -537,10 +537,11 @@ function perbaruiKartuTagihan(tagihanList) {
 
     const badge = $('stat-tagihan-badge');
     const st = normalStatus(aktif.status);
+    const sedangVerifikasi = ['menunggu-konfirmasi', 'menunggu-verifikasi', 'menunggu'].includes(st);
     if (st === 'lunas') {
       badge.textContent = 'Lunas';
       badge.className = 'rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-800';
-    } else if (st.includes('menunggu')) {
+    } else if (sedangVerifikasi) {
       badge.textContent = 'Verifikasi';
       badge.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800';
     } else {

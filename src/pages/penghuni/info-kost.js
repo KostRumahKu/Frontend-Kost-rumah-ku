@@ -29,6 +29,7 @@ function init() {
     });
   });
 
+  $('btn-peraturan-ulang')?.addEventListener('click', muatPeraturan);
   muatPeraturan();
 }
 
@@ -36,6 +37,13 @@ async function muatPeraturan() {
   const skeleton = $('peraturan-skeleton');
   const listEl   = $('peraturan-list');
   const kosongEl = $('peraturan-kosong');
+  const errorBox = $('peraturan-error');
+
+  errorBox?.classList.add('hidden');
+  kosongEl.classList.add('hidden');
+  listEl.classList.add('hidden');
+  listEl.classList.remove('grid');
+  skeleton.classList.remove('hidden');
 
   try {
     const data = await getSemuaPeraturan();
@@ -83,8 +91,13 @@ async function muatPeraturan() {
 
     listEl.classList.remove('hidden');
     listEl.classList.add('grid');
-  } catch {
+  } catch (err) {
     skeleton.classList.add('hidden');
-    kosongEl.classList.remove('hidden');
+    if (errorBox) {
+      $('peraturan-error-teks').textContent = err?.message || 'Gagal memuat daftar peraturan kost.';
+      errorBox.classList.remove('hidden');
+    } else {
+      kosongEl.classList.remove('hidden');
+    }
   }
 }

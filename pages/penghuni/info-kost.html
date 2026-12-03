@@ -170,6 +170,15 @@
 
             <ol id="peraturan-list" class="hidden gap-3 sm:grid-cols-2"></ol>
             <p id="peraturan-kosong" class="hidden text-sm text-[var(--color-muted)]">Belum ada daftar peraturan kost yang ditampilkan.</p>
+            <div id="peraturan-error" role="alert" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <p id="peraturan-error-teks">Gagal memuat daftar peraturan kost.</p>
+                <button id="btn-peraturan-ulang" type="button"
+                  class="penghuni-tap cursor-pointer rounded-lg bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)] active:scale-95">
+                  Coba Lagi
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>

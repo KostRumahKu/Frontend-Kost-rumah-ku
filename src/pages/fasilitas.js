@@ -3,6 +3,7 @@ import { mountNavbar } from '../components/navbar.js';
 import { landingNavItems, mountMobileBottomNav } from '../components/mobile-bottom-nav.js';
 import { getFasilitasKostPublik } from '../services/public-service.js';
 import { $, pasangDialog } from '../utils/dom.js';
+import { pasangSlidingPill } from '../utils/sliding-pill.js';
 
 mountNavbar({
   topEl: $('top-nav'),
@@ -24,6 +25,7 @@ pasangDialog(dlg);
 
 let semuaFasilitas = [];
 let kategoriAktif = 'semua';
+let filterPill = null;
 let dlgFotos = [];
 let dlgIdx = 0;
 
@@ -304,36 +306,51 @@ function buatKartuFasilitas(f) {
   return card;
 }
 
+function perbaruiFilterKategori(animate = true) {
+  const wrap = $('filter-wrap');
+  let aktifBtn = null;
+  wrap.querySelectorAll('[data-kat]').forEach((btn) => {
+    const aktif = btn.dataset.kat === kategoriAktif;
+    if (aktif) aktifBtn = btn;
+    btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
+    btn.className = aktif
+      ? 'penghuni-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-semibold capitalize text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
+      : 'penghuni-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-medium capitalize text-[var(--color-primary)]/80 transition-colors duration-200 hover:text-[var(--color-primary)] active:scale-95';
+  });
+  filterPill?.moveTo(aktifBtn, { animate });
+}
+
 function renderFilterKategori() {
+  const scrollWrap = $('filter-scroll');
   const wrap = $('filter-wrap');
   const kategoriUnik = [...new Set(semuaFasilitas.map((f) => f.kategori).filter(Boolean))];
   if (kategoriUnik.length <= 1) {
-    wrap.classList.add('hidden');
-    wrap.classList.remove('flex');
+    scrollWrap?.classList.add('hidden');
     return;
   }
 
   const tabs = [{ key: 'semua', label: 'Semua Fasilitas' }, ...kategoriUnik.map((k) => ({ key: k.toLowerCase(), label: k }))];
   wrap.replaceChildren(...tabs.map((t) => {
-    const aktif = kategoriAktif === t.key;
     const btn = document.createElement('button');
     btn.type = 'button';
+    btn.dataset.kat = t.key;
     btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
-    btn.className = aktif
-      ? 'inline-flex h-9 cursor-pointer items-center rounded-full bg-[var(--color-primary)] px-4 text-xs font-semibold capitalize text-[var(--color-cream)] shadow-xs transition-all duration-200'
-      : 'inline-flex h-9 cursor-pointer items-center rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)] px-4 text-xs font-medium capitalize text-[var(--color-primary)] transition-all duration-200 hover:bg-[var(--color-primary)]/10';
     btn.textContent = t.label;
     btn.addEventListener('click', () => {
+      if (kategoriAktif === t.key) return;
       kategoriAktif = t.key;
-      renderFilterKategori();
+      perbaruiFilterKategori(true);
       renderGrid();
     });
     return btn;
   }));
 
-  wrap.classList.remove('hidden');
-  wrap.classList.add('flex');
+  scrollWrap?.classList.remove('hidden');
+  filterPill = pasangSlidingPill(wrap, {
+    itemSelector: '[data-kat]',
+    pillClass: 'rounded-full bg-[var(--color-primary)] shadow-xs',
+  });
+  perbaruiFilterKategori(false);
 }
 
 function renderGrid() {
@@ -352,7 +369,12 @@ function renderGrid() {
   }
 
   kosong.classList.add('hidden');
-  grid.replaceChildren(...tersaring.map(buatKartuFasilitas));
+  grid.replaceChildren(...tersaring.map((f, idx) => {
+    const card = buatKartuFasilitas(f);
+    card.classList.add('reveal-card');
+    card.style.setProperty('--reveal-delay', `${Math.min(idx, 8) * 55}ms`);
+    return card;
+  }));
   grid.classList.remove('hidden');
   grid.classList.add('grid');
 }

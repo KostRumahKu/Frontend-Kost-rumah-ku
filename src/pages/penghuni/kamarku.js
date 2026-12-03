@@ -28,6 +28,14 @@ function sinkronInputKamarTujuan() {
   if (!isPindah) input.value = '';
 }
 
+function getHariIniIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 function init() {
   mountPenghuniNav({
     sidebarEl: $('sidebar'),
@@ -39,7 +47,7 @@ function init() {
   pasangDialog($('dlg-foto-kamar'));
   pasangMobileTabs();
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = getHariIniIso();
   $('p-tanggal').min = todayIso;
   $('p-tanggal').value = todayIso;
 

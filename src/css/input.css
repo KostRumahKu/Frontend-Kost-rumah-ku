@@ -177,7 +177,19 @@
     touch-action: manipulation;
   }
 
-  /* Dialog berubah menjadi bottom-sheet di layar mobile (< 640px) */
+  /* Dialog berubah menjadi bottom-sheet di layar mobile (< 640px) & pop-in di desktop */
+  dialog.penghuni-sheet[open]::backdrop {
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    animation: penghuni-backdrop-in 240ms ease-out;
+  }
+
+  @media (min-width: 640px) {
+    dialog.penghuni-sheet[open] {
+      animation: penghuni-modal-in 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
   @media (max-width: 639px) {
     dialog.penghuni-sheet[open] {
       position: fixed;
@@ -191,19 +203,28 @@
       border-top-left-radius: 1.5rem;
       border-top-right-radius: 1.5rem;
       padding-bottom: env(safe-area-inset-bottom);
-      animation: penghuni-sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: penghuni-sheet-up 280ms cubic-bezier(0.16, 1, 0.3, 1);
     }
   }
 
-  @keyframes penghuni-sheet-up {
-    from {
-      opacity: 0.6;
-      transform: translateY(2.5rem);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  /* ── Banner Alert & Card Stagger Reveal Animations ─────────────────────── */
+  .banner-slide-in {
+    animation: banner-slide-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .reveal-card {
+    animation: reveal-card-up 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .testimoni-pop-in {
+    animation: testimoni-pop-in 520ms cubic-bezier(0.22, 1.28, 0.36, 1) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .rating-star-pop {
+    animation: rating-star-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: var(--star-delay, 0ms);
   }
 
   /* ── Booking Workflow Stepper Animations ───────────────────────────────── */
@@ -228,24 +249,103 @@
   .workflow-check-pop {
     animation: workflow-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
+}
 
-  @keyframes workflow-line-grow {
-    from { transform: scaleX(0); }
-    to   { transform: scaleX(1); }
-  }
+@keyframes penghuni-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
 
-  @keyframes workflow-shimmer {
-    0%   { transform: translateX(-100%); }
-    100% { transform: translateX(120%); }
+@keyframes penghuni-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.94);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 
-  @keyframes workflow-spin {
-    from { transform: rotate(0deg); }
-    to   { transform: rotate(360deg); }
+@keyframes penghuni-sheet-up {
+  from {
+    opacity: 0.5;
+    transform: translateY(3rem);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-  @keyframes workflow-pop {
-    from { transform: scale(0.75); opacity: 0.5; }
-    to   { transform: scale(1); opacity: 1; }
+@keyframes banner-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes reveal-card-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes testimoni-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(1.4rem) scale(0.88);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-0.12rem) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rating-star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-18deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.16) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes workflow-line-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes workflow-shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(120%); }
+}
+
+@keyframes workflow-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes workflow-pop {
+  from { transform: scale(0.75); opacity: 0.5; }
+  to   { transform: scale(1); opacity: 1; }
 }

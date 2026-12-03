@@ -115,6 +115,7 @@ function init() {
   });
 
   $('form-pembayaran').addEventListener('submit', submitPembayaran);
+  $('btn-pay-ulang')?.addEventListener('click', muatData);
 
   muatData();
 }
@@ -149,6 +150,11 @@ function perbaruiRingkasan() {
 
 async function muatData() {
   const prefId = new URLSearchParams(window.location.search).get('id') ?? '';
+  const errorBox = $('pay-load-error');
+  errorBox?.classList.add('hidden');
+  $('pay-konten').classList.add('hidden');
+  $('pay-kosong').classList.add('hidden');
+  $('pay-skeleton').classList.remove('hidden');
 
   try {
     const [dataTagihan, dataRekening] = await Promise.all([
@@ -190,7 +196,12 @@ async function muatData() {
     $('pay-konten').classList.remove('hidden');
   } catch (err) {
     $('pay-skeleton').classList.add('hidden');
-    tampilPesan('error', err.message);
+    if (errorBox) {
+      $('pay-load-error-teks').textContent = err.message;
+      errorBox.classList.remove('hidden');
+    } else {
+      tampilPesan('error', err.message);
+    }
   }
 }
 

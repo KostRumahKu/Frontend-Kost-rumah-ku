@@ -36,7 +36,14 @@ async function muatPeraturanPublik() {
   const skeleton = $('peraturan-skeleton');
   const listEl   = $('peraturan-list');
   const kosongEl = $('peraturan-kosong');
+  const errorBox = $('peraturan-error');
   if (!skeleton || !listEl || !kosongEl) return;
+
+  errorBox?.classList.add('hidden');
+  kosongEl.classList.add('hidden');
+  listEl.classList.add('hidden');
+  listEl.classList.remove('grid');
+  skeleton.classList.remove('hidden');
 
   try {
     const list = await getSemuaPeraturanPublik();
@@ -84,11 +91,17 @@ async function muatPeraturanPublik() {
 
     listEl.classList.remove('hidden');
     listEl.classList.add('grid');
-  } catch {
+  } catch (err) {
     skeleton.classList.add('hidden');
-    kosongEl.textContent = 'Gagal memuat daftar peraturan kost saat ini.';
-    kosongEl.classList.remove('hidden');
+    if (errorBox) {
+      $('peraturan-error-teks').textContent = err?.message || 'Gagal memuat daftar peraturan kost saat ini.';
+      errorBox.classList.remove('hidden');
+    } else {
+      kosongEl.textContent = 'Gagal memuat daftar peraturan kost saat ini.';
+      kosongEl.classList.remove('hidden');
+    }
   }
 }
 
+$('btn-peraturan-ulang')?.addEventListener('click', muatPeraturanPublik);
 muatPeraturanPublik();
