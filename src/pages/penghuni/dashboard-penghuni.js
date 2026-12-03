@@ -8,7 +8,19 @@ import {
   getDashboardPenyewa,
   getTagihan,
   getPengumuman,
+  getReviewPenyewa,
+  buatReviewPenyewa,
+  ubahReviewPenyewa,
+  matikanPengingatReview,
 } from '../../services/penyewa-service.js';
+
+let reviewSaatIni = null;
+let reviewPengaturanMatikan = false;
+let bintangTerpilih = 0;
+let bintangHover = 0;
+let tanggalMasukPenyewa = null;
+let kunciUserReview = 'penyewa';
+let modeDialogReview = 'form'; // 'ajakan' | 'form'
 
 const sesi = requireRole('penyewa');
 if (sesi) init(sesi);
@@ -24,6 +36,7 @@ function init(sesi) {
   $('logout-mobile').addEventListener('click', logout);
   pasangDialog($('dlg-pengumuman-dash'));
   pasangIndikatorCarousel();
+  pasangReviewUI();
 
   updateSapaan(sesi.nama);
 
@@ -373,6 +386,19 @@ async function muatDashboard() {
       data?.foto
     );
 
+    // Simpan identitas & tanggal masuk pertama penyewa untuk logika popup review H+3
+    kunciUserReview = String(idUser || emailUser || sesi?.email || 'penyewa').toLowerCase();
+    tanggalMasukPenyewa = pickFirst(
+      tglMulaiSewa,
+      profil['dibuat-pada'],
+      profil.createdAt,
+      sewaObj['dibuat-pada'],
+      sewaObj.createdAt,
+      data?.['dibuat-pada'],
+      data?.createdAt,
+    );
+    muatReviewPenyewa();
+
     const adaDataSewa = Boolean(
       tipeKamar || nomorKamar || lantai || harga || tglBerakhir || tagihanList.length > 0
     );
@@ -455,6 +481,7 @@ async function muatDashboard() {
     skeleton.classList.add('hidden');
     errorEl.textContent = err.message;
     errorEl.classList.remove('hidden');
+    muatReviewPenyewa();
   }
 }
 
@@ -600,5 +627,361 @@ async function muatPengumuman() {
     err.className   = 'py-4 text-center text-xs text-[var(--color-muted)]';
     err.textContent = 'Gagal memuat pengumuman.';
     listEl.append(err);
+  }
+}
+
+// ── Review Penyewa (Lihat, Buat, Ubah — Tanpa Hapus + Popup Otomatis H+3) ────
+const LABEL_BINTANG = {
+  1: '1 / 5 — Sangat Kurang',
+  2: '2 / 5 — Kurang Nyaman',
+  3: '3 / 5 — Cukup Nyaman',
+  4: '4 / 5 — Nyaman',
+  5: '5 / 5 — Sangat Nyaman!',
+};
+
+const STAR_MINI_ON  = '<svg class="h-4 w-4 fill-current" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>';
+const STAR_MINI_OFF = '<svg class="h-4 w-4 fill-current text-[var(--color-primary)]/18" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>';
+
+function ekstrakReviewObj(raw) {
+  if (!raw) return null;
+  if (Array.isArray(raw)) return raw[0] ?? null;
+  if (typeof raw !== 'object') return null;
+  for (const k of ['review', 'ulasan', 'data']) {
+    if (raw[k] && typeof raw[k] === 'object') {
+      return Array.isArray(raw[k]) ? (raw[k][0] ?? null) : raw[k];
+    }
+  }
+  return raw;
+}
+
+function punyaIsiReview(r) {
+  if (!r || typeof r !== 'object') return false;
+  const b = Number(r.bintang ?? r.rating ?? 0);
+  const d = String(r.deskripsi ?? r.ulasan ?? '').trim();
+  return b >= 1 && d.length > 0;
+}
+
+function selisihHariKalender(tglAwal) {
+  if (!tglAwal) return 0;
+  const d = new Date(tglAwal);
+  if (Number.isNaN(d.getTime())) return 0;
+  const awal = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const now = new Date();
+  const hariIni = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.floor((hariIni - awal) / (1000 * 60 * 60 * 24));
+}
+
+function ambilTimestampMasukPertama() {
+  if (tanggalMasukPenyewa && !Number.isNaN(new Date(tanggalMasukPenyewa).getTime())) {
+    return tanggalMasukPenyewa;
+  }
+  const key = `penghuni-first-seen:${kunciUserReview}`;
+  try {
+    const tersimpan = localStorage.getItem(key);
+    if (tersimpan) return tersimpan;
+    const sekarang = new Date().toISOString();
+    localStorage.setItem(key, sekarang);
+    return sekarang;
+  } catch {
+    return new Date().toISOString();
+  }
+}
+
+function renderBintangPicker() {
+  const aktif = bintangHover || bintangTerpilih;
+  document.querySelectorAll('#review-stars [data-star]').forEach((btn) => {
+    const val = Number(btn.dataset.star);
+    const menyala = val <= aktif;
+    btn.classList.toggle('text-amber-500', menyala);
+    btn.classList.toggle('text-[var(--color-primary)]/20', !menyala);
+    btn.setAttribute('aria-checked', String(val === bintangTerpilih));
+  });
+  $('review-star-label').textContent = aktif
+    ? (LABEL_BINTANG[aktif] ?? `${aktif} / 5`)
+    : 'Pilih jumlah bintang (1–5)';
+}
+
+function renderKartuReview() {
+  const skel   = $('review-skeleton');
+  const kosong = $('review-kosong');
+  const terisi = $('review-terisi');
+  const btnTop = $('btn-buka-review');
+
+  skel?.classList.add('hidden');
+
+  if (punyaIsiReview(reviewSaatIni)) {
+    const b = Math.max(1, Math.min(5, Math.round(Number(reviewSaatIni.bintang ?? reviewSaatIni.rating ?? 5))));
+    const teks = String(reviewSaatIni.deskripsi ?? reviewSaatIni.ulasan ?? '').trim();
+    const tgl = reviewSaatIni['diperbarui-pada'] ?? reviewSaatIni.updatedAt ?? reviewSaatIni['dibuat-pada'] ?? reviewSaatIni.createdAt;
+
+    $('review-card-stars').innerHTML = STAR_MINI_ON.repeat(b) + STAR_MINI_OFF.repeat(5 - b);
+    $('review-card-rating').textContent = `${b}.0 / 5`;
+    $('review-card-tanggal').textContent = tgl ? formatTanggal(tgl) : '';
+    $('review-card-teks').textContent = teks;
+
+    kosong.classList.add('hidden');
+    kosong.classList.remove('flex');
+    terisi.classList.remove('hidden');
+
+    btnTop.textContent = 'Ubah Ulasan';
+    btnTop.classList.remove('hidden');
+  } else {
+    terisi.classList.add('hidden');
+    kosong.classList.remove('hidden');
+    kosong.classList.add('flex');
+
+    btnTop.textContent = 'Tulis Ulasan';
+    btnTop.classList.add('hidden');
+  }
+}
+
+function tanggalTambahHariIso(hari = 3) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + hari);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
+}
+
+function sudahLewatSnooze(snoozeIso) {
+  if (!snoozeIso) return true;
+  const m = String(snoozeIso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return true;
+  const target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const now = new Date();
+  const hariIni = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return hariIni >= target;
+}
+
+function tampilkanLangkahDialog(mode, hariTinggal = 3) {
+  modeDialogReview = mode;
+  const stepAjakan = $('review-step-ajakan');
+  const stepForm   = $('form-review-penyewa');
+  const isAjakan   = mode === 'ajakan';
+
+  stepAjakan?.classList.toggle('hidden', !isAjakan);
+  stepForm?.classList.toggle('hidden', isAjakan);
+
+  if (isAjakan) {
+    const jmlHari = Math.max(3, Number(hariTinggal) || 3);
+    $('dlg-a-pill').textContent = `Sudah ${jmlHari} Hari di KostRumahKu!`;
+    $('dlg-a-judul').textContent = `Sudah ${jmlHari} Hari Kamu Tinggal di Sini!`;
+    $('dlg-a-sub').textContent =
+      `Sudah ${jmlHari} hari kamu menjadi bagian dari KostRumahKu. Yuk luangkan sebentar untuk membagikan pengalaman tinggalmu — ulasanmu sangat membantu kami dan calon penghuni lain.`;
+    $('review-jangan-ingatkan').checked = false;
+  } else {
+    const isEdit = punyaIsiReview(reviewSaatIni);
+    const errEl = $('review-form-error');
+    errEl.textContent = '';
+    errEl.classList.add('hidden');
+
+    bintangTerpilih = isEdit ? Number(reviewSaatIni.bintang ?? reviewSaatIni.rating ?? 0) : 0;
+    bintangHover = 0;
+    renderBintangPicker();
+
+    const textarea = $('review-deskripsi');
+    textarea.value = isEdit ? String(reviewSaatIni.deskripsi ?? reviewSaatIni.ulasan ?? '') : '';
+    $('review-char-count').textContent = `${textarea.value.length} / 500`;
+
+    $('dlg-r-pill').textContent = isEdit ? 'Ubah Ulasan' : 'Ulasan Penghuni';
+    $('dlg-r-judul').textContent = isEdit
+      ? 'Perbarui Ulasanmu'
+      : 'Bagaimana Pengalamanmu di KostRumahKu?';
+    $('dlg-r-sub').textContent = isEdit
+      ? 'Kamu bisa memperbarui penilaian bintang atau isi ulasanmu kapan saja.'
+      : 'Beri penilaian bintang 1–5 dan tuliskan kesanmu selama tinggal di sini.';
+    $('btn-review-kirim').textContent = isEdit ? 'Simpan Perubahan' : 'Kirim Ulasan';
+  }
+}
+
+function bukaPopupReview({ mode = 'form', hariTinggal = 3 } = {}) {
+  const dlg = $('dlg-review-penyewa');
+  if (!dlg || dlg.open) return;
+  tampilkanLangkahDialog(mode, hariTinggal);
+  dlg.showModal();
+}
+
+async function tutupPopupReview() {
+  const dlg = $('dlg-review-penyewa');
+  const cb = $('review-jangan-ingatkan');
+  const btnNanti = $('btn-review-nanti');
+
+  if (modeDialogReview === 'ajakan') {
+    if (cb?.checked) {
+      // Centang "Jangan ingatkan saya lagi" -> simpan di backend agar tidak pernah muncul lagi
+      btnNanti.disabled = true;
+      btnNanti.textContent = 'Menyimpan...';
+      try {
+        await matikanPengingatReview();
+        reviewPengaturanMatikan = true;
+        try {
+          localStorage.setItem(`penghuni-review-mute:${kunciUserReview}`, '1');
+          localStorage.removeItem(`penghuni-review-snooze:${kunciUserReview}`);
+        } catch { /* noop */ }
+      } catch {
+        try { localStorage.setItem(`penghuni-review-mute:${kunciUserReview}`, '1'); } catch { /* noop */ }
+      } finally {
+        btnNanti.disabled = false;
+        btnNanti.textContent = 'Nanti Saja';
+      }
+    } else {
+      // Klik "Nanti Saja" tanpa centang -> tunda 3 hari lagi (mis. H+3 -> muncul lagi di H+6)
+      try {
+        localStorage.setItem(`penghuni-review-snooze:${kunciUserReview}`, tanggalTambahHariIso(3));
+      } catch { /* noop */ }
+    }
+  }
+
+  if (dlg?.open) dlg.close();
+}
+
+function pasangReviewUI() {
+  const dlg = $('dlg-review-penyewa');
+  const form = $('form-review-penyewa');
+  const textarea = $('review-deskripsi');
+  if (!dlg || !form) return;
+
+  // Tutup saat klik backdrop di luar dialog atau tekan Esc
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) void tutupPopupReview();
+  });
+  dlg.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    void tutupPopupReview();
+  });
+
+  dlg.querySelectorAll('[data-review-close]').forEach((btn) => {
+    btn.addEventListener('click', () => void tutupPopupReview());
+  });
+  $('btn-review-nanti')?.addEventListener('click', () => void tutupPopupReview());
+  $('btn-review-batal')?.addEventListener('click', () => {
+    if (dlg.open) dlg.close();
+  });
+
+  // Klik "Review Sekarang" di popup ajakan -> masuk ke form review
+  $('btn-review-sekarang')?.addEventListener('click', () => {
+    tampilkanLangkahDialog('form');
+  });
+
+  // Buka langsung form review dari kartu Ulasanku di Dashboard
+  $('btn-buka-review')?.addEventListener('click', () => bukaPopupReview({ mode: 'form' }));
+  $('btn-tulis-review-kosong')?.addEventListener('click', () => bukaPopupReview({ mode: 'form' }));
+
+  // Interaksi bintang 1–5
+  document.querySelectorAll('#review-stars [data-star]').forEach((btn) => {
+    const val = Number(btn.dataset.star);
+    btn.addEventListener('mouseenter', () => { bintangHover = val; renderBintangPicker(); });
+    btn.addEventListener('mouseleave', () => { bintangHover = 0; renderBintangPicker(); });
+    btn.addEventListener('click', () => {
+      bintangTerpilih = val;
+      bintangHover = 0;
+      renderBintangPicker();
+      $('review-form-error').classList.add('hidden');
+    });
+  });
+
+  textarea?.addEventListener('input', () => {
+    $('review-char-count').textContent = `${textarea.value.length} / 500`;
+  });
+
+  // Submit Buat / Ubah Review
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = $('review-form-error');
+    errEl.classList.add('hidden');
+
+    const deskripsi = textarea.value.trim();
+    if (bintangTerpilih < 1 || bintangTerpilih > 5) {
+      errEl.textContent = 'Silakan pilih penilaian bintang antara 1 sampai 5 terlebih dahulu.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    if (!deskripsi) {
+      errEl.textContent = 'Tuliskan ulasanmu terlebih dahulu sebelum mengirim.';
+      errEl.classList.remove('hidden');
+      textarea.focus();
+      return;
+    }
+
+    const isEdit = punyaIsiReview(reviewSaatIni);
+    const btnKirim = $('btn-review-kirim');
+    const labelAwal = btnKirim.textContent;
+    btnKirim.disabled = true;
+    btnKirim.textContent = 'Menyimpan...';
+
+    try {
+      const res = isEdit
+        ? await ubahReviewPenyewa({ bintang: bintangTerpilih, deskripsi })
+        : await buatReviewPenyewa({ bintang: bintangTerpilih, deskripsi });
+
+      const updated = ekstrakReviewObj(res);
+      reviewSaatIni = {
+        ...(reviewSaatIni ?? {}),
+        ...(updated && typeof updated === 'object' ? updated : {}),
+        bintang: bintangTerpilih,
+        deskripsi,
+        terisi: true,
+        'diperbarui-pada': new Date().toISOString(),
+      };
+      reviewPengaturanMatikan = true;
+      try { localStorage.removeItem(`penghuni-review-snooze:${kunciUserReview}`); } catch { /* noop */ }
+      renderKartuReview();
+      dlg.close();
+    } catch (err) {
+      errEl.textContent = err.message || 'Gagal menyimpan ulasan. Silakan coba lagi.';
+      errEl.classList.remove('hidden');
+    } finally {
+      btnKirim.disabled = false;
+      btnKirim.textContent = labelAwal;
+    }
+  });
+}
+
+async function muatReviewPenyewa() {
+  try {
+    const raw = await getReviewPenyewa();
+    const obj = ekstrakReviewObj(raw);
+    reviewSaatIni = obj;
+    reviewPengaturanMatikan = Boolean(
+      obj?.terisi === true ||
+      obj?.pengaturan === true ||
+      obj?.['jangan-ingatkan'] === true ||
+      obj?.janganIngatkan === true ||
+      raw?.terisi === true ||
+      raw?.pengaturan === true ||
+      punyaIsiReview(obj)
+    );
+  } catch {
+    reviewSaatIni = null;
+    reviewPengaturanMatikan = false;
+  }
+
+  renderKartuReview();
+
+  // Cek apakah popup ajakan perlu muncul otomatis:
+  // - Belum pernah review & pengaturan backend belum true
+  // - Tidak pernah centang "Jangan ingatkan saya lagi"
+  // - Sudah minimal 3 hari sejak masuk pertama kali (mis. masuk tgl 3 -> tgl 6)
+  // - Jika sebelumnya klik "Nanti Saja", baru muncul lagi 3 hari kemudian (mis. H+6, H+9, dst)
+  let mutedLokal = false;
+  let snoozeUntil = null;
+  try {
+    mutedLokal = localStorage.getItem(`penghuni-review-mute:${kunciUserReview}`) === '1';
+    snoozeUntil = localStorage.getItem(`penghuni-review-snooze:${kunciUserReview}`);
+  } catch { /* noop */ }
+
+  const tglMasuk = ambilTimestampMasukPertama();
+  const hariSejakMasuk = selisihHariKalender(tglMasuk);
+
+  if (
+    !punyaIsiReview(reviewSaatIni) &&
+    !reviewPengaturanMatikan &&
+    !mutedLokal &&
+    hariSejakMasuk >= 3 &&
+    sudahLewatSnooze(snoozeUntil)
+  ) {
+    window.setTimeout(() => bukaPopupReview({ mode: 'ajakan', hariTinggal: hariSejakMasuk }), 700);
   }
 }

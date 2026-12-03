@@ -240,6 +240,57 @@
 
       </div><!-- end grid -->
 
+      <!-- Kartu Ulasanku (lihat, buat, & ubah ulasan — tanpa hapus) -->
+      <section aria-labelledby="judul-ulasanku" class="mt-5">
+        <div class="rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] shadow-sm">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--color-primary)]/10 px-5 py-4">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-cream)]">
+                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+              </span>
+              <h2 id="judul-ulasanku" class="font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-primary)]">Ulasanku</h2>
+            </div>
+            <button id="btn-buka-review" type="button"
+              class="penghuni-tap hidden cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-cream)]/60 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-95">
+              Tulis Ulasan
+            </button>
+          </div>
+
+          <div class="p-5">
+            <!-- Skeleton -->
+            <div id="review-skeleton" class="animate-pulse space-y-2.5" aria-hidden="true">
+              <div class="h-4 w-28 rounded bg-[var(--color-primary)]/15"></div>
+              <div class="h-3.5 w-3/4 rounded bg-[var(--color-primary)]/10"></div>
+              <div class="h-3.5 w-1/2 rounded bg-[var(--color-primary)]/10"></div>
+            </div>
+
+            <!-- Belum pernah menulis ulasan -->
+            <div id="review-kosong" class="hidden flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="text-sm font-semibold text-[var(--color-ink)]">Bagikan pengalaman tinggalmu di KostRumahKu</p>
+                <p class="mt-0.5 text-xs leading-relaxed text-[var(--color-muted)]">Ulasanmu membantu calon penghuni lain dan menjadi masukan berharga untuk pengelola kost.</p>
+              </div>
+              <button id="btn-tulis-review-kosong" type="button"
+                class="penghuni-tap inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all hover:bg-[var(--color-primary-dark)] active:scale-95 sm:w-auto">
+                Beri Ulasan
+              </button>
+            </div>
+
+            <!-- Sudah punya ulasan -->
+            <div id="review-terisi" class="hidden space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <div id="review-card-stars" class="flex items-center gap-0.5 text-amber-500"></div>
+                  <span id="review-card-rating" class="text-xs font-semibold text-[var(--color-primary)]"></span>
+                </div>
+                <span id="review-card-tanggal" class="text-xs text-[var(--color-muted)]"></span>
+              </div>
+              <p id="review-card-teks" class="whitespace-pre-line text-sm leading-relaxed text-[var(--color-ink)]"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Dialog Baca Pengumuman langsung dari Dashboard -->
       <dialog id="dlg-pengumuman-dash" class="penghuni-sheet m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-[var(--color-surface)] p-0 shadow-xl backdrop:bg-black/50">
         <div class="p-5 sm:p-6">
@@ -254,6 +305,116 @@
             </button>
           </div>
           <div id="dlg-p-body" class="mt-4 max-h-[60dvh] space-y-3 overflow-y-auto text-sm leading-relaxed"></div>
+        </div>
+      </dialog>
+
+      <!-- Dialog Pop-up Review Penyewa (Tahap 1: Ajakan H+3/H+6/... -> Tahap 2: Form Review) -->
+      <dialog id="dlg-review-penyewa" class="penghuni-sheet m-auto w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-2xl bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl backdrop:bg-black/55">
+        <div class="p-5 sm:p-6">
+          <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--color-primary)]/20 sm:hidden" aria-hidden="true"></div>
+
+          <!-- TAHAP 1: Ajakan Review (muncul otomatis setelah H+3 / H+6 / dst) -->
+          <div id="review-step-ajakan" class="hidden">
+            <div class="flex items-start justify-between gap-3">
+              <span id="dlg-a-pill" class="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-cream)] px-3 py-1 text-[11px] font-semibold text-[var(--color-primary)]">
+                Sudah 3 Hari di KostRumahKu!
+              </span>
+              <button type="button" data-review-close aria-label="Tutup" class="penghuni-tap shrink-0 cursor-pointer rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-black/5 hover:text-[var(--color-ink)]">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+
+            <div class="mt-4 text-center">
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-cream)] text-amber-500 shadow-xs">
+                <svg class="h-7 w-7 fill-current" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+              </div>
+              <h3 id="dlg-a-judul" class="mt-3.5 font-[family-name:var(--font-heading)] text-xl font-semibold leading-snug text-[var(--color-primary)]">
+                Sudah 3 Hari Kamu Tinggal di Sini!
+              </h3>
+              <p id="dlg-a-sub" class="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
+                Semoga betah di KostRumahKu. Yuk luangkan sebentar untuk membagikan pengalaman tinggalmu — ulasanmu sangat membantu kami dan calon penghuni lain.
+              </p>
+            </div>
+
+            <!-- Checkbox "Jangan ingatkan saya lagi" -->
+            <label class="mt-5 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--color-primary)]/12 bg-[var(--color-cream)]/55 px-3.5 py-2.5 text-xs text-[var(--color-ink)] select-none">
+              <input id="review-jangan-ingatkan" type="checkbox" class="h-4 w-4 rounded accent-[var(--color-primary)]" />
+              <span>Jangan ingatkan saya lagi</span>
+            </label>
+
+            <!-- Tombol Aksi Ajakan -->
+            <div class="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row">
+              <button id="btn-review-nanti" type="button"
+                class="penghuni-tap flex-1 cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary)] transition-all hover:bg-[var(--color-cream)]/60 active:scale-[0.98] disabled:opacity-60">
+                Nanti Saja
+              </button>
+              <button id="btn-review-sekarang" type="button"
+                class="penghuni-tap flex-1 cursor-pointer rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all hover:bg-[var(--color-primary-dark)] active:scale-[0.98]">
+                Review Sekarang
+              </button>
+            </div>
+          </div>
+
+          <!-- TAHAP 2: Form Tulis / Ubah Review -->
+          <form id="form-review-penyewa" class="hidden" novalidate>
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span id="dlg-r-pill" class="inline-flex rounded-full bg-[var(--color-cream)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-primary)]">Ulasan Penghuni</span>
+                <h3 id="dlg-r-judul" class="mt-1.5 font-[family-name:var(--font-heading)] text-xl font-semibold text-[var(--color-primary)]">Bagaimana Pengalamanmu di KostRumahKu?</h3>
+                <p id="dlg-r-sub" class="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">Beri penilaian bintang 1–5 dan tuliskan kesanmu selama tinggal di sini.</p>
+              </div>
+              <button type="button" data-review-close aria-label="Tutup" class="penghuni-tap shrink-0 cursor-pointer rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-black/5 hover:text-[var(--color-ink)]">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+
+            <p id="review-form-error" role="alert" class="mt-4 hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"></p>
+
+            <!-- Pemilih Bintang 1-5 Interaktif -->
+            <div class="mt-5 rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-cream)]/45 p-4 text-center">
+              <div id="review-stars" class="flex items-center justify-center gap-2" role="radiogroup" aria-label="Pilih penilaian bintang 1 sampai 5">
+                <button type="button" data-star="1" aria-label="1 bintang" class="penghuni-tap cursor-pointer p-1 transition-transform duration-150 hover:scale-115 active:scale-95">
+                  <svg class="h-8 w-8 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </button>
+                <button type="button" data-star="2" aria-label="2 bintang" class="penghuni-tap cursor-pointer p-1 transition-transform duration-150 hover:scale-115 active:scale-95">
+                  <svg class="h-8 w-8 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </button>
+                <button type="button" data-star="3" aria-label="3 bintang" class="penghuni-tap cursor-pointer p-1 transition-transform duration-150 hover:scale-115 active:scale-95">
+                  <svg class="h-8 w-8 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </button>
+                <button type="button" data-star="4" aria-label="4 bintang" class="penghuni-tap cursor-pointer p-1 transition-transform duration-150 hover:scale-115 active:scale-95">
+                  <svg class="h-8 w-8 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </button>
+                <button type="button" data-star="5" aria-label="5 bintang" class="penghuni-tap cursor-pointer p-1 transition-transform duration-150 hover:scale-115 active:scale-95">
+                  <svg class="h-8 w-8 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </button>
+              </div>
+              <p id="review-star-label" class="mt-2 text-xs font-semibold text-[var(--color-primary)]">Pilih jumlah bintang</p>
+            </div>
+
+            <!-- Ulasan -->
+            <div class="mt-4">
+              <div class="mb-1.5 flex items-center justify-between">
+                <label for="review-deskripsi" class="text-sm font-medium text-[var(--color-ink)]">Ulasan <span class="text-red-600">*</span></label>
+                <span id="review-char-count" class="text-[11px] text-[var(--color-muted)]">0 / 500</span>
+              </div>
+              <textarea id="review-deskripsi" rows="4" maxlength="500" required
+                placeholder="Ceritakan kenyamanan kamar, kebersihan, fasilitas, atau pelayanan pengelola..."
+                class="w-full rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/40 px-3.5 py-2.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/70 focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40"></textarea>
+            </div>
+
+            <!-- Tombol Aksi Form -->
+            <div class="mt-5 flex flex-col-reverse gap-2.5 border-t border-[var(--color-primary)]/10 pt-4 sm:flex-row sm:justify-end">
+              <button id="btn-review-batal" type="button"
+                class="penghuni-tap w-full cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary)] transition-all hover:bg-[var(--color-cream)]/60 active:scale-[0.98] sm:w-auto">
+                Batal
+              </button>
+              <button id="btn-review-kirim" type="submit"
+                class="penghuni-tap w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all hover:bg-[var(--color-primary-dark)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
+                Kirim Ulasan
+              </button>
+            </div>
+          </form>
         </div>
       </dialog>
     </main>

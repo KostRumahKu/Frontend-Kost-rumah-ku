@@ -193,3 +193,35 @@ export const gantiPassword = (passwordLama, passwordBaru) =>
     method: 'PUT',
     body: { 'password-lama': passwordLama, 'password-baru': passwordBaru },
   });
+
+// ── Review / Testimoni Penyewa ────────────────────────────────────────────────
+// Penyewa dapat melihat, membuat, mengubah, dan mematikan pengingat popup (tidak bisa hapus)
+export const getReviewPenyewa = () => apiFetch('/api/penyewa/review');
+
+export const buatReviewPenyewa = ({ bintang, deskripsi }) =>
+  apiFetch('/api/penyewa/review', {
+    method: 'POST',
+    body: { bintang: Number(bintang), deskripsi },
+  });
+
+export const ubahReviewPenyewa = ({ bintang, deskripsi }) =>
+  apiFetch('/api/penyewa/review', {
+    method: 'PATCH',
+    body: { bintang: Number(bintang), deskripsi },
+  });
+
+// Mengatur agar popup review tidak muncul lagi (backend menyimpan terisi/pengaturan = true)
+export async function matikanPengingatReview() {
+  try {
+    return await apiFetch('/api/penyewa/review', {
+      method: 'PATCH',
+      body: { terisi: true },
+    });
+  } catch (err) {
+    // Fallback jika backend menggunakan key "pengaturan" pada PATCH /api/penyewa/review
+    return apiFetch('/api/penyewa/review', {
+      method: 'PATCH',
+      body: { pengaturan: true },
+    });
+  }
+}
