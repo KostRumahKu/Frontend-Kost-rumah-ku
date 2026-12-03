@@ -1,5 +1,6 @@
 import { mountPenghuniNav } from '../../components/penghuni-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
+import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { formatRupiah } from '../../utils/format.js';
 import { $, tampilPesan, urlAman, pasangDialog } from '../../utils/dom.js';
 import { pasangSlidingPill } from '../../utils/sliding-pill.js';
@@ -20,12 +21,13 @@ function init() {
     active:    'tagihan',
     onLogout:  logout,
   });
-  $('logout-mobile').addEventListener('click', logout);
+  $('logout-mobile').addEventListener('click', () => void konfirmasiKeluar(logout));
 
   pasangDialog($('dlg-detail'));
 
   $('btn-ajukan').addEventListener('click', (e) => ajukanTagihanBaru(e.currentTarget));
   $('btn-ajukan-kosong').addEventListener('click', (e) => ajukanTagihanBaru(e.currentTarget));
+  $('btn-tagihan-ulang').addEventListener('click', muatTagihan);
 
   filterPill = pasangSlidingPill($('riwayat-filter-tabs'), {
     itemSelector: '[data-riwayat-filter]',
@@ -189,6 +191,15 @@ function tampilkanTombol(el, tampil) {
 }
 
 async function muatTagihan() {
+  const errorBox = $('tagihan-load-error');
+  errorBox.classList.add('hidden');
+  $('konten-bulan-ini').classList.add('hidden');
+  $('tidak-ada-tagihan').classList.add('hidden');
+  $('tabel-riwayat').classList.add('hidden');
+  $('riwayat-kosong').classList.add('hidden');
+  $('skeleton-bulan-ini').classList.remove('hidden');
+  $('skeleton-riwayat').classList.remove('hidden');
+
   try {
     const data = await getTagihan();
     const rawList = extractTagihanList(data);
@@ -264,7 +275,8 @@ async function muatTagihan() {
   } catch (err) {
     $('skeleton-bulan-ini').classList.add('hidden');
     $('skeleton-riwayat').classList.add('hidden');
-    tampilPesan('error', err.message);
+    $('tagihan-load-error-teks').textContent = err.message;
+    errorBox.classList.remove('hidden');
   }
 }
 

@@ -1,5 +1,7 @@
 // Navbar penyewa: sidebar collapsible (desktop) + bar melayang berkapsul & bottom sheet (mobile)
 import { pasangSlidingPill } from '../utils/sliding-pill.js';
+import { konfirmasiKeluar } from '../utils/confirm-dialog.js';
+import { getTagihan } from '../services/penyewa-service.js';
 
 const ICON_PATH       = '/public/icons';
 const STORAGE_KEY     = 'penghuni-sidebar-collapsed';
@@ -35,8 +37,11 @@ function renderSidebar({ items, brand }) {
     <li class="relative z-10">
       <a href="${i.href}" data-nav-id="${i.id}" title="${i.label}"
         class="nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--color-cream)]/90 transition-all duration-200 hover:bg-white/10 hover:text-[var(--color-cream)] active:scale-[0.98] aria-[current=page]:bg-transparent aria-[current=page]:font-semibold aria-[current=page]:text-[var(--color-primary)] aria-[current=page]:hover:bg-transparent">
-        <img src="${ICON_PATH}/${i.icon}" alt="" class="nav-icon h-5 w-5 shrink-0 transition-[filter] duration-200" style="filter:brightness(0) invert(1)" />
-        <span class="nav-label truncate">${i.label}</span>
+        <span class="relative flex shrink-0 items-center justify-center">
+          <img src="${ICON_PATH}/${i.icon}" alt="" class="nav-icon h-5 w-5 shrink-0 transition-[filter] duration-200" style="filter:brightness(0) invert(1)" />
+          ${i.id === 'tagihan' ? '<span data-tagihan-dot class="hidden absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-[var(--color-primary)]" aria-label="Ada tagihan belum dibayar"></span>' : ''}
+        </span>
+        <span class="nav-label flex-1 truncate">${i.label}</span>
       </a>
     </li>`).join('');
 
@@ -76,7 +81,10 @@ function renderBottom({ items }) {
   const primaryLinks = utama.map((i) => `
     <a href="${i.href}" data-nav-id="${i.id}" data-bar-id="${i.id}" aria-label="${i.label}" title="${i.label}"
       class="penghuni-tap relative z-10 flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-colors duration-200 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-transparent aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:hover:bg-transparent">
-      <img src="${ICON_PATH}/${i.icon}" alt="" class="bottom-nav-icon h-5 w-5 shrink-0 transition-[filter] duration-200" />
+      <span class="relative flex shrink-0 items-center justify-center">
+        <img src="${ICON_PATH}/${i.icon}" alt="" class="bottom-nav-icon h-5 w-5 shrink-0 transition-[filter] duration-200" />
+        ${i.id === 'tagihan' ? '<span data-tagihan-dot class="hidden absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-red-600 ring-2 ring-[var(--color-cream)]" aria-label="Ada tagihan belum dibayar"></span>' : ''}
+      </span>
       <span class="max-w-full truncate text-[10px] font-semibold leading-tight">${i.shortLabel ?? i.label}</span>
     </a>`).join('');
 
@@ -367,11 +375,17 @@ export function mountPenghuniNav({
     });
   }
 
-  sidebarEl.querySelector('[data-logout]')?.addEventListener('click', () => onLogout?.());
+  // Logout dengan dialog konfirmasi custom (sidebar desktop + bottom sheet mobile)
+  sidebarEl.querySelector('[data-logout]')?.addEventListener('click', () => {
+    void konfirmasiKeluar(onLogout);
+  });
   bottomEl.querySelector('[data-logout-sheet]')?.addEventListener('click', () => {
     setSheetOpen(false);
-    onLogout?.();
+    void konfirmasiKeluar(onLogout);
   });
+
+  // Cek status tagihan belum bayar untuk indikator titik pada menu Tagihan
+  void muatIndikatorTagihan([sidebarEl, bottomEl]);
 
   let collapsed = localStorage.getItem(STORAGE_KEY) === 'true';
   if (!sidebarEl.classList.contains('w-60') && !sidebarEl.classList.contains('w-16')) {
@@ -423,4 +437,24 @@ export function mountPenghuniNav({
     applyCollapsed(sidebarEl, collapsed);
     if (activeEl) posisikanPill(activeEl, false);
   });
+}
+
+async function muatIndikatorTagihan(roots) {
+  try {
+    const data = await getTagihan();
+    const list = Array.isArray(data)
+      ? data
+      : (Array.isArray(data?.tagihan) ? data.tagihan : (Array.isArray(data?.riwayat) ? data.riwayat : (Array.isArray(data?.data) ? data.data : [])));
+
+    const adaBelumBayar = list.some((t) => {
+      const s = String(t?.status ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
+      return ['belum-bayar', 'belum-lunas', 'menunggu-pembayaran', 'unpaid', 'pending', 'ditolak', 'terlambat'].includes(s);
+    });
+
+    roots.forEach((root) => {
+      root?.querySelectorAll('[data-tagihan-dot]').forEach((dot) => {
+        dot.classList.toggle('hidden', !adaBelumBayar);
+      });
+    });
+  } catch { /* abaikan agar tidak mengganggu navigasi */ }
 }

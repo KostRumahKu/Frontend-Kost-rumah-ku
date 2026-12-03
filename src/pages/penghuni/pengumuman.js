@@ -1,5 +1,6 @@
 import { mountPenghuniNav } from '../../components/penghuni-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
+import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { formatTanggal } from '../../utils/format.js';
 import { $, urlAman, pasangDialog } from '../../utils/dom.js';
 import { pasangSlidingPill } from '../../utils/sliding-pill.js';
@@ -290,7 +291,7 @@ function init() {
     active:    'pengumuman',
     onLogout:  logout,
   });
-  $('logout-mobile').addEventListener('click', logout);
+  $('logout-mobile').addEventListener('click', () => void konfirmasiKeluar(logout));
   pasangDialog($('dlg-pengumuman-detail'));
 
   tabPill = pasangSlidingPill($('filter-tabs'), {

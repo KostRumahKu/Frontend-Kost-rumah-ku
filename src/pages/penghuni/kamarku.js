@@ -1,5 +1,6 @@
 import { mountPenghuniNav } from '../../components/penghuni-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
+import { konfirmasiAksi, konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { formatRupiah } from '../../utils/format.js';
 import { $, tampilPesan, urlAman, formatTanggalSaja, pasangDialog } from '../../utils/dom.js';
 import { pasangSlidingPill } from '../../utils/sliding-pill.js';
@@ -22,7 +23,7 @@ function init() {
     active:    'kamarku',
     onLogout:  logout,
   });
-  $('logout-mobile').addEventListener('click', logout);
+  $('logout-mobile').addEventListener('click', () => void konfirmasiKeluar(logout));
   pasangDialog($('dlg-foto-kamar'));
   pasangMobileTabs();
 
@@ -31,6 +32,10 @@ function init() {
   $('p-tanggal').value = todayIso;
 
   $('form-pengajuan').addEventListener('submit', kirimPengajuan);
+  $('btn-kamar-ulang').addEventListener('click', () => {
+    muatKamar();
+    muatPengajuan();
+  });
 
   muatKamar();
   muatPengajuan();
@@ -141,6 +146,11 @@ function pickFirst(...vals) {
 }
 
 async function muatKamar() {
+  const errorBox = $('kamar-load-error');
+  errorBox.classList.add('hidden');
+  $('kamar-konten').classList.add('hidden');
+  $('kamar-skeleton').classList.remove('hidden');
+
   try {
     const [data, rawTagihan, rawKamarPublik] = await Promise.all([
       getDashboardPenyewa(),
@@ -442,7 +452,8 @@ async function muatKamar() {
     $('kamar-konten').classList.remove('hidden');
   } catch (err) {
     $('kamar-skeleton').classList.add('hidden');
-    tampilPesan('error', err.message);
+    $('kamar-load-error-teks').textContent = err.message;
+    errorBox.classList.remove('hidden');
   }
 }
 
@@ -589,7 +600,14 @@ async function kirimPengajuan(e) {
 }
 
 async function aksiBatalkan(id, btn) {
-  if (!id || !window.confirm('Batalkan pengajuan ini?')) return;
+  if (!id) return;
+  const yakin = await konfirmasiAksi({
+    judul: 'Batalkan Pengajuan?',
+    pesan: 'Pengajuan pindah kamar atau berhenti sewa ini akan dibatalkan dan tidak dapat dikembalikan.',
+    labelYa: 'Ya, Batalkan',
+    bahaya: true,
+  });
+  if (!yakin) return;
   tampilPesan('', '');
   btn.disabled = true;
   btn.textContent = 'Membatalkan...';

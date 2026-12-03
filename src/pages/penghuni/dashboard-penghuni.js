@@ -1,5 +1,6 @@
 import { mountPenghuniNav } from '../../components/penghuni-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
+import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { getSession, saveSession } from '../../utils/session.js';
 import { formatRupiah, formatTanggal } from '../../utils/format.js';
 import { $, urlAman, pasangDialog } from '../../utils/dom.js';
@@ -33,7 +34,11 @@ function init(sesi) {
     onLogout:  logout,
   });
 
-  $('logout-mobile').addEventListener('click', logout);
+  $('logout-mobile').addEventListener('click', () => void konfirmasiKeluar(logout));
+  $('btn-dash-ulang').addEventListener('click', () => {
+    muatDashboard();
+    muatPengumuman();
+  });
   pasangDialog($('dlg-pengumuman-dash'));
   pasangIndikatorCarousel();
   pasangReviewUI();
@@ -190,6 +195,11 @@ async function muatDashboard() {
   const infoEl   = $('info-sewa');
   const kosongEl = $('info-sewa-kosong');
   const errorEl  = $('dash-error');
+
+  errorEl.classList.add('hidden');
+  infoEl.classList.add('hidden');
+  kosongEl.classList.add('hidden');
+  skeleton.classList.remove('hidden');
 
   try {
     const [data, rawTagihan, rawKamarPublik] = await Promise.all([
@@ -479,7 +489,7 @@ async function muatDashboard() {
     infoEl.classList.remove('hidden');
   } catch (err) {
     skeleton.classList.add('hidden');
-    errorEl.textContent = err.message;
+    $('dash-error-teks').textContent = err.message;
     errorEl.classList.remove('hidden');
     muatReviewPenyewa();
   }

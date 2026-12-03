@@ -1,5 +1,6 @@
 import { mountPenghuniNav } from '../../components/penghuni-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
+import { konfirmasiAksi, konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { getSession, saveSession } from '../../utils/session.js';
 import { $, emailRegex, urlAman, pasangDialog } from '../../utils/dom.js';
 import {
@@ -67,7 +68,7 @@ function init() {
     active:    'profil',
     onLogout:  logout,
   });
-  $('logout-mobile').addEventListener('click', logout);
+  $('logout-mobile').addEventListener('click', () => void konfirmasiKeluar(logout));
   pasangDialog($('dlg-foto'));
 
   document.querySelectorAll('[data-toggle]').forEach((btn) => {
@@ -287,7 +288,13 @@ async function simpanFotoProfil(e) {
 }
 
 async function aksiHapusFoto() {
-  if (!window.confirm('Hapus foto profil?')) return;
+  const yakin = await konfirmasiAksi({
+    judul: 'Hapus Foto Profil?',
+    pesan: 'Foto profilmu akan dihapus dan dikembalikan ke avatar default.',
+    labelYa: 'Ya, Hapus',
+    bahaya: true,
+  });
+  if (!yakin) return;
   const btn = $('btn-hapus-foto');
   setLoading(btn, true, 'Hapus foto');
   try {

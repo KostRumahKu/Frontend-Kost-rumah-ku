@@ -22,7 +22,7 @@ mountMobileBottomNav({
   rootEl: $('bottom-nav'),
   variant: 'landing',
   items: landingNavItems,
-  active: 'pesan',
+  active: 'kamar',
 });
 
 let bookingId = '';
@@ -627,13 +627,17 @@ async function muatRekening() {
 
     const btnSalin = document.createElement('button');
     btnSalin.type = 'button';
-    btnSalin.className = 'shrink-0 cursor-pointer rounded-md border border-[var(--color-primary)]/25 bg-white px-2.5 py-1 text-[11px] font-medium text-[var(--color-primary)] hover:bg-[var(--color-cream)]';
+    btnSalin.className = 'penghuni-tap shrink-0 cursor-pointer rounded-md border border-[var(--color-primary)]/25 bg-white px-2.5 py-1 text-[11px] font-medium text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
     btnSalin.textContent = 'Salin';
     btnSalin.addEventListener('click', (ev) => {
       ev.preventDefault();
       navigator.clipboard?.writeText(r['nomor-rekening'] ?? '');
-      btnSalin.textContent = 'Disalin';
-      setTimeout(() => { btnSalin.textContent = 'Salin'; }, 1500);
+      btnSalin.textContent = 'Disalin ✓';
+      btnSalin.classList.add('border-green-300', 'bg-green-50', 'text-green-700');
+      setTimeout(() => {
+        btnSalin.textContent = 'Salin';
+        btnSalin.classList.remove('border-green-300', 'bg-green-50', 'text-green-700');
+      }, 1500);
     });
 
     top.append(radio, info, btnSalin);
@@ -876,9 +880,14 @@ $('form-upload-bukti').addEventListener('submit', async (e) => {
 });
 
 $('btn-salin-id').addEventListener('click', () => {
+  const btn = $('btn-salin-id');
   navigator.clipboard?.writeText($('detail-id').textContent.trim());
-  $('btn-salin-id').textContent = 'Disalin';
-  setTimeout(() => { $('btn-salin-id').textContent = 'Salin'; }, 1500);
+  btn.textContent = 'Disalin ✓';
+  btn.classList.add('border-green-300', 'bg-green-50', 'text-green-700');
+  setTimeout(() => {
+    btn.textContent = 'Salin';
+    btn.classList.remove('border-green-300', 'bg-green-50', 'text-green-700');
+  }, 1500);
 });
 
 bookingId = ambilBookingIdDariUrl();

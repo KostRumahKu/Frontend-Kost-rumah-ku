@@ -9,7 +9,6 @@ export const defaultItems = [
   { id: 'kamar', label: 'Kamar', icon: 'rooms.webp', href: '/kamar' },
   { id: 'pesan', label: 'Pesan', icon: 'rooms.webp', href: '/pesan' },
   { id: 'fasilitas', label: 'Fasilitas', icon: 'facilities.webp', href: '/fasilitas' },
-  { id: 'testimoni', label: 'Testimoni', icon: 'testimonial.webp', href: '/#testimoni' },
   { id: 'informasi', label: 'Informasi', icon: 'location.webp', href: '/informasi' },
 ];
 

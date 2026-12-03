@@ -1,5 +1,6 @@
 import { mountPenghuniNav } from '../../components/penghuni-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
+import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { $, urlAman } from '../../utils/dom.js';
 import { getSemuaPeraturan } from '../../services/penyewa-service.js';
 
@@ -13,7 +14,7 @@ function init() {
     active:    'infokost',
     onLogout:  logout,
   });
-  $('logout-mobile').addEventListener('click', logout);
+  $('logout-mobile').addEventListener('click', () => void konfirmasiKeluar(logout));
 
   document.querySelectorAll('[data-copy]').forEach((btn) => {
     btn.addEventListener('click', () => {

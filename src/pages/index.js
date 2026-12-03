@@ -5,65 +5,39 @@ import { getReviewPublik } from '../services/public-service.js';
 import { $, urlAman, pasangDialog } from '../utils/dom.js';
 import { pasangSlidingPill } from '../utils/sliding-pill.js';
 
-const initialActive = window.location.hash === '#testimoni' ? 'testimoni' : 'beranda';
-
-const topNav = mountNavbar({
+mountNavbar({
   topEl: $('top-nav'),
-  active: initialActive,
+  active: 'beranda',
   actions: [
     { label: 'Masuk', href: '/auth/login', solid: true },
   ],
 });
 
-const mobileNav = mountMobileBottomNav({
+mountMobileBottomNav({
   rootEl: $('bottom-nav'),
   variant: 'landing',
   items: landingNavItems,
   active: 'beranda',
 });
 
-// Sinkronisasi klik Beranda / Testimoni & scroll spy antar Hero dan #testimoni
+// Smooth scroll untuk tombol "Lihat Testimoni" & klik Beranda saat sudah berada di halaman /
 function pasangScrollSpy() {
   const secTestimoni = $('testimoni');
   if (!secTestimoni) return;
 
-  const setAktif = (id) => {
-    topNav.setActive(id);
-    mobileNav.setActive('beranda', { animate: false });
-  };
-
-  // Smooth scroll ketika klik Beranda atau Testimoni saat sudah berada di halaman /
   document.addEventListener('click', (e) => {
-    const link = e.target.closest('a[data-nav-id="testimoni"], a[data-nav-id="beranda"], a[data-scroll-testimoni]');
+    const link = e.target.closest('a[data-nav-id="beranda"], a[data-scroll-testimoni]');
     if (!link) return;
-    const isTestimoni = link.dataset.navId === 'testimoni' || link.hasAttribute('data-scroll-testimoni');
-    if (isTestimoni) {
+    if (link.hasAttribute('data-scroll-testimoni')) {
       e.preventDefault();
       secTestimoni.scrollIntoView({ behavior: 'smooth', block: 'start' });
       window.history.replaceState(null, '', '#testimoni');
-      setAktif('testimoni');
     } else if (link.dataset.navId === 'beranda') {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       window.history.replaceState(null, '', '/');
-      setAktif('beranda');
     }
   });
-
-  // Update tab aktif saat user menggulir ke bawah/atas
-  let currentSec = initialActive;
-  if (typeof IntersectionObserver !== 'undefined') {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const nextSec = entry.isIntersecting ? 'testimoni' : 'beranda';
-        if (nextSec !== currentSec) {
-          currentSec = nextSec;
-          setAktif(nextSec);
-        }
-      });
-    }, { threshold: 0.25 });
-    io.observe(secTestimoni);
-  }
 }
 
 // ── 1. Slideshow Otomatis Background Hero (interval 5 detik, looping) ─────────
