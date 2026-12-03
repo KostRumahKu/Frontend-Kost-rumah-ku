@@ -1,5 +1,8 @@
 // Navbar reusable: header atas (desktop) + tab bar bawah (mobile)
+import { pasangSlidingPill } from '../utils/sliding-pill.js';
+
 const ICON_PATH = '/public/icons';
+const PREV_TOP_NAV_KEY = 'public-top-nav-prev';
 
 export const defaultItems = [
   { id: 'beranda', label: 'Beranda', icon: 'home.webp', href: '/' },
@@ -15,7 +18,8 @@ const logo =
 
 // Catatan: label/href ditulis developer (bukan input pengguna), jadi aman lewat innerHTML.
 function topItem(item) {
-  const cls = 'rounded-lg px-4 py-2 hover:bg-white/10 aria-[current=page]:bg-white/20';
+  const cls =
+    'relative z-10 inline-flex items-center rounded-lg px-4 py-2 text-[var(--color-cream)]/85 transition-colors duration-200 hover:bg-white/10 hover:text-[var(--color-cream)] active:scale-95 aria-[current=page]:bg-transparent aria-[current=page]:font-semibold aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:hover:bg-transparent';
   return item.href
     ? `<a href="${item.href}" data-nav-id="${item.id}" class="${cls}">${item.label}</a>`
     : `<button type="button" data-nav-id="${item.id}" class="${cls}">${item.label}</button>`;
@@ -31,20 +35,21 @@ function bottomItem(item) {
 }
 
 function actionItem(a) {
-  const cls = 'rounded-lg border border-[var(--color-cream)] bg-[var(--color-cream)] px-5 py-2 font-[family-name:var(--font-body)] font-semibold tracking-[0.02em] text-[var(--color-primary)] shadow-sm transition-colors hover:border-[var(--color-cream)]/70 hover:bg-[var(--color-primary-dark)] hover:text-[var(--color-cream)]';
+  const cls =
+    'rounded-lg border border-[var(--color-cream)] bg-[var(--color-cream)] px-5 py-2 font-[family-name:var(--font-body)] font-semibold tracking-[0.02em] text-[var(--color-primary)] shadow-sm transition-all duration-200 hover:border-[var(--color-cream)]/70 hover:bg-[var(--color-primary-dark)] hover:text-[var(--color-cream)] active:scale-95';
   return a.href
     ? `<a href="${a.href}" class="${cls}">${a.label}</a>`
     : `<button type="button" data-action="${a.action}" class="${cls}">${a.label}</button>`;
 }
 
 function renderTop({ items, brand, actions }) {
-  const links = items.map((item) => `<li>${topItem(item)}</li>`).join('');
+  const links = items.map((item) => `<li class="relative z-10">${topItem(item)}</li>`).join('');
 
   return `
     <div class="bg-[var(--color-primary)] text-[var(--color-cream)] border-b border-white/10">
       <div class="mx-auto flex w-full max-w-[90rem] items-center justify-between px-6 py-3.5 md:px-10">
         <a href="${brand.href}" class="flex items-center gap-2.5 font-[family-name:var(--font-heading)] text-lg font-semibold tracking-[0.04em] transition-opacity hover:opacity-90">${logo}${brand.name}</a>
-        <nav aria-label="Main"><ul class="flex items-center gap-1.5 font-[family-name:var(--font-body)] text-sm font-medium tracking-[0.025em]">${links}</ul></nav>
+        <nav aria-label="Main"><ul data-top-nav-list class="relative flex items-center gap-1.5 font-[family-name:var(--font-body)] text-sm font-medium tracking-[0.025em]">${links}</ul></nav>
         <div class="flex items-center gap-2 text-sm">${actions.map(actionItem).join('')}</div>
       </div>
     </div>`;
@@ -67,7 +72,7 @@ function renderBottom({ items }) {
  * @param {Array}    [opts.actions]   tombol kanan header: [{ label, href? | action?, solid? }]
  * @param {string}   [opts.active]    id menu yang aktif
  * @param {Function} [opts.onSelect]  dipanggil dengan id saat menu/tombol aksi (tanpa href) diklik
- * @returns {{ setActive: (id: string) => void }}
+ * @returns {{ setActive: (id: string, opts?: object) => void }}
  */
 export function mountNavbar({
   topEl,
@@ -83,13 +88,28 @@ export function mountNavbar({
   if (topEl) topEl.innerHTML = renderTop({ items, brand, actions });
   if (bottomEl) bottomEl.innerHTML = renderBottom({ items });
 
-  function setActive(id) {
+  const topList = topEl?.querySelector('[data-top-nav-list]') ?? null;
+  const topPill = pasangSlidingPill(topList, {
+    itemSelector: 'li',
+    pillClass: 'rounded-lg bg-white/20 shadow-xs',
+    storageKey: PREV_TOP_NAV_KEY,
+    getId: (li) => li.querySelector('[data-nav-id]')?.dataset.navId ?? '',
+  });
+
+  function setActive(id, { animate = true, fromId = null } = {}) {
+    let targetLi = null;
     roots.forEach((root) => {
       root.querySelectorAll('[data-nav-id]').forEach((el) => {
-        if (el.dataset.navId === id) el.setAttribute('aria-current', 'page');
-        else el.removeAttribute('aria-current');
+        const isCurrent = el.dataset.navId === id;
+        if (isCurrent) {
+          el.setAttribute('aria-current', 'page');
+          if (root === topEl) targetLi = el.closest('li');
+        } else {
+          el.removeAttribute('aria-current');
+        }
       });
     });
+    topPill.moveTo(targetLi, { animate, fromId });
   }
 
   roots.forEach((root) =>
@@ -99,6 +119,9 @@ export function mountNavbar({
     })
   );
 
-  setActive(active);
+  let prevId = null;
+  try { prevId = sessionStorage.getItem(PREV_TOP_NAV_KEY); } catch { /* noop */ }
+  setActive(active, { animate: true, fromId: prevId });
+
   return { setActive };
 }
