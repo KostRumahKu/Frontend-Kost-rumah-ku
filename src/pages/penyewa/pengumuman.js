@@ -1,4 +1,4 @@
-import { mountPenghuniNav } from '../../components/penghuni-nav.js';
+import { mountPenyewaNav } from '../../components/penyewa-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { formatTanggal } from '../../utils/format.js';
@@ -132,7 +132,7 @@ function buatKartuHighlight(item) {
   const relatif = formatWaktuRelatif(tgl);
 
   const card = document.createElement('article');
-  card.className = 'penghuni-tap reveal-card group cursor-pointer overflow-hidden rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-surface)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 hover:shadow-md active:scale-[0.99]';
+  card.className = 'penyewa-tap reveal-card group cursor-pointer overflow-hidden rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-surface)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 hover:shadow-md active:scale-[0.99]';
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
   card.setAttribute('aria-label', `Baca pengumuman terbaru ${item.judul ?? ''}`);
@@ -224,7 +224,7 @@ function buatKartu(item, idx = 0) {
   const relatif = formatWaktuRelatif(tgl);
 
   const card = document.createElement('article');
-  card.className = 'penghuni-tap reveal-card group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm transition-all duration-200 ease-out active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md';
+  card.className = 'penyewa-tap reveal-card group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm transition-all duration-200 ease-out active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md';
   card.style.setProperty('--reveal-delay', `${Math.min(idx, 8) * 50}ms`);
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
@@ -379,8 +379,8 @@ function perbaruiTabAktif(animate = true) {
     if (aktif) aktifBtn = btn;
     btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
     btn.className = aktif
-      ? 'penghuni-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
-      : 'penghuni-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-medium text-[var(--color-primary)]/80 transition-colors duration-200 active:scale-95 hover:text-[var(--color-primary)]';
+      ? 'penyewa-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
+      : 'penyewa-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-medium text-[var(--color-primary)]/80 transition-colors duration-200 active:scale-95 hover:text-[var(--color-primary)]';
   });
   tabPill?.moveTo(aktifBtn, { animate });
 }
@@ -414,7 +414,7 @@ async function muatPengumuman() {
 }
 
 function init() {
-  mountPenghuniNav({
+  mountPenyewaNav({
     sidebarEl: $('sidebar'),
     bottomEl:  $('bottom-nav'),
     active:    'pengumuman',

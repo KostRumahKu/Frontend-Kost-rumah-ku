@@ -97,7 +97,7 @@ form.addEventListener('submit', async (e) => {
     await konfirmasiLupaSandi(email, otp, sandiBaru);
     sessionStorage.removeItem('reset-email');
     sessionStorage.removeItem('reset-otp');
-    window.location.href = '/auth/login?reset=sukses';
+    window.location.href = '/auth/penyewa-login?reset=sukses';
   } catch (err) {
     if (err.code === 'AUTH_INVALID_OTP' || err.code === 'AUTH_EXPIRED_OTP') {
       showError(otpError, err.message);

@@ -9,7 +9,7 @@ mountNavbar({
   topEl: $('top-nav'),
   active: 'kamar',
   actions: [
-    { label: 'Masuk', href: '/auth/login', solid: true },
+    { label: 'Masuk', href: '/auth/penyewa-login', solid: true },
   ],
 });
 
@@ -301,8 +301,8 @@ function updateActiveDot(animate = true) {
     if (aktif) aktifBtn = btn;
     btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
     btn.className = aktif
-      ? 'penghuni-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-5 font-[family-name:var(--font-body)] text-xs font-semibold leading-none tracking-[0.025em] text-[var(--color-cream)] transition-colors duration-200 ease-out active:scale-[0.97]'
-      : 'penghuni-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-5 font-[family-name:var(--font-body)] text-xs font-medium leading-none tracking-[0.025em] text-[var(--color-primary)]/75 transition-colors duration-200 ease-out hover:text-[var(--color-primary)] active:scale-[0.97]';
+      ? 'penyewa-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-5 font-[family-name:var(--font-body)] text-xs font-semibold leading-none tracking-[0.025em] text-[var(--color-cream)] transition-colors duration-200 ease-out active:scale-[0.97]'
+      : 'penyewa-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-5 font-[family-name:var(--font-body)] text-xs font-medium leading-none tracking-[0.025em] text-[var(--color-primary)]/75 transition-colors duration-200 ease-out hover:text-[var(--color-primary)] active:scale-[0.97]';
   });
   dotsPill?.moveTo(aktifBtn, { animate });
 }
@@ -530,7 +530,7 @@ function bukaDetail(tipe) {
   secInfo.append(
     hInfo,
     buatInfoBaris('<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.5 1.5 0 0 1 2.092 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />', `Kategori: ${tipe.badge}`),
-    buatInfoBaris('<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />', 'Kapasitas: 1 Penghuni / Kamar'),
+    buatInfoBaris('<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />', 'Kapasitas: 1 Penyewa / Kamar'),
     buatInfoBaris('<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />', tipe.jumlahTersedia > 0 ? `Tersedia ${tipe.jumlahTersedia} kamar kosong` : 'Saat ini seluruh unit terisi'),
   );
   const pDesc = document.createElement('p');

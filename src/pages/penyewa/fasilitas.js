@@ -1,5 +1,5 @@
-// Logic for pages/penghuni/fasilitas.html — Daftar Fasilitas Kost Portal Penyewa (GET /api/public/fasilitas-kost)
-import { mountPenghuniNav } from '../../components/penghuni-nav.js';
+// Logic for pages/penyewa/fasilitas.html — Daftar Fasilitas Kost Portal Penyewa (GET /api/public/fasilitas-kost)
+import { mountPenyewaNav } from '../../components/penyewa-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { $, pasangDialog } from '../../utils/dom.js';
@@ -51,7 +51,7 @@ function normalisasiFasilitas(item, idx) {
     return {
       nama,
       kategori: '',
-      deskripsi: 'Fasilitas bersama yang tersedia untuk seluruh penghuni KostRumahKu.',
+      deskripsi: 'Fasilitas bersama yang tersedia untuk seluruh penyewa KostRumahKu.',
       fotos: [fallbackFoto(nama)],
       jam: '',
       lokasi: '',
@@ -103,7 +103,7 @@ function normalisasiFasilitas(item, idx) {
   return {
     nama,
     kategori,
-    deskripsi: deskripsi || 'Fasilitas bersama yang bersih dan terawat untuk kenyamanan penghuni KostRumahKu.',
+    deskripsi: deskripsi || 'Fasilitas bersama yang bersih dan terawat untuk kenyamanan penyewa KostRumahKu.',
     fotos: ekstrakSemuaFoto(item, nama),
     jam,
     lokasi,
@@ -191,7 +191,7 @@ function bukaDetailFasilitas(f) {
 
 function buatKartuFasilitas(f) {
   const card = document.createElement('article');
-  card.className = 'penghuni-tap group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm transition-all duration-200 ease-out active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md';
+  card.className = 'penyewa-tap group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm transition-all duration-200 ease-out active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md';
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
   card.setAttribute('aria-label', `Lihat detail ${f.nama}`);
@@ -291,8 +291,8 @@ function perbaruiFilterKategori(animate = true) {
     if (aktif) aktifBtn = btn;
     btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
     btn.className = aktif
-      ? 'penghuni-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-semibold capitalize text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
-      : 'penghuni-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-medium capitalize text-[var(--color-primary)]/80 transition-colors duration-200 hover:text-[var(--color-primary)] active:scale-95';
+      ? 'penyewa-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-semibold capitalize text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
+      : 'penyewa-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-medium capitalize text-[var(--color-primary)]/80 transition-colors duration-200 hover:text-[var(--color-primary)] active:scale-95';
   });
   filterPill?.moveTo(aktifBtn, { animate });
 }
@@ -394,7 +394,7 @@ async function muatFasilitas() {
 }
 
 function init() {
-  mountPenghuniNav({
+  mountPenyewaNav({
     sidebarEl: $('sidebar'),
     bottomEl:  $('bottom-nav'),
     active:    'fasilitas',

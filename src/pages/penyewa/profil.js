@@ -1,4 +1,4 @@
-import { mountPenghuniNav } from '../../components/penghuni-nav.js';
+import { mountPenyewaNav } from '../../components/penyewa-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { konfirmasiAksi, konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { getSession, saveSession } from '../../utils/session.js';
@@ -64,7 +64,7 @@ function setLoading(btn, on, label) {
 }
 
 function init() {
-  mountPenghuniNav({
+  mountPenyewaNav({
     sidebarEl: $('sidebar'),
     bottomEl:  $('bottom-nav'),
     active:    'profil',

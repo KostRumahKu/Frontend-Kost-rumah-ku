@@ -1,4 +1,4 @@
-import { mountPenghuniNav } from '../../components/penghuni-nav.js';
+import { mountPenyewaNav } from '../../components/penyewa-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { getSession, saveSession } from '../../utils/session.js';
@@ -28,7 +28,7 @@ const sesi = requireRole('penyewa');
 if (sesi) init(sesi);
 
 function init(sesi) {
-  mountPenghuniNav({
+  mountPenyewaNav({
     sidebarEl: $('sidebar'),
     bottomEl:  $('bottom-nav'),
     active:    'dashboard',
@@ -297,15 +297,15 @@ async function muatDashboard() {
         .map((x) => String(x).trim().toLowerCase());
       if (idStr && kandidatIds.includes(idStr)) return true;
 
-      const penghuni = r['penghuni-aktif'];
-      if (penghuni && typeof penghuni === 'object') {
-        if (idUser && String(penghuni._id ?? penghuni.id ?? '') === idUser) return true;
-        if (emailUser && String(penghuni.email ?? '').toLowerCase() === emailUser) return true;
+      const penyewa = r['penghuni-aktif'];
+      if (penyewa && typeof penyewa === 'object') {
+        if (idUser && String(penyewa._id ?? penyewa.id ?? '') === idUser) return true;
+        if (emailUser && String(penyewa.email ?? '').toLowerCase() === emailUser) return true;
       }
       return false;
     }) ?? {};
 
-    const penghuniAktifKamar = kamarObj['penghuni-aktif'] ?? kamarMatch['penghuni-aktif'] ?? {};
+    const penyewaAktifKamar = kamarObj['penghuni-aktif'] ?? kamarMatch['penghuni-aktif'] ?? {};
 
     const tipeKamar = pickFirst(
       kamarObj['tipe-kamar'],
@@ -363,13 +363,13 @@ async function muatDashboard() {
     const tglMulaiSewa = pickFirst(
       sewaObj['tanggal-mulai'],
       sewaObj['mulai-sewa'],
-      penghuniAktifKamar['tanggal-mulai'],
+      penyewaAktifKamar['tanggal-mulai'],
       profil['tanggal-mulai'],
       data?.['tanggal-mulai'],
     );
     const durasiSewa = Number(pickFirst(
       sewaObj['durasi-bulan'],
-      penghuniAktifKamar['durasi-bulan'],
+      penyewaAktifKamar['durasi-bulan'],
       profil['durasi-bulan'],
       data?.['durasi-bulan'],
       0,
@@ -389,8 +389,8 @@ async function muatDashboard() {
       sewaObj['selesai-sewa'],
       sewaObj.tanggalBerakhir,
       kamarObj['tanggal-berakhir'],
-      penghuniAktifKamar['tanggal-berakhir'],
-      penghuniAktifKamar['tanggal-habis'],
+      penyewaAktifKamar['tanggal-berakhir'],
+      penyewaAktifKamar['tanggal-habis'],
       profil['tanggal-berakhir'],
       data?.['tanggal-berakhir'],
       data?.['tanggal-habis'],
@@ -579,17 +579,17 @@ function perbaruiKartuTagihan(tagihanList) {
       badge.textContent = 'Lunas';
       badge.className = 'inline-flex rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-800';
       if (btnBayar) {
-        btnBayar.href = '/penghuni/tagihan';
+        btnBayar.href = '/penyewa/tagihan';
         btnBayar.textContent = 'Lihat Tagihan';
-        btnBayar.className = 'penghuni-tap inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition-all duration-200 hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-[0.98]';
+        btnBayar.className = 'penyewa-tap inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition-all duration-200 hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-[0.98]';
       }
     } else if (sedangVerifikasi) {
       badge.textContent = 'Verifikasi';
       badge.className = 'inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800';
       if (btnBayar) {
-        btnBayar.href = '/penghuni/tagihan';
+        btnBayar.href = '/penyewa/tagihan';
         btnBayar.textContent = 'Pantau Status Tagihan';
-        btnBayar.className = 'penghuni-tap inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition-all duration-200 hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-[0.98]';
+        btnBayar.className = 'penyewa-tap inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition-all duration-200 hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-[0.98]';
       }
     } else {
       badge.textContent = 'Belum Bayar';
@@ -597,10 +597,10 @@ function perbaruiKartuTagihan(tagihanList) {
       if (btnBayar) {
         const idTagihan = aktif._id ?? aktif.id ?? aktif['id-tagihan'] ?? '';
         btnBayar.href = idTagihan
-          ? `/penghuni/pembayaran?id=${encodeURIComponent(idTagihan)}`
-          : '/penghuni/pembayaran';
+          ? `/penyewa/pembayaran?id=${encodeURIComponent(idTagihan)}`
+          : '/penyewa/pembayaran';
         btnBayar.textContent = 'Bayar Sekarang';
-        btnBayar.className = 'penghuni-tap inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all duration-200 hover:bg-[var(--color-primary-dark)] active:scale-[0.98]';
+        btnBayar.className = 'penyewa-tap inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all duration-200 hover:bg-[var(--color-primary-dark)] active:scale-[0.98]';
       }
     }
   }
@@ -661,7 +661,7 @@ async function muatPengumuman() {
     urut.forEach((item) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'penghuni-tap group flex w-full cursor-pointer items-center gap-3 py-3 text-left transition-colors hover:bg-[var(--color-cream)]/45 -mx-2 px-2 rounded-xl';
+      btn.className = 'penyewa-tap group flex w-full cursor-pointer items-center gap-3 py-3 text-left transition-colors hover:bg-[var(--color-cream)]/45 -mx-2 px-2 rounded-xl';
       btn.addEventListener('click', () => bukaDetailPengumuman(item));
 
       const dot = document.createElement('span');
@@ -746,7 +746,7 @@ function ambilTimestampMasukPertama() {
   if (tanggalMasukPenyewa && !Number.isNaN(new Date(tanggalMasukPenyewa).getTime())) {
     return tanggalMasukPenyewa;
   }
-  const key = `penghuni-first-seen:${kunciUserReview}`;
+  const key = `penyewa-first-seen:${kunciUserReview}`;
   try {
     const tersimpan = localStorage.getItem(key);
     if (tersimpan) return tersimpan;
@@ -840,7 +840,7 @@ function tampilkanLangkahDialog(mode, hariTinggal = 3) {
     $('dlg-a-pill').textContent = `Sudah ${jmlHari} Hari di KostRumahKu!`;
     $('dlg-a-judul').textContent = `Sudah ${jmlHari} Hari Kamu Tinggal di Sini!`;
     $('dlg-a-sub').textContent =
-      `Sudah ${jmlHari} hari kamu menjadi bagian dari KostRumahKu. Yuk luangkan sebentar untuk membagikan pengalaman tinggalmu — ulasanmu sangat membantu kami dan calon penghuni lain.`;
+      `Sudah ${jmlHari} hari kamu menjadi bagian dari KostRumahKu. Yuk luangkan sebentar untuk membagikan pengalaman tinggalmu — ulasanmu sangat membantu kami dan calon penyewa lain.`;
     $('review-jangan-ingatkan').checked = false;
   } else {
     const isEdit = punyaIsiReview(reviewSaatIni);
@@ -856,7 +856,7 @@ function tampilkanLangkahDialog(mode, hariTinggal = 3) {
     textarea.value = isEdit ? String(reviewSaatIni.deskripsi ?? reviewSaatIni.ulasan ?? '') : '';
     $('review-char-count').textContent = `${textarea.value.length} / 500`;
 
-    $('dlg-r-pill').textContent = isEdit ? 'Ubah Ulasan' : 'Ulasan Penghuni';
+    $('dlg-r-pill').textContent = isEdit ? 'Ubah Ulasan' : 'Ulasan Penyewa';
     $('dlg-r-judul').textContent = isEdit
       ? 'Perbarui Ulasanmu'
       : 'Bagaimana Pengalamanmu di KostRumahKu?';
@@ -888,11 +888,11 @@ async function tutupPopupReview() {
         await matikanPengingatReview();
         reviewPengaturanMatikan = true;
         try {
-          localStorage.setItem(`penghuni-review-mute:${kunciUserReview}`, '1');
-          localStorage.removeItem(`penghuni-review-snooze:${kunciUserReview}`);
+          localStorage.setItem(`penyewa-review-mute:${kunciUserReview}`, '1');
+          localStorage.removeItem(`penyewa-review-snooze:${kunciUserReview}`);
         } catch { /* noop */ }
       } catch {
-        try { localStorage.setItem(`penghuni-review-mute:${kunciUserReview}`, '1'); } catch { /* noop */ }
+        try { localStorage.setItem(`penyewa-review-mute:${kunciUserReview}`, '1'); } catch { /* noop */ }
       } finally {
         btnNanti.disabled = false;
         btnNanti.textContent = 'Nanti Saja';
@@ -900,7 +900,7 @@ async function tutupPopupReview() {
     } else {
       // Klik "Nanti Saja" tanpa centang -> tunda 3 hari lagi (mis. H+3 -> muncul lagi di H+6)
       try {
-        localStorage.setItem(`penghuni-review-snooze:${kunciUserReview}`, tanggalTambahHariIso(3));
+        localStorage.setItem(`penyewa-review-snooze:${kunciUserReview}`, tanggalTambahHariIso(3));
       } catch { /* noop */ }
     }
   }
@@ -997,7 +997,7 @@ function pasangReviewUI() {
         'diperbarui-pada': new Date().toISOString(),
       };
       reviewPengaturanMatikan = true;
-      try { localStorage.removeItem(`penghuni-review-snooze:${kunciUserReview}`); } catch { /* noop */ }
+      try { localStorage.removeItem(`penyewa-review-snooze:${kunciUserReview}`); } catch { /* noop */ }
       renderKartuReview();
       dlg.close();
     } catch (err) {
@@ -1039,8 +1039,8 @@ async function muatReviewPenyewa() {
   let mutedLokal = false;
   let snoozeUntil = null;
   try {
-    mutedLokal = localStorage.getItem(`penghuni-review-mute:${kunciUserReview}`) === '1';
-    snoozeUntil = localStorage.getItem(`penghuni-review-snooze:${kunciUserReview}`);
+    mutedLokal = localStorage.getItem(`penyewa-review-mute:${kunciUserReview}`) === '1';
+    snoozeUntil = localStorage.getItem(`penyewa-review-snooze:${kunciUserReview}`);
   } catch { /* noop */ }
 
   const tglMasuk = ambilTimestampMasukPertama();

@@ -9,7 +9,7 @@ mountNavbar({
   topEl: $('top-nav'),
   active: 'pesan',
   actions: [
-    { label: 'Masuk', href: '/auth/login', solid: true },
+    { label: 'Masuk', href: '/auth/penyewa-login', solid: true },
   ],
 });
 

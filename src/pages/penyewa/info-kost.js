@@ -1,4 +1,4 @@
-import { mountPenghuniNav } from '../../components/penghuni-nav.js';
+import { mountPenyewaNav } from '../../components/penyewa-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { $, urlAman } from '../../utils/dom.js';
@@ -8,7 +8,7 @@ const sesi = requireRole('penyewa');
 if (sesi) init();
 
 function init() {
-  mountPenghuniNav({
+  mountPenyewaNav({
     sidebarEl: $('sidebar'),
     bottomEl:  $('bottom-nav'),
     active:    'infokost',

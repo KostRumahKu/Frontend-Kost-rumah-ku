@@ -4,18 +4,18 @@ import { konfirmasiKeluar } from '../utils/confirm-dialog.js';
 import { getTagihan } from '../services/penyewa-service.js';
 
 const ICON_PATH       = '/public/icons';
-const STORAGE_KEY     = 'penghuni-sidebar-collapsed';
-const PREV_ACTIVE_KEY = 'penghuni-sidebar-prev-active';
-const PREV_BOTTOM_KEY = 'penghuni-bottom-prev-active';
+const STORAGE_KEY     = 'penyewa-sidebar-collapsed';
+const PREV_ACTIVE_KEY = 'penyewa-sidebar-prev-active';
+const PREV_BOTTOM_KEY = 'penyewa-bottom-prev-active';
 
-export const penghuniItems = [
-  { id: 'dashboard',  label: 'Dashboard',      shortLabel: 'Beranda', icon: 'home.webp',      href: '/dashboard-penghuni',  desc: 'Ringkasan sewa & aktivitas' },
-  { id: 'tagihan',    label: 'Tagihan',        shortLabel: 'Tagihan', icon: 'tagihan.webp',   href: '/penghuni/tagihan',    desc: 'Tagihan bulanan & riwayat' },
-  { id: 'kamarku',    label: 'Kamarku',        shortLabel: 'Kamarku', icon: 'rooms.webp',     href: '/penghuni/kamarku',    desc: 'Detail kamar & pengajuan' },
-  { id: 'pengumuman', label: 'Pengumuman',     shortLabel: 'Info',      icon: 'pengumuman.webp', href: '/penghuni/pengumuman', desc: 'Pemberitahuan pengelola' },
-  { id: 'fasilitas',  label: 'Fasilitas',      shortLabel: 'Fasilitas', icon: 'facilities.webp',  href: '/penghuni/fasilitas',  desc: 'Fasilitas bersama & jam buka' },
-  { id: 'infokost',   label: 'Informasi Kost', shortLabel: 'Kost',      icon: 'info.webp',       href: '/penghuni/info-kost',  desc: 'Lokasi, kontak & tata tertib' },
-  { id: 'profil',     label: 'Profil',         shortLabel: 'Profil',  icon: 'profile.webp',   href: '/penghuni/profil',     desc: 'Data diri, email & password' },
+export const penyewaItems = [
+  { id: 'dashboard',  label: 'Dashboard',      shortLabel: 'Beranda', icon: 'home.webp',      href: '/dashboard-penyewa',  desc: 'Ringkasan sewa & aktivitas' },
+  { id: 'tagihan',    label: 'Tagihan',        shortLabel: 'Tagihan', icon: 'tagihan.webp',   href: '/penyewa/tagihan',    desc: 'Tagihan bulanan & riwayat' },
+  { id: 'kamarku',    label: 'Kamarku',        shortLabel: 'Kamarku', icon: 'rooms.webp',     href: '/penyewa/kamarku',    desc: 'Detail kamar & pengajuan' },
+  { id: 'pengumuman', label: 'Pengumuman',     shortLabel: 'Info',      icon: 'pengumuman.webp', href: '/penyewa/pengumuman', desc: 'Pemberitahuan pengelola' },
+  { id: 'fasilitas',  label: 'Fasilitas',      shortLabel: 'Fasilitas', icon: 'facilities.webp',  href: '/penyewa/fasilitas',  desc: 'Fasilitas bersama & jam buka' },
+  { id: 'infokost',   label: 'Informasi Kost', shortLabel: 'Kost',      icon: 'info.webp',       href: '/penyewa/info-kost',  desc: 'Lokasi, kontak & tata tertib' },
+  { id: 'profil',     label: 'Profil',         shortLabel: 'Profil',  icon: 'profile.webp',   href: '/penyewa/profil',     desc: 'Data diri, email & password' },
 ];
 
 const logo =
@@ -81,7 +81,7 @@ function renderBottom({ items }) {
 
   const primaryLinks = utama.map((i) => `
     <a href="${i.href}" data-nav-id="${i.id}" data-bar-id="${i.id}" aria-label="${i.label}" title="${i.label}"
-      class="penghuni-tap relative z-10 flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-colors duration-200 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-transparent aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:hover:bg-transparent">
+      class="penyewa-tap relative z-10 flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-colors duration-200 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-transparent aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:hover:bg-transparent">
       <span class="relative flex shrink-0 items-center justify-center">
         <img src="${ICON_PATH}/${i.icon}" alt="" class="bottom-nav-icon h-5 w-5 shrink-0 transition-[filter] duration-200" />
         ${i.id === 'tagihan' ? '<span data-tagihan-dot class="hidden absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-red-600 ring-2 ring-[var(--color-cream)]" aria-label="Ada tagihan belum dibayar"></span>' : ''}
@@ -91,7 +91,7 @@ function renderBottom({ items }) {
 
   const sheetItems = lainnya.map((i) => `
     <a href="${i.href}" data-nav-id="${i.id}"
-      class="penghuni-tap flex items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/10 bg-[var(--color-cream)]/45 px-4 py-3 text-[var(--color-ink)] transition-all active:scale-[0.98] aria-[current=page]:border-[var(--color-primary)] aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-cream)]">
+      class="penyewa-tap flex items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/10 bg-[var(--color-cream)]/45 px-4 py-3 text-[var(--color-ink)] transition-all active:scale-[0.98] aria-[current=page]:border-[var(--color-primary)] aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-cream)]">
       <span class="sheet-icon-wrap flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-surface)] shadow-xs">
         <img src="${ICON_PATH}/${i.icon}" alt="" class="sheet-nav-icon h-5 w-5" />
       </span>
@@ -105,7 +105,7 @@ function renderBottom({ items }) {
   return `
     <!-- Tombol kembali ke atas -->
     <button type="button" data-scroll-top aria-label="Kembali ke atas"
-      class="penghuni-tap pointer-events-none fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)] z-30 flex h-10 w-10 translate-y-3 items-center justify-center rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/95 text-[var(--color-primary)] opacity-0 shadow-md backdrop-blur-md transition-all duration-200 active:scale-90">
+      class="penyewa-tap pointer-events-none fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)] z-30 flex h-10 w-10 translate-y-3 items-center justify-center rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/95 text-[var(--color-primary)] opacity-0 shadow-md backdrop-blur-md transition-all duration-200 active:scale-90">
       ${iconPanahAtas}
     </button>
 
@@ -115,7 +115,7 @@ function renderBottom({ items }) {
       aria-hidden="true"></div>
 
     <!-- Bottom Sheet Menu Lainnya -->
-    <div id="penghuni-more-sheet" role="dialog" aria-modal="true" aria-label="Menu lainnya" aria-hidden="true"
+    <div id="penyewa-more-sheet" role="dialog" aria-modal="true" aria-label="Menu lainnya" aria-hidden="true"
       class="fixed inset-x-0 bottom-0 z-50 translate-y-full rounded-t-3xl border-t border-[var(--color-primary)]/15 bg-[var(--color-surface)] px-4 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl transition-transform duration-250 ease-out">
       <div data-sheet-handle class="mx-auto mb-3 flex w-full cursor-grab justify-center py-1 active:cursor-grabbing">
         <span class="h-1.5 w-11 rounded-full bg-[var(--color-primary)]/25"></span>
@@ -123,15 +123,15 @@ function renderBottom({ items }) {
       <div class="mb-3 flex items-center justify-between px-1">
         <p class="font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-primary)]">Menu Lainnya</p>
         <button type="button" data-close-sheet aria-label="Tutup menu"
-          class="penghuni-tap rounded-full p-1.5 text-[var(--color-muted)] transition-colors hover:bg-black/5">
+          class="penyewa-tap rounded-full p-1.5 text-[var(--color-muted)] transition-colors hover:bg-black/5">
           <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
       </div>
 
       <div class="space-y-2">
         ${sheetItems}
-        <a href="/penghuni/pembayaran" data-nav-id="pembayaran"
-          class="penghuni-tap flex items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/10 bg-[var(--color-cream)]/45 px-4 py-3 text-[var(--color-ink)] transition-all active:scale-[0.98] aria-[current=page]:border-[var(--color-primary)] aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-cream)]">
+        <a href="/penyewa/pembayaran" data-nav-id="pembayaran"
+          class="penyewa-tap flex items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/10 bg-[var(--color-cream)]/45 px-4 py-3 text-[var(--color-ink)] transition-all active:scale-[0.98] aria-[current=page]:border-[var(--color-primary)] aria-[current=page]:bg-[var(--color-primary)] aria-[current=page]:text-[var(--color-cream)]">
           <span class="sheet-icon-wrap flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-surface)] shadow-xs">
             <img src="${ICON_PATH}/pembayaran.webp" alt="" class="sheet-nav-icon h-5 w-5" />
           </span>
@@ -145,7 +145,7 @@ function renderBottom({ items }) {
 
       <div class="mt-3 border-t border-[var(--color-primary)]/10 pt-3">
         <button type="button" data-logout-sheet
-          class="penghuni-tap flex w-full items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50/70 px-4 py-3 text-sm font-semibold text-red-700 transition-all active:scale-[0.98] hover:bg-red-50">
+          class="penyewa-tap flex w-full items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50/70 px-4 py-3 text-sm font-semibold text-red-700 transition-all active:scale-[0.98] hover:bg-red-50">
           ${iconKeluar}
           <span>Keluar Akun</span>
         </button>
@@ -156,8 +156,8 @@ function renderBottom({ items }) {
     <nav data-mobile-bar aria-label="Menu penyewa"
       class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex gap-1 rounded-full border border-white/40 bg-[var(--color-cream)]/70 p-1.5 shadow-lg backdrop-blur-md transition-all duration-250 ease-out">
       ${primaryLinks}
-      <button type="button" data-open-sheet data-bar-id="menu" aria-expanded="false" aria-controls="penghuni-more-sheet" aria-label="Menu lainnya" title="Menu lainnya"
-        class="penghuni-tap relative z-10 flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-colors duration-200 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-transparent aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:hover:bg-transparent">
+      <button type="button" data-open-sheet data-bar-id="menu" aria-expanded="false" aria-controls="penyewa-more-sheet" aria-label="Menu lainnya" title="Menu lainnya"
+        class="penyewa-tap relative z-10 flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[var(--color-ink)] transition-colors duration-200 active:scale-95 hover:bg-white/40 aria-[current=page]:bg-transparent aria-[current=page]:text-[var(--color-cream)] aria-[current=page]:hover:bg-transparent">
         ${iconMenuLainnya}
         <span class="max-w-full truncate text-[10px] font-semibold leading-tight">Menu</span>
       </button>
@@ -196,10 +196,10 @@ function applyCollapsed(el, collapsed) {
   }
 }
 
-export function mountPenghuniNav({
+export function mountPenyewaNav({
   sidebarEl,
   bottomEl,
-  items = penghuniItems,
+  items = penyewaItems,
   brand = { name: 'KostRumahKu', href: '/' },
   active,
   onLogout,
@@ -239,7 +239,7 @@ export function mountPenghuniNav({
     );
   });
 
-  const sheet     = bottomEl.querySelector('#penghuni-more-sheet');
+  const sheet     = bottomEl.querySelector('#penyewa-more-sheet');
   const backdrop  = bottomEl.querySelector('[data-sheet-backdrop]');
   const btnOpen   = bottomEl.querySelector('[data-open-sheet]');
   const btnClose  = bottomEl.querySelector('[data-close-sheet]');

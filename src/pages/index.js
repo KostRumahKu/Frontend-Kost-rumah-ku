@@ -10,7 +10,7 @@ mountNavbar({
   topEl: $('top-nav'),
   active: 'beranda',
   actions: [
-    { label: 'Masuk', href: '/auth/login', solid: true },
+    { label: 'Masuk', href: '/auth/penyewa-login', solid: true },
   ],
 });
 
@@ -112,7 +112,7 @@ function initHeroSlideshow() {
   mulai();
 }
 
-// ── 2. Testimoni Penghuni (GET /api/public/review) ────────────────────────────
+// ── 2. Testimoni Penyewa (GET /api/public/review) ────────────────────────────
 let semuaReview = [];
 let filterBintang = 'semua';
 let tampilSemuaDesktop = false;
@@ -149,7 +149,7 @@ function normalisasiReview(r) {
     penyewa?.nama ??
     r?.nama ??
     r?.penulis ??
-    'Penghuni KostRumahKu'
+    'Penyewa KostRumahKu'
   ).trim();
 
   const deskripsi = String(
@@ -160,7 +160,7 @@ function normalisasiReview(r) {
   const foto = urlAman(r?.['foto-profil'] ?? penyewa?.['foto-profil'] ?? r?.foto ?? '');
   const tanggal = r?.['dibuat-pada'] ?? r?.createdAt ?? r?.tanggal ?? '';
   const kamarRaw = r?.['nama-kamar'] ?? r?.['tipe-kamar'] ?? r?.['id-kamar']?.['nama-kamar'] ?? '';
-  const kamar = kamarRaw ? `Kamar ${kamarRaw}` : 'Penghuni KostRumahKu';
+  const kamar = kamarRaw ? `Kamar ${kamarRaw}` : 'Penyewa KostRumahKu';
   const terisi = r?.terisi;
 
   return { nama, deskripsi, bintang, foto, tanggal, kamar, terisi };
@@ -272,8 +272,8 @@ function perbaruiFilterTab(animate = true) {
     if (aktif) aktifBtn = btn;
     btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
     btn.className = aktif
-      ? 'penghuni-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
-      : 'penghuni-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-medium text-[var(--color-primary)]/80 transition-colors duration-200 active:scale-95 hover:text-[var(--color-primary)]';
+      ? 'penyewa-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
+      : 'penyewa-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-medium text-[var(--color-primary)]/80 transition-colors duration-200 active:scale-95 hover:text-[var(--color-primary)]';
   });
   filterPill?.moveTo(aktifBtn, { animate });
 }
@@ -512,7 +512,7 @@ function renderTestimoni() {
       ? 'Belum Ada Testimoni'
       : 'Belum Ada Ulasan di Filter Ini';
     $('testimoni-kosong-sub').textContent = semuaReview.length === 0
-      ? 'Belum ada testimoni penghuni yang ditampilkan saat ini.'
+      ? 'Belum ada testimoni penyewa yang ditampilkan saat ini.'
       : 'Coba pilih filter bintang lain atau tampilkan semua testimoni.';
     kosongEl.classList.remove('hidden');
     return;
@@ -589,7 +589,7 @@ async function muatTestimoni() {
       const rata = totalBintang / semuaReview.length;
       rataRatingTarget = rata;
       $('rating-rata-bintang').innerHTML = buatBintangHtml(rata);
-      $('rating-total-teks').textContent = `dari ${semuaReview.length} ulasan penghuni`;
+      $('rating-total-teks').textContent = `dari ${semuaReview.length} ulasan penyewa`;
       ringkasan.classList.remove('hidden');
       ringkasan.classList.add('inline-flex');
       if (ringkasanSudahTampak) {
@@ -606,7 +606,7 @@ async function muatTestimoni() {
     renderTestimoni();
   } catch (err) {
     skeleton.classList.add('hidden');
-    $('testimoni-error-teks').textContent = err.message || 'Gagal memuat testimoni penghuni.';
+    $('testimoni-error-teks').textContent = err.message || 'Gagal memuat testimoni penyewa.';
     errorEl.classList.remove('hidden');
   }
 }

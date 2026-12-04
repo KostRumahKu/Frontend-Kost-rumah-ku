@@ -8,7 +8,7 @@ export const TURNSTILE_SITE_KEY = () => env('TURNSTILE_SITE_KEY');
 export const TURNSTILE_REQUIRED = () => env('TURNSTILE_REQUIRED') !== false;
 
 export const ROLE_HOME = {
-  penyewa: '/dashboard-penghuni',
+  penyewa: '/dashboard-penyewa',
   owner:   '/dashboard-owner',
   pemilik: '/dashboard-owner',
   admin:   '/admin/dashboard-admin',

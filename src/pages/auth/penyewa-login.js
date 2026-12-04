@@ -1,10 +1,10 @@
-// Login penyewa — /auth/login
+// Login penyewa — /auth/penyewa-login
 import { loginPenyewa } from '../../services/auth-service.js';
 import { saveSession } from '../../utils/session.js';
 import { mountTurnstile } from '../../components/turnstile.js';
 import { TURNSTILE_REQUIRED, TURNSTILE_SITE_KEY } from '../../utils/config.js';
 
-const REDIRECT = '/dashboard-penghuni';
+const REDIRECT = '/dashboard-penyewa';
 
 const form       = document.getElementById('login-form');
 const formSuccess = document.getElementById('form-success');

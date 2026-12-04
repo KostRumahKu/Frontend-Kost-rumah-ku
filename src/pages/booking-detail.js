@@ -14,7 +14,7 @@ mountNavbar({
   topEl: $('top-nav'),
   active: 'pesan',
   actions: [
-    { label: 'Masuk', href: '/auth/login', solid: true },
+    { label: 'Masuk', href: '/auth/penyewa-login', solid: true },
   ],
 });
 
@@ -400,8 +400,8 @@ function renderBanner(state, booking, info, baruDibuat = false) {
       iconSvg: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>',
       tag: 'Selesai • Terverifikasi',
       tagCls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      judul: 'Pembayaran Disetujui & Akun Penghuni Aktif',
-      isi: `Selamat bergabung di KostRumahKu! Silakan cek kotak masuk (atau folder spam) email ${email} untuk melihat password login akun penghunimu.`,
+      judul: 'Pembayaran Disetujui & Akun Penyewa Aktif',
+      isi: `Selamat bergabung di KostRumahKu! Silakan cek kotak masuk (atau folder spam) email ${email} untuk melihat password login akun penyewamu.`,
     },
     'ditolak': {
       iconWrap: 'bg-red-700 text-white',
@@ -501,7 +501,7 @@ function renderPanelKanan(state, booking, info) {
     statusPill.textContent = '✓ Pembayaran Disetujui';
 
     h.textContent = 'Pesanan & Pembayaran Disetujui!';
-    p.textContent = 'Admin telah menyetujui pembayaran kamu dan akun penghuni KostRumahKu sudah aktif.';
+    p.textContent = 'Admin telah menyetujui pembayaran kamu dan akun penyewa KostRumahKu sudah aktif.';
 
     const infoPassword = document.createElement('div');
     infoPassword.className = 'rounded-xl border border-green-300 bg-green-50 p-4 text-xs leading-relaxed text-green-950';
@@ -510,11 +510,11 @@ function renderPanelKanan(state, booking, info) {
     infoTitle.textContent = 'Cek Email untuk Password Login';
     const infoText = document.createElement('p');
     infoText.className = 'mt-1 text-green-900/90';
-    infoText.textContent = `Password akun penghuni telah dikirimkan ke ${email}. Silakan cek kotak masuk (atau folder spam/promosi) email kamu, lalu gunakan email dan password tersebut untuk masuk.`;
+    infoText.textContent = `Password akun penyewa telah dikirimkan ke ${email}. Silakan cek kotak masuk (atau folder spam/promosi) email kamu, lalu gunakan email dan password tersebut untuk masuk.`;
     infoPassword.append(infoTitle, infoText);
 
     const btnLogin = document.createElement('a');
-    btnLogin.href = '/auth/login';
+    btnLogin.href = '/auth/penyewa-login';
     btnLogin.className = 'inline-flex items-center justify-center rounded-xl bg-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-[var(--color-cream)] shadow-sm transition-colors hover:bg-[var(--color-primary-dark)]';
     btnLogin.textContent = 'Masuk ke Halaman Login →';
 
@@ -530,7 +530,7 @@ function renderPanelKanan(state, booking, info) {
   } else if (state === 'menunggu-validasi') {
     const email = info?.email || 'email terdaftar';
     h.textContent = 'Pembayaran Sedang Diverifikasi Admin';
-    p.textContent = 'Bukti pembayaran kamu sudah kami terima dan sedang menunggu validasi dari admin KostRumahKu. Jika disetujui, akun login penghuni akan dikirimkan otomatis ke email kamu.';
+    p.textContent = 'Bukti pembayaran kamu sudah kami terima dan sedang menunggu validasi dari admin KostRumahKu. Jika disetujui, akun login penyewa akan dikirimkan otomatis ke email kamu.';
 
     const infoEmail = document.createElement('div');
     infoEmail.className = 'rounded-xl border border-[var(--color-primary)]/15 bg-[var(--color-cream)]/70 p-4 text-xs leading-relaxed text-[var(--color-ink)]';
@@ -744,13 +744,13 @@ function renderDetailRekening(r) {
 
     const btnZoom = document.createElement('button');
     btnZoom.type = 'button';
-    btnZoom.className = 'penghuni-tap inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--color-cream)] transition-all active:scale-95 hover:bg-[var(--color-primary-dark)]';
+    btnZoom.className = 'penyewa-tap inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--color-cream)] transition-all active:scale-95 hover:bg-[var(--color-primary-dark)]';
     btnZoom.innerHTML = '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" /></svg><span>Perbesar QRIS</span>';
     btnZoom.addEventListener('click', () => bukaZoomQris(r, qrisUrl));
 
     const btnSalinNmid = document.createElement('button');
     btnSalinNmid.type = 'button';
-    btnSalinNmid.className = 'penghuni-tap cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
+    btnSalinNmid.className = 'penyewa-tap cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
     btnSalinNmid.textContent = 'Salin NMID';
     pasangSalin(btnSalinNmid, nomorRek, 'Salin NMID');
 
@@ -771,7 +771,7 @@ function renderDetailRekening(r) {
 
     const btnSalin = document.createElement('button');
     btnSalin.type = 'button';
-    btnSalin.className = 'penghuni-tap shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
+    btnSalin.className = 'penyewa-tap shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
     btnSalin.textContent = 'Salin';
     pasangSalin(btnSalin, nomorRek, 'Salin');
 
@@ -809,7 +809,7 @@ function renderDetailRekening(r) {
 
     const btnSalinNominal = document.createElement('button');
     btnSalinNominal.type = 'button';
-    btnSalinNominal.className = 'penghuni-tap shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
+    btnSalinNominal.className = 'penyewa-tap shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
     btnSalinNominal.textContent = 'Salin Nominal';
     pasangSalin(btnSalinNominal, () => String(Math.round(totalTagihanSekarang)), 'Salin Nominal');
 

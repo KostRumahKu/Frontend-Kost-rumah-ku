@@ -55,7 +55,7 @@ export async function apiFetch(path, { method = 'GET', body, auth = true } = {})
     clearSession();
     const isAdminPage = window.location.pathname.startsWith('/admin') ||
                         window.location.pathname.startsWith('/owner');
-    window.location.replace(isAdminPage ? '/auth/admin-login' : '/auth/login');
+    window.location.replace(isAdminPage ? '/auth/admin-login' : '/auth/penyewa-login');
     throw new Error('Sesi berakhir. Silakan masuk lagi.');
   }
 

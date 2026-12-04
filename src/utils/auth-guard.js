@@ -14,14 +14,14 @@ export function requireRole(role) {
   if (!sesi?.token) {
     const loginUrl = role === 'admin' || role === 'owner'
       ? '/auth/admin-login'
-      : '/auth/login';
+      : '/auth/penyewa-login';
     window.location.replace(loginUrl);
     return null;
   }
 
   const peran = String(sesi.peran).toLowerCase();
   if (peran !== role) {
-    window.location.replace(ROLE_HOME[peran] ?? '/auth/login');
+    window.location.replace(ROLE_HOME[peran] ?? '/auth/penyewa-login');
     return null;
   }
 
@@ -37,6 +37,6 @@ export function logout() {
   fetch('/session/clear', { method: 'POST' }).catch(() => {});
   const loginUrl = peran === 'admin' || peran === 'owner'
     ? '/auth/admin-login'
-    : '/auth/login';
+    : '/auth/penyewa-login';
   window.location.assign(loginUrl);
 }

@@ -9,7 +9,7 @@ mountNavbar({
   topEl: $('top-nav'),
   active: 'fasilitas',
   actions: [
-    { label: 'Masuk', href: '/auth/login', solid: true },
+    { label: 'Masuk', href: '/auth/penyewa-login', solid: true },
   ],
 });
 
@@ -68,7 +68,7 @@ function normalisasiFasilitas(item, idx) {
     return {
       nama,
       kategori: '',
-      deskripsi: 'Fasilitas tersedia untuk seluruh penghuni KostRumahKu.',
+      deskripsi: 'Fasilitas tersedia untuk seluruh penyewa KostRumahKu.',
       fotos: [fallbackFoto(nama)],
       jam: '',
       lokasi: '',
@@ -120,7 +120,7 @@ function normalisasiFasilitas(item, idx) {
   return {
     nama,
     kategori,
-    deskripsi: deskripsi || 'Fasilitas bersama yang bersih dan terawat untuk kenyamanan penghuni KostRumahKu.',
+    deskripsi: deskripsi || 'Fasilitas bersama yang bersih dan terawat untuk kenyamanan penyewa KostRumahKu.',
     fotos: ekstrakSemuaFoto(item, nama),
     jam,
     lokasi,
@@ -314,8 +314,8 @@ function perbaruiFilterKategori(animate = true) {
     if (aktif) aktifBtn = btn;
     btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
     btn.className = aktif
-      ? 'penghuni-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-semibold capitalize text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
-      : 'penghuni-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-medium capitalize text-[var(--color-primary)]/80 transition-colors duration-200 hover:text-[var(--color-primary)] active:scale-95';
+      ? 'penyewa-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-semibold capitalize text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
+      : 'penyewa-tap relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full bg-transparent px-4 text-xs font-medium capitalize text-[var(--color-primary)]/80 transition-colors duration-200 hover:text-[var(--color-primary)] active:scale-95';
   });
   filterPill?.moveTo(aktifBtn, { animate });
 }

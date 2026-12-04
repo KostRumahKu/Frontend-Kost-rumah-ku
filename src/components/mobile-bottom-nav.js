@@ -18,7 +18,7 @@ export const landingNavItems = [
   { id: 'informasi', label: 'Informasi', shortLabel: 'Informasi', icon: 'location',   href: '/informasi' },
   { id: 'kamar',     label: 'Kamar',     shortLabel: 'Kamar',     icon: 'rooms',      href: '/kamar' },
   { id: 'fasilitas', label: 'Fasilitas', shortLabel: 'Fasilitas', icon: 'facilities', href: '/fasilitas' },
-  { id: 'akun',      label: 'Akun',      shortLabel: 'Akun',      icon: 'account',    href: '/auth/login' },
+  { id: 'akun',      label: 'Akun',      shortLabel: 'Akun',      icon: 'account',    href: '/auth/penyewa-login' },
 ];
 
 function renderNav({ items, variant, variantName }) {

@@ -8,7 +8,7 @@ function pastikanDialog() {
   const dlg = document.createElement('dialog');
   dlg.id = 'dlg-konfirmasi-global';
   dlg.className =
-    'penghuni-sheet m-auto w-[calc(100%-1.5rem)] max-w-sm overflow-hidden rounded-2xl bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl backdrop:bg-black/55';
+    'penyewa-sheet m-auto w-[calc(100%-1.5rem)] max-w-sm overflow-hidden rounded-2xl bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl backdrop:bg-black/55';
 
   dlg.innerHTML = `
     <div class="p-5 sm:p-6">
@@ -22,11 +22,11 @@ function pastikanDialog() {
       </div>
       <div class="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
         <button type="button" data-cf-batal
-          class="penghuni-tap w-full cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary)] transition-all hover:bg-[var(--color-cream)]/60 active:scale-[0.98] sm:w-auto">
+          class="penyewa-tap w-full cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary)] transition-all hover:bg-[var(--color-cream)]/60 active:scale-[0.98] sm:w-auto">
           Batal
         </button>
         <button type="button" data-cf-ya
-          class="penghuni-tap w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold shadow-xs transition-all active:scale-[0.98] sm:w-auto">
+          class="penyewa-tap w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold shadow-xs transition-all active:scale-[0.98] sm:w-auto">
           Ya, Lanjutkan
         </button>
       </div>
@@ -69,11 +69,11 @@ export function konfirmasiAksi({
   if (bahaya) {
     iconEl.className = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-700';
     iconEl.innerHTML = ICON_BAHAYA;
-    btnYa.className  = 'penghuni-tap w-full cursor-pointer rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-red-800 active:scale-[0.98] sm:w-auto';
+    btnYa.className  = 'penyewa-tap w-full cursor-pointer rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-red-800 active:scale-[0.98] sm:w-auto';
   } else {
     iconEl.className = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-cream)] text-[var(--color-primary)]';
     iconEl.innerHTML = ICON_INFO;
-    btnYa.className  = 'penghuni-tap w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all hover:bg-[var(--color-primary-dark)] active:scale-[0.98] sm:w-auto';
+    btnYa.className  = 'penyewa-tap w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all hover:bg-[var(--color-primary-dark)] active:scale-[0.98] sm:w-auto';
   }
 
   return new Promise((resolve) => {
@@ -106,7 +106,7 @@ export function konfirmasiAksi({
 export async function konfirmasiKeluar(onLogout) {
   const ok = await konfirmasiAksi({
     judul: 'Keluar dari Akun?',
-    pesan: 'Kamu perlu masuk kembali dengan email dan kata sandi untuk mengakses portal penghuni.',
+    pesan: 'Kamu perlu masuk kembali dengan email dan kata sandi untuk mengakses portal penyewa.',
     labelYa: 'Ya, Keluar',
     labelBatal: 'Batal',
     bahaya: true,

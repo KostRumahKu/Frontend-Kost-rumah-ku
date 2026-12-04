@@ -107,7 +107,7 @@ export async function generateTagihanPdf(idTagihan) {
   if (res.status === 401) {
     clearApiCache();
     clearSession();
-    window.location.replace('/auth/login');
+    window.location.replace('/auth/penyewa-login');
     throw new Error('Sesi berakhir. Silakan masuk lagi.');
   }
 

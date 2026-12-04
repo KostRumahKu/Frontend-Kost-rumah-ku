@@ -1,4 +1,4 @@
-import { mountPenghuniNav } from '../../components/penghuni-nav.js';
+import { mountPenyewaNav } from '../../components/penyewa-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { $, tampilPesan, urlAman, formatTanggalSaja, pasangDialog } from '../../utils/dom.js';
@@ -47,7 +47,7 @@ function formatRupiah2(angka) {
 }
 
 function init() {
-  mountPenghuniNav({
+  mountPenyewaNav({
     sidebarEl: $('sidebar'),
     bottomEl:  $('bottom-nav'),
     active:    'pembayaran',
@@ -138,8 +138,8 @@ function perbaruiRingkasan() {
   document.querySelectorAll('[data-quick-bulan]').forEach((btn) => {
     const aktif = Number(btn.dataset.quickBulan) === bulan;
     btn.className = aktif
-      ? 'penghuni-tap cursor-pointer rounded-full border border-[var(--color-primary)] bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all active:scale-95'
-      : 'penghuni-tap cursor-pointer rounded-full border border-[var(--color-primary)]/25 px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
+      ? 'penyewa-tap cursor-pointer rounded-full border border-[var(--color-primary)] bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all active:scale-95'
+      : 'penyewa-tap cursor-pointer rounded-full border border-[var(--color-primary)]/25 px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
   });
 
   totalTransferSekarang = perBulan * bulan;
@@ -391,13 +391,13 @@ function renderDetailRekening(r) {
 
     const btnZoom = document.createElement('button');
     btnZoom.type = 'button';
-    btnZoom.className = 'penghuni-tap inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--color-cream)] transition-all active:scale-95 hover:bg-[var(--color-primary-dark)]';
+    btnZoom.className = 'penyewa-tap inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--color-cream)] transition-all active:scale-95 hover:bg-[var(--color-primary-dark)]';
     btnZoom.innerHTML = '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" /></svg><span>Perbesar QRIS</span>';
     btnZoom.addEventListener('click', () => bukaZoomQris(r, qrisUrl));
 
     const btnSalinNmid = document.createElement('button');
     btnSalinNmid.type = 'button';
-    btnSalinNmid.className = 'penghuni-tap cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
+    btnSalinNmid.className = 'penyewa-tap cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
     btnSalinNmid.textContent = 'Salin NMID';
     pasangSalin(btnSalinNmid, nomorRek, 'Salin NMID');
 
@@ -419,7 +419,7 @@ function renderDetailRekening(r) {
 
     const btnSalin = document.createElement('button');
     btnSalin.type = 'button';
-    btnSalin.className = 'penghuni-tap shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
+    btnSalin.className = 'penyewa-tap shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
     btnSalin.textContent = 'Salin';
     pasangSalin(btnSalin, nomorRek, 'Salin');
 
@@ -458,7 +458,7 @@ function renderDetailRekening(r) {
 
   const btnSalinNominal = document.createElement('button');
   btnSalinNominal.type = 'button';
-  btnSalinNominal.className = 'penghuni-tap shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
+  btnSalinNominal.className = 'penyewa-tap shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 hover:bg-[var(--color-cream)]';
   btnSalinNominal.textContent = 'Salin Nominal';
   pasangSalin(btnSalinNominal, () => String(Math.round(totalTransferSekarang)), 'Salin Nominal');
 
@@ -618,7 +618,7 @@ async function submitPembayaran(e) {
       'id-rekening': idRekening,
     });
     tampilPesan('ok', 'Bukti pembayaran berhasil dikirim! Menunggu konfirmasi dari admin.');
-    setTimeout(() => window.location.assign('/penghuni/tagihan'), 1200);
+    setTimeout(() => window.location.assign('/penyewa/tagihan'), 1200);
   } catch (err) {
     tampilPesan('error', err.message);
     btn.disabled = false;

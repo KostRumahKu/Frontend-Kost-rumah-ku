@@ -1,4 +1,4 @@
-import { mountPenghuniNav } from '../../components/penghuni-nav.js';
+import { mountPenyewaNav } from '../../components/penyewa-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { konfirmasiAksi, konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { formatRupiah } from '../../utils/format.js';
@@ -37,7 +37,7 @@ function getHariIniIso() {
 }
 
 function init() {
-  mountPenghuniNav({
+  mountPenyewaNav({
     sidebarEl: $('sidebar'),
     bottomEl:  $('bottom-nav'),
     active:    'kamarku',
@@ -96,8 +96,8 @@ function pasangMobileTabs() {
       if (selected) aktifBtn = btn;
       btn.setAttribute('aria-selected', selected ? 'true' : 'false');
       btn.className = selected
-        ? 'penghuni-tap relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 py-2 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
-        : 'penghuni-tap relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 py-2 text-xs font-medium text-[var(--color-primary)] transition-colors duration-200 active:scale-95';
+        ? 'penyewa-tap relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 py-2 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
+        : 'penyewa-tap relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 py-2 text-xs font-medium text-[var(--color-primary)] transition-colors duration-200 active:scale-95';
       const badge = btn.querySelector('#badge-jml-pengajuan');
       if (badge) {
         badge.classList.toggle('bg-[var(--color-cream)]/20', selected);
@@ -248,15 +248,15 @@ async function muatKamar() {
         .map((x) => String(x).trim().toLowerCase());
       if (idStr && kandidatIds.includes(idStr)) return true;
 
-      const penghuni = r['penghuni-aktif'];
-      if (penghuni && typeof penghuni === 'object') {
-        if (idUser && String(penghuni._id ?? penghuni.id ?? '') === idUser) return true;
-        if (emailUser && String(penghuni.email ?? '').toLowerCase() === emailUser) return true;
+      const penyewa = r['penghuni-aktif'];
+      if (penyewa && typeof penyewa === 'object') {
+        if (idUser && String(penyewa._id ?? penyewa.id ?? '') === idUser) return true;
+        if (emailUser && String(penyewa.email ?? '').toLowerCase() === emailUser) return true;
       }
       return false;
     }) ?? {};
 
-    const penghuniAktifKamar = kamarObj['penghuni-aktif'] ?? kamarMatch['penghuni-aktif'] ?? {};
+    const penyewaAktifKamar = kamarObj['penghuni-aktif'] ?? kamarMatch['penghuni-aktif'] ?? {};
 
     const tipeKamar = pickFirst(
       kamarObj['tipe-kamar'],
@@ -321,13 +321,13 @@ async function muatKamar() {
     const tglMulaiSewa = pickFirst(
       sewaObj['tanggal-mulai'],
       sewaObj['mulai-sewa'],
-      penghuniAktifKamar['tanggal-mulai'],
+      penyewaAktifKamar['tanggal-mulai'],
       profil['tanggal-mulai'],
       data?.['tanggal-mulai'],
     );
     const durasiSewa = Number(pickFirst(
       sewaObj['durasi-bulan'],
-      penghuniAktifKamar['durasi-bulan'],
+      penyewaAktifKamar['durasi-bulan'],
       profil['durasi-bulan'],
       data?.['durasi-bulan'],
       0,
@@ -359,8 +359,8 @@ async function muatKamar() {
       sewaObj['selesai-sewa'],
       sewaObj.tanggalBerakhir,
       kamarObj['tanggal-berakhir'],
-      penghuniAktifKamar['tanggal-berakhir'],
-      penghuniAktifKamar['tanggal-habis'],
+      penyewaAktifKamar['tanggal-berakhir'],
+      penyewaAktifKamar['tanggal-habis'],
       profil['tanggal-berakhir'],
       data?.['tanggal-berakhir'],
       data?.['tanggal-habis'],
@@ -421,8 +421,8 @@ async function muatKamar() {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = idx === 0
-            ? 'penghuni-tap h-12 overflow-hidden rounded-lg border-2 border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/25 transition-all'
-            : 'penghuni-tap h-12 overflow-hidden rounded-lg border border-[var(--color-primary)]/20 opacity-80 transition-all hover:opacity-100';
+            ? 'penyewa-tap h-12 overflow-hidden rounded-lg border-2 border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/25 transition-all'
+            : 'penyewa-tap h-12 overflow-hidden rounded-lg border border-[var(--color-primary)]/20 opacity-80 transition-all hover:opacity-100';
           const img = document.createElement('img');
           img.src = url;
           img.alt = `Thumbnail kamar ${idx + 1}`;
@@ -433,8 +433,8 @@ async function muatKamar() {
             thumbButtons.forEach((b, i) => {
               const aktif = i === idx;
               b.className = aktif
-                ? 'penghuni-tap h-12 overflow-hidden rounded-lg border-2 border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/25 transition-all'
-                : 'penghuni-tap h-12 overflow-hidden rounded-lg border border-[var(--color-primary)]/20 opacity-80 transition-all hover:opacity-100';
+                ? 'penyewa-tap h-12 overflow-hidden rounded-lg border-2 border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/25 transition-all'
+                : 'penyewa-tap h-12 overflow-hidden rounded-lg border border-[var(--color-primary)]/20 opacity-80 transition-all hover:opacity-100';
             });
           });
           return btn;
@@ -545,8 +545,8 @@ function sinkronChipKamarTujuan() {
   document.querySelectorAll('#kamar-tersedia-list [data-kamar-id]').forEach((btn) => {
     const aktif = val !== '' && btn.dataset.kamarId === val;
     btn.className = aktif
-      ? 'penghuni-tap cursor-pointer rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all active:scale-95'
-      : 'penghuni-tap cursor-pointer rounded-xl border border-[var(--color-primary)]/20 bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-all hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-cream)] active:scale-95';
+      ? 'penyewa-tap cursor-pointer rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all active:scale-95'
+      : 'penyewa-tap cursor-pointer rounded-xl border border-[var(--color-primary)]/20 bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-all hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-cream)] active:scale-95';
   });
 }
 
@@ -575,11 +575,11 @@ function renderInfoKetersediaanKamar(rawKamarPublik, kamarPublikList, idSekarang
   for (const r of kandidatUnit) {
     if (!r || typeof r !== 'object') continue;
     const statusNorm = normalStatus(r.status ?? r['status-kamar'] ?? '');
-    const adaPenghuni = Boolean(r['penghuni-aktif'] && typeof r['penghuni-aktif'] === 'object' && Object.keys(r['penghuni-aktif']).length > 0);
+    const adaPenyewa = Boolean(r['penghuni-aktif'] && typeof r['penghuni-aktif'] === 'object' && Object.keys(r['penghuni-aktif']).length > 0);
     const kosong = statusNorm
       ? ['tersedia', 'kosong', 'available', 'ready'].includes(statusNorm)
-      : !adaPenghuni;
-    if (!kosong || adaPenghuni) continue;
+      : !adaPenyewa;
+    if (!kosong || adaPenyewa) continue;
 
     const idKandidat = String(r['id-kamar'] ?? r['nomor-kamar'] ?? r['nama-kamar'] ?? '').trim();
     if (!/^\d+$/.test(idKandidat)) continue;
@@ -638,7 +638,7 @@ function renderInfoKetersediaanKamar(rawKamarPublik, kamarPublikList, idSekarang
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.kamarId = u.idKamar;
-      btn.className = 'penghuni-tap cursor-pointer rounded-xl border border-[var(--color-primary)]/20 bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-all hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-cream)] active:scale-95';
+      btn.className = 'penyewa-tap cursor-pointer rounded-xl border border-[var(--color-primary)]/20 bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-all hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-cream)] active:scale-95';
       const bagian = [`Kamar ${u.idKamar}`];
       if (u.tipe) bagian.push(String(u.tipe));
       if (u.harga > 0) bagian.push(formatRupiah(u.harga));
@@ -766,7 +766,7 @@ async function muatPengajuan() {
         aksi.className = 'mt-3 flex justify-end border-t border-[var(--color-primary)]/10 pt-3';
         const btnBatal = document.createElement('button');
         btnBatal.type = 'button';
-        btnBatal.className = 'penghuni-tap cursor-pointer rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 transition-all hover:bg-red-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
+        btnBatal.className = 'penyewa-tap cursor-pointer rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 transition-all hover:bg-red-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
         btnBatal.textContent = 'Batalkan Pengajuan';
         btnBatal.addEventListener('click', () => aksiBatalkan(getIdPengajuan(p), btnBatal));
         aksi.append(btnBatal);

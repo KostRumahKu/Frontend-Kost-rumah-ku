@@ -1,4 +1,4 @@
-import { mountPenghuniNav } from '../../components/penghuni-nav.js';
+import { mountPenyewaNav } from '../../components/penyewa-nav.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { formatRupiah } from '../../utils/format.js';
@@ -15,7 +15,7 @@ let filterRiwayat = 'semua';
 let filterPill = null;
 
 function init() {
-  mountPenghuniNav({
+  mountPenyewaNav({
     sidebarEl: $('sidebar'),
     bottomEl:  $('bottom-nav'),
     active:    'tagihan',
@@ -71,7 +71,7 @@ function getIdTagihan(t) {
 
 function urlPembayaran(t) {
   const id = getIdTagihan(t);
-  return id ? `/penghuni/pembayaran?id=${encodeURIComponent(id)}` : '/penghuni/pembayaran';
+  return id ? `/penyewa/pembayaran?id=${encodeURIComponent(id)}` : '/penyewa/pembayaran';
 }
 
 function extractTagihanList(data) {
@@ -327,8 +327,8 @@ function perbaruiFilterTabs(animate = true) {
     if (aktif) aktifBtn = btn;
     btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
     btn.className = aktif
-      ? 'penghuni-tap relative z-10 shrink-0 rounded-full bg-transparent px-3.5 py-1.5 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
-      : 'penghuni-tap relative z-10 shrink-0 rounded-full bg-transparent px-3.5 py-1.5 text-xs font-medium text-[var(--color-primary)]/80 transition-colors duration-200 active:scale-95 hover:text-[var(--color-primary)]';
+      ? 'penyewa-tap relative z-10 shrink-0 rounded-full bg-transparent px-3.5 py-1.5 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95'
+      : 'penyewa-tap relative z-10 shrink-0 rounded-full bg-transparent px-3.5 py-1.5 text-xs font-medium text-[var(--color-primary)]/80 transition-colors duration-200 active:scale-95 hover:text-[var(--color-primary)]';
   });
   filterPill?.moveTo(aktifBtn, { animate });
 }
@@ -356,7 +356,7 @@ function renderRiwayat() {
   if (listMobile) {
     listMobile.replaceChildren(...tersaring.map((t) => {
       const card = document.createElement('article');
-      card.className = 'penghuni-tap p-4 transition-colors active:bg-[var(--color-cream)]/60';
+      card.className = 'penyewa-tap p-4 transition-colors active:bg-[var(--color-cream)]/60';
       card.addEventListener('click', (e) => {
         if (e.target.closest('a, button')) return;
         bukaDetail(t);
@@ -387,20 +387,20 @@ function renderRiwayat() {
       if (bisaDibayar(t.status)) {
         const aBayar = document.createElement('a');
         aBayar.href = urlPembayaran(t);
-        aBayar.className = 'penghuni-tap flex-1 rounded-xl bg-[var(--color-primary)] px-3 py-2 text-center text-xs font-semibold text-[var(--color-cream)] transition-all active:scale-95 hover:bg-[var(--color-primary-dark)]';
+        aBayar.className = 'penyewa-tap flex-1 rounded-xl bg-[var(--color-primary)] px-3 py-2 text-center text-xs font-semibold text-[var(--color-cream)] transition-all active:scale-95 hover:bg-[var(--color-primary-dark)]';
         aBayar.textContent = 'Bayar';
         aksi.append(aBayar);
       }
 
       const btnDetail = document.createElement('button');
       btnDetail.type = 'button';
-      btnDetail.className = 'penghuni-tap flex-1 rounded-xl border border-[var(--color-primary)]/25 bg-[var(--color-cream)]/40 px-3 py-2 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95';
+      btnDetail.className = 'penyewa-tap flex-1 rounded-xl border border-[var(--color-primary)]/25 bg-[var(--color-cream)]/40 px-3 py-2 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95';
       btnDetail.textContent = 'Detail';
       btnDetail.addEventListener('click', () => bukaDetail(t));
 
       const btnPdf = document.createElement('button');
       btnPdf.type = 'button';
-      btnPdf.className = 'penghuni-tap rounded-xl border border-[var(--color-primary)]/25 bg-transparent px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 disabled:opacity-50';
+      btnPdf.className = 'penyewa-tap rounded-xl border border-[var(--color-primary)]/25 bg-transparent px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] transition-all active:scale-95 disabled:opacity-50';
       btnPdf.textContent = 'PDF';
       btnPdf.addEventListener('click', () => unduhPdf(t, btnPdf, false));
 

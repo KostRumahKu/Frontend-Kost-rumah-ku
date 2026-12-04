@@ -204,7 +204,8 @@ app.get("/informasi", (_req, res) =>
 app.get("/testimoni", (_req, res) =>
   res.redirect(302, "/#testimoni"));
 
-app.get("/auth/login",          (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "login.html")));
+app.get("/auth/penyewa-login",  (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "penyewa-login.html")));
+app.get("/auth/login",          (_req, res) => res.redirect(302, "/auth/penyewa-login"));
 app.get("/auth/admin-login",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "admin-login.html")));
 app.get("/auth/pemilik-login",  (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "pemilik-login.html")));
 app.get("/auth/lupa-sandi",     (_req, res) => res.sendFile(path.join(__dirname, "pages", "auth", "lupa-sandi.html")));
@@ -234,14 +235,14 @@ app.get("/pemilik/keuangan",   (_req, res) => res.sendFile(path.join(__dirname, 
 app.get("/pemilik/tagihan",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "pemilik", "tagihan-pemilik.html")));
 
 // Penyewa
-app.get("/dashboard-penghuni",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "dashboard-penghuni.html")));
-app.get("/penghuni/tagihan",      (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "tagihan.html")));
-app.get("/penghuni/pembayaran",   (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "pembayaran.html")));
-app.get("/penghuni/kamarku",      (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "kamarku.html")));
-app.get("/penghuni/pengumuman",   (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "pengumuman.html")));
-app.get("/penghuni/fasilitas",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "fasilitas.html")));
-app.get("/penghuni/info-kost",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "info-kost.html")));
-app.get("/penghuni/profil",       (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "profil.html")));
+app.get("/dashboard-penyewa",     (_req, res) => res.sendFile(path.join(__dirname, "pages", "penyewa", "dashboard-penyewa.html")));
+app.get("/penyewa/tagihan",       (_req, res) => res.sendFile(path.join(__dirname, "pages", "penyewa", "tagihan.html")));
+app.get("/penyewa/pembayaran",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "penyewa", "pembayaran.html")));
+app.get("/penyewa/kamarku",       (_req, res) => res.sendFile(path.join(__dirname, "pages", "penyewa", "kamarku.html")));
+app.get("/penyewa/pengumuman",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "penyewa", "pengumuman.html")));
+app.get("/penyewa/fasilitas",     (_req, res) => res.sendFile(path.join(__dirname, "pages", "penyewa", "fasilitas.html")));
+app.get("/penyewa/info-kost",     (_req, res) => res.sendFile(path.join(__dirname, "pages", "penyewa", "info-kost.html")));
+app.get("/penyewa/profil",        (_req, res) => res.sendFile(path.join(__dirname, "pages", "penyewa", "profil.html")));
 
 app.listen(PORT, () => {
   console.log(`http://localhost:${PORT}`);

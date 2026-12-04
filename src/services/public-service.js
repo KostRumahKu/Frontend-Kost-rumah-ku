@@ -76,7 +76,7 @@ export async function getReviewPublik() {
   });
   const json = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new Error(json?.pesan ?? json?.message ?? 'Gagal memuat testimoni penghuni.');
+    throw new Error(json?.pesan ?? json?.message ?? 'Gagal memuat testimoni penyewa.');
   }
   const payload = json?.data ?? json;
   if (Array.isArray(payload)) return payload;
