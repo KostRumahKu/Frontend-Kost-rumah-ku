@@ -59,6 +59,7 @@ function init() {
   $('p-kamar-tujuan').addEventListener('input', () => {
     const cleaned = $('p-kamar-tujuan').value.replace(/\D/g, '').slice(0, 10);
     if ($('p-kamar-tujuan').value !== cleaned) $('p-kamar-tujuan').value = cleaned;
+    sinkronChipKamarTujuan();
   });
 
   $('form-pengajuan').addEventListener('submit', kirimPengajuan);
@@ -450,8 +451,9 @@ async function muatKamar() {
     idKamarSaatIni = idKamarRaw !== null ? String(idKamarRaw).trim() : '';
     const hintTujuan = $('p-kamar-tujuan-hint');
     if (hintTujuan && (nomorKamar || idKamarSaatIni)) {
-      hintTujuan.textContent = `Kamarmu saat ini: Kamar ${nomorKamar ?? idKamarSaatIni}. Masukkan ID kamar tujuan yang berbeda.`;
+      hintTujuan.textContent = `Kamarmu saat ini: Kamar ${nomorKamar ?? idKamarSaatIni}. Pilih atau masukkan ID kamar tujuan yang berbeda.`;
     }
+    renderInfoKetersediaanKamar(rawKamarPublik, kamarPublikList, idKamarSaatIni, String(nomorKamar ?? '').trim());
     $('k-tipe').textContent        = tipeKamar ?? 'Standard';
     $('k-lantai').textContent      = lantai ? `Lantai ${lantai}` : '-';
     $('k-harga').textContent       = harga ? `${formatRupiah(harga)} / bulan` : '-';
@@ -479,8 +481,12 @@ async function muatKamar() {
     const fasWrap = $('k-fasilitas');
     fasWrap.replaceChildren(...fasList.map((f) => {
       const chip = document.createElement('span');
-      chip.className = 'inline-flex items-center gap-1.5 rounded-full border border-[var(--color-primary)]/15 bg-[var(--color-cream)]/70 px-3.5 py-1 text-xs font-medium text-[var(--color-primary)]';
-      chip.textContent = f;
+      chip.className = 'inline-flex items-center gap-1.5 rounded-full border border-[var(--color-primary)]/15 bg-[var(--color-cream)]/70 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-primary)]';
+      const ikonEl = buatElemenIkonFasilitas(f);
+      if (ikonEl) chip.append(ikonEl);
+      const txt = document.createElement('span');
+      txt.textContent = f;
+      chip.append(txt);
       return chip;
     }));
 
@@ -490,6 +496,169 @@ async function muatKamar() {
     $('kamar-load-error-teks').textContent = err.message;
     errorBox.classList.remove('hidden');
   }
+}
+
+function cariPathIkonFasilitas(nama) {
+  const s = String(nama ?? '').toLowerCase();
+  if (s.includes('ac') || s.includes('pendingin') || s.includes('air conditioner')) {
+    return '/public/icons/air-conditioner.webp';
+  }
+  if (s.includes('mandi') || s.includes('bath') || s.includes('shower') || s.includes('toilet')) {
+    return '/public/icons/bathtub.webp';
+  }
+  if (s.includes('kursi') || s.includes('meja') || s.includes('chair') || s.includes('desk')) {
+    return '/public/icons/chair.webp';
+  }
+  if (s.includes('lemari') || s.includes('wardrobe') || s.includes('wardobe') || s.includes('cabinet')) {
+    return '/public/icons/wardobe.webp';
+  }
+  if (s.includes('wifi') || s.includes('wi-fi') || s.includes('internet')) {
+    return '/public/icons/facilities.webp';
+  }
+  if (s.includes('kasur') || s.includes('tidur') || s.includes('bed')) {
+    return '/public/icons/rooms.webp';
+  }
+  return null;
+}
+
+function buatElemenIkonFasilitas(nama) {
+  const path = cariPathIkonFasilitas(nama);
+  if (!path) return null;
+  const img = document.createElement('img');
+  img.src = path;
+  img.alt = '';
+  img.setAttribute('aria-hidden', 'true');
+  img.className = 'h-4 w-4 shrink-0 object-contain opacity-85';
+  img.addEventListener('error', () => img.remove());
+  return img;
+}
+
+const INFO_TIPE_LANTAI = {
+  standart: { label: 'Standar', lantai: 'Lt 1–3' },
+  standard: { label: 'Standar', lantai: 'Lt 1–3' },
+  tulip:    { label: 'Tulip',   lantai: 'Lt 2' },
+  amarilis: { label: 'Amarilis', lantai: 'Lt 3' },
+};
+
+function sinkronChipKamarTujuan() {
+  const val = $('p-kamar-tujuan')?.value.trim() ?? '';
+  document.querySelectorAll('#kamar-tersedia-list [data-kamar-id]').forEach((btn) => {
+    const aktif = val !== '' && btn.dataset.kamarId === val;
+    btn.className = aktif
+      ? 'penghuni-tap cursor-pointer rounded-xl border border-[var(--color-primary)] bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all active:scale-95'
+      : 'penghuni-tap cursor-pointer rounded-xl border border-[var(--color-primary)]/20 bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-all hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-cream)] active:scale-95';
+  });
+}
+
+function renderInfoKetersediaanKamar(rawKamarPublik, kamarPublikList, idSekarang, nomorSekarang) {
+  const box = $('kamar-ketersediaan-box');
+  const totalEl = $('kamar-ketersediaan-total');
+  const tipeEl = $('kamar-ketersediaan-tipe');
+  const wrap = $('kamar-tersedia-wrap');
+  const listEl = $('kamar-tersedia-list');
+  const tanyaAdmin = $('kamar-tanya-admin');
+  if (!box) return;
+
+  const ketersediaan = rawKamarPublik?.ketersediaan;
+  const katalog = Array.isArray(rawKamarPublik?.katalog) ? rawKamarPublik.katalog : [];
+
+  // Kumpulkan daftar kamar individual kosong bila backend menyediakannya
+  const kandidatUnit = [
+    ...(Array.isArray(kamarPublikList) ? kamarPublikList : []),
+    ...(Array.isArray(rawKamarPublik?.daftarKamar) ? rawKamarPublik.daftarKamar : []),
+    ...(Array.isArray(rawKamarPublik?.kamarKosong) ? rawKamarPublik.kamarKosong : []),
+    ...(Array.isArray(rawKamarPublik?.['kamar-kosong']) ? rawKamarPublik['kamar-kosong'] : []),
+  ];
+
+  const seen = new Set();
+  const unitKosong = [];
+  for (const r of kandidatUnit) {
+    if (!r || typeof r !== 'object') continue;
+    const statusNorm = normalStatus(r.status ?? r['status-kamar'] ?? '');
+    const adaPenghuni = Boolean(r['penghuni-aktif'] && typeof r['penghuni-aktif'] === 'object' && Object.keys(r['penghuni-aktif']).length > 0);
+    const kosong = statusNorm
+      ? ['tersedia', 'kosong', 'available', 'ready'].includes(statusNorm)
+      : !adaPenghuni;
+    if (!kosong || adaPenghuni) continue;
+
+    const idKandidat = String(r['id-kamar'] ?? r['nomor-kamar'] ?? r['nama-kamar'] ?? '').trim();
+    if (!/^\d+$/.test(idKandidat)) continue;
+    if ((idSekarang && idKandidat === idSekarang) || (nomorSekarang && idKandidat === nomorSekarang)) continue;
+    if (seen.has(idKandidat)) continue;
+    seen.add(idKandidat);
+    unitKosong.push({ idKamar: idKandidat, tipe: r['tipe-kamar'] ?? r.tipe ?? '', harga: Number(r.harga ?? 0) });
+  }
+
+  const adaRingkasan = Boolean(ketersediaan && typeof ketersediaan.kosong === 'number') || katalog.length > 0;
+  if (!adaRingkasan && unitKosong.length === 0) {
+    box.classList.add('hidden');
+    return;
+  }
+
+  if (totalEl && ketersediaan && typeof ketersediaan.kosong === 'number') {
+    const kosong = ketersediaan.kosong;
+    const total = ketersediaan.total ?? kosong;
+    totalEl.textContent = kosong > 0 ? `${kosong} dari ${total} kamar kosong` : 'Semua kamar penuh';
+    totalEl.className = kosong > 0
+      ? 'rounded-full bg-green-100 px-2.5 py-0.5 text-[11px] font-semibold text-green-800'
+      : 'rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold text-red-700';
+    totalEl.classList.remove('hidden');
+  } else {
+    totalEl?.classList.add('hidden');
+  }
+
+  if (tipeEl && katalog.length > 0) {
+    tipeEl.replaceChildren(...katalog.map((item) => {
+      const key = String(item?.tipeKamar ?? item?.['tipe-kamar'] ?? '').trim().toLowerCase();
+      const meta = INFO_TIPE_LANTAI[key] ?? { label: key || 'Kamar', lantai: '' };
+      const jml = Number(item?.jumlahTersedia ?? item?.['jumlah-tersedia'] ?? 0);
+      const harga = Number(item?.harga ?? 0);
+
+      const pill = document.createElement('span');
+      pill.className = jml > 0
+        ? 'inline-flex items-center gap-1.5 rounded-lg border border-green-200 bg-white px-2.5 py-1 text-[11px] font-medium text-[var(--color-ink)]'
+        : 'inline-flex items-center gap-1.5 rounded-lg border border-black/10 bg-white/60 px-2.5 py-1 text-[11px] font-medium text-[var(--color-muted)]';
+
+      const dot = document.createElement('span');
+      dot.className = jml > 0 ? 'h-1.5 w-1.5 rounded-full bg-green-600' : 'h-1.5 w-1.5 rounded-full bg-stone-400';
+
+      const txt = document.createElement('span');
+      const infoLantai = meta.lantai ? ` (${meta.lantai})` : '';
+      const infoStok = jml > 0 ? `${jml} kosong` : 'Penuh';
+      const infoHarga = harga > 0 && jml > 0 ? ` • ${formatRupiah(harga)}` : '';
+      txt.textContent = `${meta.label}${infoLantai}: ${infoStok}${infoHarga}`;
+
+      pill.append(dot, txt);
+      return pill;
+    }));
+  }
+
+  if (unitKosong.length > 0 && wrap && listEl) {
+    listEl.replaceChildren(...unitKosong.slice(0, 16).map((u) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.kamarId = u.idKamar;
+      btn.className = 'penghuni-tap cursor-pointer rounded-xl border border-[var(--color-primary)]/20 bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-all hover:border-[var(--color-primary)]/45 hover:bg-[var(--color-cream)] active:scale-95';
+      const bagian = [`Kamar ${u.idKamar}`];
+      if (u.tipe) bagian.push(String(u.tipe));
+      if (u.harga > 0) bagian.push(formatRupiah(u.harga));
+      btn.textContent = bagian.join(' • ');
+      btn.addEventListener('click', () => {
+        $('p-kamar-tujuan').value = u.idKamar;
+        $('pengajuan-form-error').classList.add('hidden');
+        sinkronChipKamarTujuan();
+      });
+      return btn;
+    }));
+    wrap.classList.remove('hidden');
+    tanyaAdmin?.classList.add('hidden');
+    sinkronChipKamarTujuan();
+  } else {
+    wrap?.classList.add('hidden');
+    tanyaAdmin?.classList.remove('hidden');
+  }
+
+  box.classList.remove('hidden');
 }
 
 // ── Pengajuan Pindah Kamar / Berhenti Sewa ────────────────────────────────────
@@ -671,6 +840,7 @@ async function kirimPengajuan(e) {
 
     await buatPengajuan(payload);
     $('p-kamar-tujuan').value = '';
+    sinkronChipKamarTujuan();
     $('p-alasan').value = '';
     tampilPesan('ok', 'Pengajuan berhasil dikirim! Menunggu konfirmasi dari admin.');
     await muatPengajuan();

@@ -239,6 +239,7 @@ app.get("/penghuni/tagihan",      (_req, res) => res.sendFile(path.join(__dirnam
 app.get("/penghuni/pembayaran",   (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "pembayaran.html")));
 app.get("/penghuni/kamarku",      (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "kamarku.html")));
 app.get("/penghuni/pengumuman",   (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "pengumuman.html")));
+app.get("/penghuni/fasilitas",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "fasilitas.html")));
 app.get("/penghuni/info-kost",    (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "info-kost.html")));
 app.get("/penghuni/profil",       (_req, res) => res.sendFile(path.join(__dirname, "pages", "penghuni", "profil.html")));
 

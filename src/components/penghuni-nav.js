@@ -12,8 +12,9 @@ export const penghuniItems = [
   { id: 'dashboard',  label: 'Dashboard',      shortLabel: 'Beranda', icon: 'home.webp',      href: '/dashboard-penghuni',  desc: 'Ringkasan sewa & aktivitas' },
   { id: 'tagihan',    label: 'Tagihan',        shortLabel: 'Tagihan', icon: 'tagihan.webp',   href: '/penghuni/tagihan',    desc: 'Tagihan bulanan & riwayat' },
   { id: 'kamarku',    label: 'Kamarku',        shortLabel: 'Kamarku', icon: 'rooms.webp',     href: '/penghuni/kamarku',    desc: 'Detail kamar & pengajuan' },
-  { id: 'pengumuman', label: 'Pengumuman',     shortLabel: 'Info',    icon: 'pengumuman.webp', href: '/penghuni/pengumuman', desc: 'Pemberitahuan pengelola' },
-  { id: 'infokost',   label: 'Informasi Kost', shortLabel: 'Kost',    icon: 'info.webp',  href: '/penghuni/info-kost',  desc: 'Lokasi, kontak & tata tertib' },
+  { id: 'pengumuman', label: 'Pengumuman',     shortLabel: 'Info',      icon: 'pengumuman.webp', href: '/penghuni/pengumuman', desc: 'Pemberitahuan pengelola' },
+  { id: 'fasilitas',  label: 'Fasilitas',      shortLabel: 'Fasilitas', icon: 'facilities.webp',  href: '/penghuni/fasilitas',  desc: 'Fasilitas bersama & jam buka' },
+  { id: 'infokost',   label: 'Informasi Kost', shortLabel: 'Kost',      icon: 'info.webp',       href: '/penghuni/info-kost',  desc: 'Lokasi, kontak & tata tertib' },
   { id: 'profil',     label: 'Profil',         shortLabel: 'Profil',  icon: 'profile.webp',   href: '/penghuni/profil',     desc: 'Data diri, email & password' },
 ];
 

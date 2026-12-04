@@ -54,23 +54,31 @@ async function muatPeraturan() {
     skeleton.classList.add('hidden');
 
     if (list.length === 0) {
+      $('peraturan-count')?.classList.add('hidden');
       kosongEl.classList.remove('hidden');
       return;
     }
 
+    const countEl = $('peraturan-count');
+    if (countEl) {
+      countEl.textContent = `${list.length} Poin Aturan`;
+      countEl.classList.remove('hidden');
+    }
+
     listEl.replaceChildren(...list.map((item, idx) => {
       const li = document.createElement('li');
-      li.className = 'flex items-start gap-3 rounded-xl bg-[var(--color-cream)]/55 p-3.5';
+      li.className = 'reveal-card flex items-start gap-3.5 rounded-xl border border-[var(--color-primary)]/10 bg-[var(--color-cream)]/45 p-4 transition-colors hover:border-[var(--color-primary)]/25 hover:bg-[var(--color-cream)]/70';
+      li.style.setProperty('--reveal-delay', `${Math.min(idx, 10) * 45}ms`);
 
       const num = document.createElement('span');
-      num.className = 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-semibold text-[var(--color-cream)]';
-      num.textContent = String(idx + 1);
+      num.className = 'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary)] text-xs font-bold text-[var(--color-cream)] shadow-2xs';
+      num.textContent = String(idx + 1).padStart(2, '0');
 
       const content = document.createElement('div');
       content.className = 'min-w-0 flex-1';
 
       const desc = document.createElement('p');
-      desc.className = 'whitespace-pre-line text-sm text-[var(--color-ink)]';
+      desc.className = 'whitespace-pre-line text-sm leading-relaxed text-[var(--color-ink)]';
       desc.textContent = item.deskripsi ?? item.isi ?? item.judul ?? '-';
       content.append(desc);
 
@@ -80,7 +88,7 @@ async function muatPeraturan() {
         img.src = imgUrl;
         img.alt = 'Gambar peraturan kost';
         img.loading = 'lazy';
-        img.className = 'mt-2.5 max-h-40 rounded-lg object-cover';
+        img.className = 'mt-3 max-h-44 w-full rounded-xl border border-black/10 object-cover';
         img.addEventListener('error', () => img.remove());
         content.append(img);
       }

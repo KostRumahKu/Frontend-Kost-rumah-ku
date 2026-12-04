@@ -57,6 +57,18 @@ function formatTanggalRingkas(iso) {
   }).format(d);
 }
 
+function formatWaktuRelatif(iso) {
+  if (!iso) return '';
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return '';
+  const diffHari = Math.floor((Date.now() - t) / (1000 * 60 * 60 * 24));
+  if (diffHari < 0) return '';
+  if (diffHari === 0) return 'Hari ini';
+  if (diffHari === 1) return 'Kemarin';
+  if (diffHari <= 7) return `${diffHari} hari lalu`;
+  return '';
+}
+
 function apakahBaru(iso) {
   if (!iso) return false;
   const t = new Date(iso).getTime();
@@ -113,14 +125,107 @@ function bukaDetail(item) {
   $('dlg-pengumuman-detail').showModal();
 }
 
-function buatKartu(item) {
+function buatKartuHighlight(item) {
+  const kat = deteksiKategori(item);
+  const tgl = item['dibuat-pada'] ?? item.createdAt ?? item.tanggal;
+  const imgUrl = urlAman(item.gambar ?? item.foto);
+  const relatif = formatWaktuRelatif(tgl);
+
+  const card = document.createElement('article');
+  card.className = 'penghuni-tap reveal-card group cursor-pointer overflow-hidden rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-surface)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 hover:shadow-md active:scale-[0.99]';
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.setAttribute('aria-label', `Baca pengumuman terbaru ${item.judul ?? ''}`);
+
+  const buka = () => bukaDetail(item);
+  card.addEventListener('click', buka);
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      buka();
+    }
+  });
+
+  const grid = document.createElement('div');
+  grid.className = imgUrl ? 'grid md:grid-cols-12' : 'block';
+
+  if (imgUrl) {
+    const media = document.createElement('div');
+    media.className = 'h-52 overflow-hidden bg-[var(--color-cream)] md:col-span-5 md:h-full md:min-h-[14rem]';
+    const img = document.createElement('img');
+    img.src = imgUrl;
+    img.alt = item.judul ?? 'Lampiran pengumuman terbaru';
+    img.className = 'h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]';
+    img.addEventListener('error', () => {
+      media.remove();
+      grid.className = 'block';
+    });
+    media.append(img);
+    grid.append(media);
+  }
+
+  const body = document.createElement('div');
+  body.className = imgUrl ? 'flex flex-col justify-between p-5 sm:p-6 md:col-span-7' : 'flex flex-col justify-between p-5 sm:p-6';
+
+  const topMeta = document.createElement('div');
+  topMeta.className = 'flex flex-wrap items-center justify-between gap-2';
+
+  const badges = document.createElement('div');
+  badges.className = 'flex flex-wrap items-center gap-1.5';
+
+  const pinBadge = document.createElement('span');
+  pinBadge.className = 'inline-flex h-6 items-center gap-1 rounded-full bg-[var(--color-primary)] px-3 text-[11px] font-semibold text-[var(--color-cream)]';
+  pinBadge.textContent = 'Terbaru';
+
+  const katBadge = document.createElement('span');
+  katBadge.className = `inline-flex h-6 items-center rounded-full px-3 text-[11px] font-semibold capitalize ${kat.cls}`;
+  katBadge.textContent = kat.label;
+
+  badges.append(pinBadge, katBadge);
+
+  const waktu = document.createElement('time');
+  waktu.className = 'text-xs font-medium text-[var(--color-muted)]';
+  if (tgl) waktu.dateTime = tgl;
+  waktu.textContent = relatif ? `${relatif} • ${formatTanggalRingkas(tgl)}` : formatTanggalRingkas(tgl);
+
+  topMeta.append(badges, waktu);
+
+  const judul = document.createElement('h2');
+  judul.className = 'mt-3 font-[family-name:var(--font-heading)] text-xl font-semibold leading-snug text-[var(--color-primary)] transition-colors group-hover:text-[var(--color-primary-dark)] sm:text-2xl';
+  judul.textContent = item.judul ?? 'Pengumuman';
+
+  const isi = document.createElement('p');
+  isi.className = 'mt-2 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-[var(--color-muted)]';
+  isi.textContent = item.pesan ?? item.isi ?? item.deskripsi ?? '-';
+
+  const footer = document.createElement('div');
+  footer.className = 'mt-5 flex items-center justify-between gap-3 border-t border-[var(--color-primary)]/10 pt-3.5 text-xs';
+
+  const sumber = document.createElement('span');
+  sumber.className = 'text-[var(--color-muted)]';
+  sumber.textContent = 'Pengelola KostRumahKu';
+
+  const cta = document.createElement('span');
+  cta.className = 'inline-flex items-center gap-1 rounded-lg bg-[var(--color-cream)] px-3 py-1.5 font-semibold text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-cream)]';
+  cta.textContent = 'Baca Selengkapnya →';
+
+  footer.append(sumber, cta);
+  body.append(topMeta, judul, isi, footer);
+  grid.append(body);
+  card.append(grid);
+  return card;
+}
+
+function buatKartu(item, idx = 0) {
   const kat = deteksiKategori(item);
   const tgl = item['dibuat-pada'] ?? item.createdAt ?? item.tanggal;
   const imgUrl = urlAman(item.gambar ?? item.foto);
   const baru = apakahBaru(tgl);
+  const relatif = formatWaktuRelatif(tgl);
 
   const card = document.createElement('article');
-  card.className = 'penghuni-tap group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm transition-all duration-200 ease-out active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md';
+  card.className = 'penghuni-tap reveal-card group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm transition-all duration-200 ease-out active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md';
+  card.style.setProperty('--reveal-delay', `${Math.min(idx, 8) * 50}ms`);
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
   card.setAttribute('aria-label', `Baca pengumuman ${item.judul ?? ''}`);
@@ -175,7 +280,7 @@ function buatKartu(item) {
   if (tgl) dateEl.dateTime = tgl;
   dateEl.innerHTML = '<svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>';
   const dateText = document.createElement('span');
-  dateText.textContent = formatTanggalRingkas(tgl);
+  dateText.textContent = relatif || formatTanggalRingkas(tgl);
   dateEl.append(dateText);
 
   meta.append(badgeGroup, dateEl);
@@ -211,10 +316,11 @@ function buatKartu(item) {
 }
 
 function renderDaftar() {
-  const listEl   = $('pengumuman-list');
-  const kosongEl = $('pengumuman-kosong');
-  const jumlahEl = $('jumlah-pengumuman');
-  const kata     = $('cari-pengumuman').value.trim().toLowerCase();
+  const highlightEl = $('pengumuman-highlight');
+  const listEl      = $('pengumuman-list');
+  const kosongEl    = $('pengumuman-kosong');
+  const jumlahEl    = $('jumlah-pengumuman');
+  const kata        = $('cari-pengumuman').value.trim().toLowerCase();
 
   const tersaring = daftarPengumuman.filter((item) => {
     if (!kata) return true;
@@ -226,6 +332,8 @@ function renderDaftar() {
   jumlahEl.textContent = `${tersaring.length} pengumuman`;
 
   if (tersaring.length === 0) {
+    highlightEl?.classList.add('hidden');
+    highlightEl?.replaceChildren();
     listEl.classList.add('hidden');
     listEl.classList.remove('grid');
     $('kosong-judul').textContent = kata ? 'Pengumuman Tidak Ditemukan' : 'Belum Ada Pengumuman';
@@ -239,9 +347,29 @@ function renderDaftar() {
   }
 
   kosongEl.classList.add('hidden');
-  listEl.replaceChildren(...tersaring.map(buatKartu));
-  listEl.classList.remove('hidden');
-  listEl.classList.add('grid');
+
+  const tampilHighlight = Boolean(highlightEl) && !kata && filterAktif !== 'riwayat';
+  if (tampilHighlight) {
+    highlightEl.replaceChildren(buatKartuHighlight(tersaring[0]));
+    highlightEl.classList.remove('hidden');
+
+    const sisa = tersaring.slice(1);
+    if (sisa.length > 0) {
+      listEl.replaceChildren(...sisa.map((item, idx) => buatKartu(item, idx)));
+      listEl.classList.remove('hidden');
+      listEl.classList.add('grid');
+    } else {
+      listEl.replaceChildren();
+      listEl.classList.add('hidden');
+      listEl.classList.remove('grid');
+    }
+  } else {
+    highlightEl?.classList.add('hidden');
+    highlightEl?.replaceChildren();
+    listEl.replaceChildren(...tersaring.map((item, idx) => buatKartu(item, idx)));
+    listEl.classList.remove('hidden');
+    listEl.classList.add('grid');
+  }
 }
 
 function perbaruiTabAktif(animate = true) {
@@ -265,6 +393,7 @@ async function muatPengumuman() {
 
   errorBox.classList.add('hidden');
   kosongEl.classList.add('hidden');
+  $('pengumuman-highlight')?.classList.add('hidden');
   listEl.classList.add('hidden');
   listEl.classList.remove('grid');
   skeleton.classList.remove('hidden');

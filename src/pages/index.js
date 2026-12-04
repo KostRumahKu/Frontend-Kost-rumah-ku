@@ -4,6 +4,7 @@ import { landingNavItems, mountMobileBottomNav } from '../components/mobile-bott
 import { getReviewPublik } from '../services/public-service.js';
 import { $, urlAman, pasangDialog } from '../utils/dom.js';
 import { pasangSlidingPill } from '../utils/sliding-pill.js';
+import { pasangGeserCarousel, gulirCarouselKeIndex } from '../utils/carousel-drag.js';
 
 mountNavbar({
   topEl: $('top-nav'),
@@ -194,7 +195,7 @@ function bukaDetailTestimoni(item) {
 
 function buatKartuTestimoni(item) {
   const card = document.createElement('article');
-  card.className = 'penghuni-tap group flex w-[84%] shrink-0 snap-center cursor-pointer flex-col justify-between rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-5 shadow-sm transition-all duration-200 active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md sm:w-auto sm:shrink sm:p-6';
+  card.className = 'group flex w-[84%] shrink-0 snap-center cursor-pointer flex-col justify-between rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-5 shadow-sm transition-all duration-200 active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md sm:w-auto sm:shrink sm:p-6';
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
   card.setAttribute('aria-label', `Baca testimoni dari ${item.nama}`);
@@ -295,8 +296,8 @@ function sinkronDotsMobile(listEl) {
 
   dots.forEach((dot, i) => {
     const aktif = i === aktifIdx;
-    dot.classList.toggle('w-5', aktif);
-    dot.classList.toggle('w-1.5', !aktif);
+    dot.classList.toggle('w-6', aktif);
+    dot.classList.toggle('w-2', !aktif);
     dot.classList.toggle('bg-[var(--color-primary)]', aktif);
     dot.classList.toggle('bg-[var(--color-primary)]/25', !aktif);
   });
@@ -529,14 +530,17 @@ function renderTestimoni() {
   terapkanAnimasiKartuTestimoni(listEl);
   listEl.scrollLeft = 0;
 
-  // Indikator titik carousel mobile
+  // Indikator titik carousel mobile (bisa diklik langsung)
   if (dotsWrap && ctrlMob) {
     ctrlMob.classList.toggle('hidden', daftarTampil.length <= 1);
     dotsWrap.replaceChildren(...daftarTampil.slice(0, 8).map((_, i) => {
-      const dot = document.createElement('span');
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `Lihat testimoni ${i + 1}`);
       dot.className = i === 0
-        ? 'h-1.5 w-5 rounded-full bg-[var(--color-primary)] transition-all duration-200'
-        : 'h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]/25 transition-all duration-200';
+        ? 'h-2 w-6 cursor-pointer rounded-full bg-[var(--color-primary)] transition-all duration-200'
+        : 'h-2 w-2 cursor-pointer rounded-full bg-[var(--color-primary)]/25 transition-all duration-200';
+      dot.addEventListener('click', () => gulirCarouselKeIndex(listEl, i));
       return dot;
     }));
   }
@@ -650,17 +654,34 @@ function initTestimoni() {
     renderTestimoni();
   });
 
-  // Kontrol geser mobile carousel (panah + sinkron dot saat swipe)
+  // Kontrol geser mobile carousel (panah + drag/swipe + sinkron dot)
   const listEl = $('testimoni-list');
   if (listEl) {
+    pasangGeserCarousel(listEl);
+
     let raf = 0;
     listEl.addEventListener('scroll', () => {
       if (!raf) raf = window.requestAnimationFrame(() => { raf = 0; sinkronDotsMobile(listEl); });
     }, { passive: true });
 
+    const cariIndexAktif = () => {
+      const cards = [...listEl.children];
+      if (!cards.length) return 0;
+      const center = listEl.scrollLeft + listEl.clientWidth / 2;
+      let idx = 0;
+      let minD = Infinity;
+      cards.forEach((c, i) => {
+        const d = Math.abs((c.offsetLeft + c.offsetWidth / 2) - center);
+        if (d < minD) { minD = d; idx = i; }
+      });
+      return idx;
+    };
+
     const geserKartu = (arah) => {
-      const lebar = (listEl.firstElementChild?.offsetWidth ?? 280) + 16;
-      listEl.scrollBy({ left: arah * lebar, behavior: 'smooth' });
+      const total = listEl.children.length;
+      if (total <= 1) return;
+      const target = Math.max(0, Math.min(total - 1, cariIndexAktif() + arah));
+      gulirCarouselKeIndex(listEl, target);
     };
     $('btn-testimoni-prev')?.addEventListener('click', () => geserKartu(-1));
     $('btn-testimoni-next')?.addEventListener('click', () => geserKartu(1));

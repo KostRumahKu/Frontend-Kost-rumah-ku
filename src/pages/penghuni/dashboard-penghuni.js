@@ -4,6 +4,7 @@ import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { getSession, saveSession } from '../../utils/session.js';
 import { formatRupiah, formatTanggal } from '../../utils/format.js';
 import { $, urlAman, pasangDialog } from '../../utils/dom.js';
+import { pasangGeserCarousel, gulirCarouselKeIndex } from '../../utils/carousel-drag.js';
 import { apiFetch } from '../../services/api.js';
 import {
   getDashboardPenyewa,
@@ -54,12 +55,13 @@ function pasangIndikatorCarousel() {
   const dotsWrap = $('dash-stat-dots');
   if (!track || !dotsWrap) return;
 
+  pasangGeserCarousel(track);
+
   const dots = [...dotsWrap.querySelectorAll('[data-dot]')];
   const cards = [...track.children];
   let raf = 0;
 
-  const updateDots = () => {
-    raf = 0;
+  const cariAktif = () => {
     const center = track.scrollLeft + track.clientWidth / 2;
     let aktifIdx = 0;
     let jarakMin = Infinity;
@@ -68,14 +70,31 @@ function pasangIndikatorCarousel() {
       const d = Math.abs(cardCenter - center);
       if (d < jarakMin) { jarakMin = d; aktifIdx = idx; }
     });
+    return aktifIdx;
+  };
+
+  const updateDots = () => {
+    raf = 0;
+    const aktifIdx = cariAktif();
     dots.forEach((dot, idx) => {
       const aktif = idx === aktifIdx;
-      dot.classList.toggle('w-5', aktif);
-      dot.classList.toggle('w-1.5', !aktif);
+      dot.classList.toggle('w-6', aktif);
+      dot.classList.toggle('w-2', !aktif);
       dot.classList.toggle('bg-[var(--color-primary)]', aktif);
       dot.classList.toggle('bg-[var(--color-primary)]/25', !aktif);
     });
   };
+
+  dots.forEach((dot, idx) => {
+    dot.addEventListener('click', () => gulirCarouselKeIndex(track, idx));
+  });
+
+  $('btn-dash-stat-prev')?.addEventListener('click', () => {
+    gulirCarouselKeIndex(track, Math.max(0, cariAktif() - 1));
+  });
+  $('btn-dash-stat-next')?.addEventListener('click', () => {
+    gulirCarouselKeIndex(track, Math.min(cards.length - 1, cariAktif() + 1));
+  });
 
   track.addEventListener('scroll', () => {
     if (!raf) raf = window.requestAnimationFrame(updateDots);
@@ -497,7 +516,11 @@ async function muatDashboard() {
 
 // ── Ringkasan pada Kartu Tagihan di Dashboard ─────────────────────────────────
 function perbaruiKartuTagihan(tagihanList) {
-  if (!Array.isArray(tagihanList) || tagihanList.length === 0) return;
+  if (!Array.isArray(tagihanList) || tagihanList.length === 0) {
+    $('stat-tagihan-nominal').textContent = 'Rp 0';
+    $('stat-tagihan-sub').textContent = 'Belum ada tagihan tercatat';
+    return;
+  }
 
   const isBelumBayar = (t) =>
     ['belum-bayar', 'belum-lunas', 'menunggu-pembayaran', 'unpaid', 'pending', 'ditolak', 'terlambat'].includes(
@@ -535,18 +558,50 @@ function perbaruiKartuTagihan(tagihanList) {
     $('stat-tagihan-nominal').textContent = formatRupiah(aktif['jumlah-tagihan']);
     $('stat-tagihan-sub').textContent     = `Periode ${aktif['bulan-tagihan'] ?? '-'}`;
 
+    const tempoEl = $('stat-tagihan-tempo');
+    if (tempoEl) {
+      const tglTempo = aktif['tanggal-jatuh-tempo'] ? formatTanggal(aktif['tanggal-jatuh-tempo']) : '';
+      if (tglTempo && tglTempo !== '-') {
+        tempoEl.textContent = `Jatuh tempo: ${tglTempo}`;
+        tempoEl.classList.remove('hidden');
+        tempoEl.classList.add('flex');
+      } else {
+        tempoEl.classList.add('hidden');
+        tempoEl.classList.remove('flex');
+      }
+    }
+
     const badge = $('stat-tagihan-badge');
     const st = normalStatus(aktif.status);
     const sedangVerifikasi = ['menunggu-konfirmasi', 'menunggu-verifikasi', 'menunggu'].includes(st);
+    const btnBayar = $('btn-dash-bayar');
     if (st === 'lunas') {
       badge.textContent = 'Lunas';
-      badge.className = 'rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-800';
+      badge.className = 'inline-flex rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-800';
+      if (btnBayar) {
+        btnBayar.href = '/penghuni/tagihan';
+        btnBayar.textContent = 'Lihat Tagihan';
+        btnBayar.className = 'penghuni-tap inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition-all duration-200 hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-[0.98]';
+      }
     } else if (sedangVerifikasi) {
       badge.textContent = 'Verifikasi';
-      badge.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800';
+      badge.className = 'inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800';
+      if (btnBayar) {
+        btnBayar.href = '/penghuni/tagihan';
+        btnBayar.textContent = 'Pantau Status Tagihan';
+        btnBayar.className = 'penghuni-tap inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition-all duration-200 hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-[0.98]';
+      }
     } else {
       badge.textContent = 'Belum Bayar';
-      badge.className = 'rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700';
+      badge.className = 'inline-flex rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-700';
+      if (btnBayar) {
+        const idTagihan = aktif._id ?? aktif.id ?? aktif['id-tagihan'] ?? '';
+        btnBayar.href = idTagihan
+          ? `/penghuni/pembayaran?id=${encodeURIComponent(idTagihan)}`
+          : '/penghuni/pembayaran';
+        btnBayar.textContent = 'Bayar Sekarang';
+        btnBayar.className = 'penghuni-tap inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all duration-200 hover:bg-[var(--color-primary-dark)] active:scale-[0.98]';
+      }
     }
   }
 }
@@ -606,19 +661,18 @@ async function muatPengumuman() {
     urut.forEach((item) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'flex w-full items-start gap-3 py-3.5 text-left transition-colors hover:bg-[var(--color-cream)]/40 -mx-2 px-2 rounded-lg';
+      btn.className = 'penghuni-tap group flex w-full cursor-pointer items-center gap-3 py-3 text-left transition-colors hover:bg-[var(--color-cream)]/45 -mx-2 px-2 rounded-xl';
       btn.addEventListener('click', () => bukaDetailPengumuman(item));
 
-      const icon = document.createElement('span');
-      icon.className = 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/15 text-[var(--color-primary)]';
-      icon.setAttribute('aria-hidden', 'true');
-      icon.innerHTML = '<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zm0 16a2 2 0 002-2H8a2 2 0 002 2z" /></svg>';
+      const dot = document.createElement('span');
+      dot.className = 'h-2 w-2 shrink-0 rounded-full bg-[var(--color-primary)]';
+      dot.setAttribute('aria-hidden', 'true');
 
       const textWrap = document.createElement('div');
       textWrap.className = 'min-w-0 flex-1';
 
       const judul = document.createElement('p');
-      judul.className   = 'truncate text-sm font-medium text-[var(--color-ink)]';
+      judul.className   = 'truncate text-sm font-semibold text-[var(--color-ink)]';
       judul.textContent = item.judul;
 
       const tanggal = document.createElement('p');
@@ -629,7 +683,13 @@ async function muatPengumuman() {
         : new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(d);
 
       textWrap.append(judul, tanggal);
-      btn.append(icon, textWrap);
+
+      const chevron = document.createElement('span');
+      chevron.className = 'shrink-0 text-[var(--color-muted)]/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--color-primary)]';
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.innerHTML = '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>';
+
+      btn.append(dot, textWrap, chevron);
       listEl.append(btn);
     });
   } catch {

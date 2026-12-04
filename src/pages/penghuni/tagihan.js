@@ -235,22 +235,62 @@ async function muatTagihan() {
       const s = STATUS_MAP[key] ?? { label: tagihanAktif.status ?? '-', box: 'border-stone-300 bg-stone-50 text-stone-700' };
       const isBulanIni = cocokBulanIni(tagihanAktif['bulan-tagihan']);
 
+      const nominalFmt = formatRupiahTagihan(tagihanAktif['jumlah-tagihan']);
+      const periodeTeks = tagihanAktif['bulan-tagihan'] ?? '-';
+      const nomorTagihan = tagihanAktif['nomor-tagihan'] ?? getIdTagihan(tagihanAktif) ?? '-';
+
       $('judul-tagihan-aktif').textContent = isBulanIni
         ? 'Tagihan Bulan Ini'
         : 'Tagihan Bulan Berikutnya';
-      $('tagihan-jumlah').textContent      = formatRupiahTagihan(tagihanAktif['jumlah-tagihan']);
-      $('tagihan-bulan').textContent       = `Periode : ${tagihanAktif['bulan-tagihan'] ?? '-'}`;
-      $('tagihan-jatuh-tempo').textContent = `Jatuh Tempo : ${formatTanggal(tagihanAktif['tanggal-jatuh-tempo'])}`;
+      $('tagihan-jumlah').textContent      = nominalFmt;
+      $('tagihan-bulan').textContent       = periodeTeks;
+      $('tagihan-jatuh-tempo').textContent = `Jatuh Tempo: ${formatTanggal(tagihanAktif['tanggal-jatuh-tempo'])}`;
+
+      if ($('tagihan-rincian-nomor')) $('tagihan-rincian-nomor').textContent = nomorTagihan;
+      if ($('tagihan-rincian-sewa'))  $('tagihan-rincian-sewa').textContent  = nominalFmt;
+      if ($('tagihan-rincian-total')) $('tagihan-rincian-total').textContent = nominalFmt;
 
       const badge = $('tagihan-status-badge');
       badge.textContent = s.label;
-      badge.className   = `mt-1.5 inline-flex min-w-[11rem] items-center justify-center rounded-lg border px-5 py-2 text-sm font-semibold ${s.box}`;
+      badge.className   = `mt-2 inline-flex items-center justify-center rounded-full border px-3.5 py-1 text-xs font-semibold ${s.box}`;
+
+      const iconEl  = $('tagihan-status-icon');
+      const judulEl = $('tagihan-status-judul');
+      const descEl  = $('tagihan-status-desc');
+      if (iconEl && judulEl && descEl) {
+        if (sudahLunas(tagihanAktif.status)) {
+          iconEl.className = 'mt-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-600 text-white shadow-xs';
+          iconEl.innerHTML = '<svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>';
+          judulEl.textContent = 'Pembayaran Sudah Lunas';
+          descEl.textContent  = 'Terima kasih, tagihan periode ini sudah terverifikasi lunas.';
+        } else if (sedangMenunggu(tagihanAktif.status)) {
+          iconEl.className = 'mt-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-500 text-white shadow-xs';
+          iconEl.innerHTML = '<svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>';
+          judulEl.textContent = 'Menunggu Konfirmasi';
+          descEl.textContent  = 'Bukti pembayaranmu sedang diverifikasi oleh pengelola kost.';
+        } else if (key === 'ditolak') {
+          iconEl.className = 'mt-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-600 text-white shadow-xs';
+          iconEl.innerHTML = '<svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>';
+          judulEl.textContent = 'Bukti Pembayaran Ditolak';
+          descEl.textContent  = 'Silakan unggah ulang bukti transfer yang valid melalui tombol Bayar Sekarang.';
+        } else if (key === 'terlambat') {
+          iconEl.className = 'mt-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-600 text-white shadow-xs';
+          iconEl.innerHTML = '<svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008ZM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>';
+          judulEl.textContent = 'Pembayaran Terlambat';
+          descEl.textContent  = 'Tagihan melewati tanggal jatuh tempo. Segera selesaikan pembayaranmu.';
+        } else {
+          iconEl.className = 'mt-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-cream)] shadow-xs';
+          iconEl.innerHTML = '<svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>';
+          judulEl.textContent = 'Pembayaran Belum Dilakukan';
+          descEl.textContent  = 'Segera lakukan pembayaran sebelum tanggal jatuh tempo.';
+        }
+      }
 
       const btnBayar  = $('btn-bayar');
       const btnAjukan = $('btn-ajukan');
 
       if (bisaDibayar(tagihanAktif.status)) {
-        $('btn-bayar-label').textContent = 'Bayar';
+        $('btn-bayar-label').textContent = 'Bayar Sekarang';
         btnBayar.href = urlPembayaran(tagihanAktif);
         tampilkanTombol(btnBayar, true);
         tampilkanTombol(btnAjukan, false);

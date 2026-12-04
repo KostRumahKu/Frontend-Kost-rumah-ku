@@ -32,8 +32,8 @@
         <p class="mt-2 max-w-xl text-sm leading-relaxed text-[var(--color-muted)]">Lengkapi data calon penyewa dan pilih kamar untuk melanjutkan ke tahap pembayaran.</p>
       </div>
       <a href="/kamar" class="inline-flex w-fit items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold tracking-[0.01em] text-[var(--color-primary)] transition-colors duration-200 hover:bg-[var(--color-primary)]/5 hover:text-[var(--color-primary-dark)]">
-        <span aria-hidden="true">&larr;</span>
-        <span>Lihat Katalog Kamar</span>
+        <span>Lihat Pilihan Kamar</span>
+        <span aria-hidden="true">→</span>
       </a>
     </div>
 
@@ -161,7 +161,7 @@
                 </button>
                 <div class="flex min-w-0 flex-1 items-center justify-center gap-1.5 px-2">
                   <input id="b-durasi" type="number" required min="1" max="36" step="1" value="1" inputmode="numeric" aria-label="Jumlah bulan sewa"
-                    class="w-12 bg-transparent text-center text-sm font-semibold text-[var(--color-ink)] focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                    class="no-spinner w-12 bg-transparent text-center text-sm font-semibold text-[var(--color-ink)] focus:outline-none" />
                   <span class="select-none text-sm font-medium text-[var(--color-muted)]">Bulan</span>
                 </div>
                 <button id="btn-durasi-tambah" type="button" aria-label="Tambah durasi sewa"
@@ -192,11 +192,17 @@
       <!-- Kanan: Ringkasan Pesanan (sticky di desktop) + Pintasan Cek Status Booking -->
       <aside class="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
         <!-- Ringkasan Harga -->
-        <section class="rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-5 shadow-sm sm:p-6">
-          <div class="border-b border-[var(--color-primary)]/10 pb-3.5">
-            <h2 class="font-[family-name:var(--font-heading)] text-lg font-semibold tracking-[0.01em] text-[var(--color-primary)]">Ringkasan Pesanan</h2>
-            <p class="mt-0.5 text-xs text-[var(--color-muted)]">Estimasi biaya sesuai pilihan kamarmu.</p>
+        <section class="overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm">
+          <div class="relative h-28 w-full overflow-hidden">
+            <img src="/public/img/kamar.webp" alt="Suasana kamar KostRumahKu" class="h-full w-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#2b1d14]/85 via-[#2b1d14]/35 to-transparent" aria-hidden="true"></div>
+            <div class="absolute bottom-3 left-5 right-5 text-[var(--color-cream)]">
+              <h2 class="font-[family-name:var(--font-heading)] text-lg font-semibold tracking-[0.01em]">Ringkasan Pesanan</h2>
+              <p class="text-xs text-[var(--color-cream)]/80">Estimasi biaya sesuai pilihan kamarmu.</p>
+            </div>
           </div>
+
+          <div class="p-5 sm:p-6">
 
           <!-- Skeleton Ringkasan saat katalog dimuat -->
           <div id="sum-skeleton" class="mt-4 animate-pulse space-y-3" aria-hidden="true">
@@ -231,6 +237,7 @@
               <span class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-muted)]">Estimasi Total</span>
               <span id="sum-total" class="font-[family-name:var(--font-heading)] text-2xl font-bold tracking-[0.01em] text-[var(--color-primary)]">—</span>
             </div>
+          </div>
           </div>
         </section>
 
