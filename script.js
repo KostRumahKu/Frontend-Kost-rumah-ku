@@ -244,6 +244,14 @@ app.get("/penyewa/fasilitas",     (_req, res) => res.sendFile(path.join(__dirnam
 app.get("/penyewa/info-kost",     (_req, res) => res.sendFile(path.join(__dirname, "pages", "penyewa", "info-kost.html")));
 app.get("/penyewa/profil",        (_req, res) => res.sendFile(path.join(__dirname, "pages", "penyewa", "profil.html")));
 
+// 404 Custom Handler
+app.use((req, res) => {
+  if (req.path.startsWith("/api/") || (req.headers.accept && req.headers.accept.includes("application/json") && !req.headers.accept.includes("text/html"))) {
+    return res.status(404).json({ status: "gagal", pesan: "Halaman atau endpoint tidak ditemukan." });
+  }
+  return res.status(404).sendFile(path.join(__dirname, "pages", "404.html"));
+});
+
 app.listen(PORT, () => {
   console.log(`http://localhost:${PORT}`);
 });
