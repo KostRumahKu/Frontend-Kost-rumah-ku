@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pengumuman | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+</head>
+
+<body class="flex h-dvh overflow-hidden bg-[var(--color-cream)] font-[family-name:var(--font-body)] text-[var(--color-ink)]">
+
+  <aside id="sidebar" class="hidden shrink-0 md:block"></aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 bg-[var(--color-surface)] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8 md:py-4">
+      <div>
+        <h1 class="font-[family-name:var(--font-heading)] text-xl font-semibold text-[var(--color-primary)] md:text-2xl">Pengumuman</h1>
+        <p class="text-sm text-[var(--color-muted)]">Informasi dan pemberitahuan terbaru dari pengelola KostRumahKu</p>
+      </div>
+      <button id="logout-mobile" type="button"
+        class="rounded-lg border border-[var(--color-primary)]/30 px-4 py-2 text-sm font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/5 md:hidden">
+        Keluar
+      </button>
+    </header>
+
+    <main class="min-h-0 flex-1 overflow-y-auto p-4 pb-28 md:p-8 md:pb-8">
+      <div class="mx-auto max-w-6xl">
+
+      <!-- Toolbar: Tab Filter (Aktif / Riwayat / Semua) + Pencarian -->
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div id="filter-tabs" role="tablist" aria-label="Filter pengumuman"
+          class="relative grid w-full grid-cols-3 items-center gap-1 rounded-full border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-1 shadow-xs sm:inline-flex sm:w-fit">
+          <button type="button" role="tab" data-filter="aktif" aria-selected="true"
+            class="penyewa-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-semibold text-[var(--color-cream)] transition-colors duration-200 active:scale-95">
+            Aktif
+          </button>
+          <button type="button" role="tab" data-filter="riwayat" aria-selected="false"
+            class="penyewa-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-medium text-[var(--color-primary)]/80 transition-colors duration-200 active:scale-95 hover:text-[var(--color-primary)]">
+            Riwayat
+          </button>
+          <button type="button" role="tab" data-filter="" aria-selected="false"
+            class="penyewa-tap relative z-10 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-transparent px-4 text-xs font-medium text-[var(--color-primary)]/80 transition-colors duration-200 active:scale-95 hover:text-[var(--color-primary)]">
+            Semua
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="relative min-w-0 flex-1 sm:w-64">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+            </svg>
+            <input id="cari-pengumuman" type="search" placeholder="Cari judul atau isi..." autocomplete="off"
+              class="h-10 w-full rounded-xl border border-[var(--color-primary)]/25 bg-[var(--color-surface)] pl-9 pr-3.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/70 transition-all duration-200 focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/35" />
+          </div>
+          <span id="jumlah-pengumuman" class="hidden shrink-0 text-xs font-medium text-[var(--color-muted)] sm:inline"></span>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="page-error" role="alert" class="mt-5 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p id="page-error-teks"></p>
+          <button id="btn-coba-lagi" type="button"
+            class="cursor-pointer rounded-lg bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)]">
+            Coba Lagi
+          </button>
+        </div>
+      </div>
+
+      <!-- Skeleton Loading -->
+      <div id="pengumuman-skeleton" class="mt-6 grid gap-5 md:grid-cols-2" aria-hidden="true">
+        <div class="animate-pulse space-y-3.5 rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="h-6 w-24 rounded-full bg-[var(--color-primary)]/15"></div>
+            <div class="h-4 w-28 rounded bg-[var(--color-primary)]/10"></div>
+          </div>
+          <div class="h-5 w-3/4 rounded bg-[var(--color-primary)]/20"></div>
+          <div class="space-y-2">
+            <div class="h-3.5 w-full rounded bg-[var(--color-primary)]/10"></div>
+            <div class="h-3.5 w-11/12 rounded bg-[var(--color-primary)]/10"></div>
+            <div class="h-3.5 w-2/3 rounded bg-[var(--color-primary)]/10"></div>
+          </div>
+          <div class="border-t border-[var(--color-primary)]/10 pt-3">
+            <div class="h-4 w-28 rounded bg-[var(--color-primary)]/15"></div>
+          </div>
+        </div>
+        <div class="animate-pulse space-y-3.5 rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="h-6 w-20 rounded-full bg-[var(--color-primary)]/15"></div>
+            <div class="h-4 w-28 rounded bg-[var(--color-primary)]/10"></div>
+          </div>
+          <div class="h-5 w-2/3 rounded bg-[var(--color-primary)]/20"></div>
+          <div class="space-y-2">
+            <div class="h-3.5 w-full rounded bg-[var(--color-primary)]/10"></div>
+            <div class="h-3.5 w-5/6 rounded bg-[var(--color-primary)]/10"></div>
+            <div class="h-3.5 w-1/2 rounded bg-[var(--color-primary)]/10"></div>
+          </div>
+          <div class="border-t border-[var(--color-primary)]/10 pt-3">
+            <div class="h-4 w-28 rounded bg-[var(--color-primary)]/15"></div>
+          </div>
+        </div>
+        <div class="animate-pulse space-y-3.5 rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-5 shadow-sm md:col-span-2 lg:col-span-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="h-6 w-24 rounded-full bg-[var(--color-primary)]/15"></div>
+            <div class="h-4 w-28 rounded bg-[var(--color-primary)]/10"></div>
+          </div>
+          <div class="h-5 w-4/5 rounded bg-[var(--color-primary)]/20"></div>
+          <div class="space-y-2">
+            <div class="h-3.5 w-full rounded bg-[var(--color-primary)]/10"></div>
+            <div class="h-3.5 w-3/4 rounded bg-[var(--color-primary)]/10"></div>
+          </div>
+          <div class="border-t border-[var(--color-primary)]/10 pt-3">
+            <div class="h-4 w-28 rounded bg-[var(--color-primary)]/15"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sorotan Pengumuman Terbaru -->
+      <div id="pengumuman-highlight" class="mt-6 hidden"></div>
+
+      <!-- Daftar Announcement Cards -->
+      <div id="pengumuman-list" class="mt-5 hidden gap-5 md:grid-cols-2" aria-live="polite"></div>
+
+      <!-- Empty State -->
+      <div id="pengumuman-kosong" class="mt-6 hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-10 text-center shadow-sm">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-cream)] text-[var(--color-primary)]">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
+          </svg>
+        </div>
+        <h2 id="kosong-judul" class="mt-3 font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]">Belum Ada Pengumuman</h2>
+        <p id="kosong-sub" class="mx-auto mt-1 max-w-md text-sm text-[var(--color-muted)]">
+          Belum ada pengumuman aktif dari pengelola kost saat ini.
+        </p>
+      </div>
+
+      <!-- Dialog Detail Pengumuman -->
+      <dialog id="dlg-pengumuman-detail" class="penyewa-sheet m-auto w-[calc(100%-1.5rem)] max-w-2xl overflow-hidden rounded-2xl bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl backdrop:bg-black/60">
+        <div class="flex max-h-[88dvh] flex-col">
+          <div class="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-[var(--color-primary)]/20 sm:hidden" aria-hidden="true"></div>
+          <!-- Header Modal -->
+          <div class="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--color-primary)]/12 px-5 py-4 sm:px-6">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="dlg-kategori" class="inline-flex h-6 items-center rounded-full px-3 text-[11px] font-semibold"></span>
+                <span id="dlg-tanggal" class="text-xs text-[var(--color-muted)]"></span>
+              </div>
+              <h2 id="dlg-judul" class="mt-2 font-[family-name:var(--font-heading)] text-xl font-semibold leading-snug text-[var(--color-primary)] sm:text-2xl">
+                Pengumuman
+              </h2>
+            </div>
+            <button type="button" data-close aria-label="Tutup"
+              class="shrink-0 cursor-pointer rounded-lg p-1.5 text-[var(--color-muted)] transition-colors hover:bg-black/5 hover:text-[var(--color-ink)]">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+
+          <!-- Isi Modal Scrollable -->
+          <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 sm:p-6">
+            <a id="dlg-gambar-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden overflow-hidden rounded-xl border border-black/10 bg-white">
+              <img id="dlg-gambar" src="" alt="Lampiran pengumuman" class="max-h-72 w-full object-contain" />
+            </a>
+            <p id="dlg-isi" class="whitespace-pre-line text-sm leading-relaxed text-[var(--color-ink)] sm:text-[15px]"></p>
+          </div>
+
+          <!-- Footer Modal -->
+          <div class="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--color-primary)]/12 bg-[var(--color-cream)]/40 px-5 py-3.5 sm:px-6">
+            <span id="dlg-pengirim" class="text-xs text-[var(--color-muted)]">Pengelola KostRumahKu</span>
+            <button type="button" data-close
+              class="inline-flex h-9 cursor-pointer items-center rounded-xl bg-[var(--color-primary)] px-5 text-xs font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)]">
+              Tutup
+            </button>
+          </div>
+        </div>
+      </dialog>
+
+      </div>
+    </main>
+  </div>
+
+  <div id="bottom-nav" class="md:hidden"></div>
+
+  <script type="module">
+    try { const r = await fetch('/config'); window.__ENV__ = await r.json(); }
+    catch { window.__ENV__ = {}; }
+    await import('/src/pages/penyewa/pengumuman.js');
+  </script>
+</body>
+</html>

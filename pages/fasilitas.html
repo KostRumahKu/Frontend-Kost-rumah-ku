@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Fasilitas | KostRumahKu</title>
+  <meta name="description" content="Fasilitas lengkap dan nyaman yang tersedia di KostRumahKu." />
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+  <link rel="stylesheet" href="/src/css/mobile-bottom-nav.css" />
+</head>
+
+<body class="min-h-dvh overflow-x-hidden bg-[var(--color-cream)] font-[family-name:var(--font-body)] text-[var(--color-ink)]">
+
+  <!-- Navbar desktop -->
+  <header id="top-nav" class="sticky top-0 z-30 hidden shadow-sm md:block"></header>
+
+  <!-- Header mobile -->
+  <header class="flex items-center justify-between bg-[var(--color-primary)] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-[var(--color-cream)] md:hidden">
+    <a href="/" class="flex items-center gap-2 font-[family-name:var(--font-heading)] text-base font-semibold tracking-[0.04em]">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3L12 3Z" /></svg>
+      KostRumahKu
+    </a>
+  </header>
+
+  <main class="mx-auto max-w-6xl overflow-x-hidden px-4 py-8 pb-28 sm:px-6 md:px-8 md:py-10 md:pb-16">
+
+    <!-- Header halaman -->
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-accent)]">Fasilitas Kost</p>
+        <h1 class="mt-1.5 font-[family-name:var(--font-heading)] text-3xl font-semibold leading-tight tracking-[0.015em] text-[var(--color-primary)] sm:text-[2.25rem]">
+          Kenyamanan Bersama di KostRumahKu
+        </h1>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--color-muted)]">
+          Berbagai fasilitas bersama yang bersih, terawat, dan dirancang untuk menunjang aktivitas harian setiap penyewa.
+        </p>
+      </div>
+      <a href="/kamar" class="inline-flex w-fit items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold tracking-[0.01em] text-[var(--color-primary)] transition-colors duration-200 hover:bg-[var(--color-primary)]/5 hover:text-[var(--color-primary-dark)]">
+        <span>Lihat Pilihan Kamar</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+
+    <!-- Filter Kategori (tampil otomatis bila data backend memiliki kategori) -->
+    <div id="filter-scroll" class="no-scrollbar mt-6 hidden overflow-x-auto pb-1 sm:overflow-visible sm:pb-0">
+      <div id="filter-wrap" class="relative inline-flex items-center gap-1 rounded-full border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-1 shadow-xs" role="tablist" aria-label="Filter kategori fasilitas"></div>
+    </div>
+
+    <!-- Error state -->
+    <div id="fasilitas-error" role="alert" class="mt-6 hidden rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p id="fasilitas-error-teks">Gagal memuat data fasilitas kost.</p>
+        <button id="btn-coba-lagi" type="button"
+          class="cursor-pointer rounded-lg bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)]">
+          Coba Lagi
+        </button>
+      </div>
+    </div>
+
+    <!-- Skeleton Loading -->
+    <div id="fasilitas-skeleton" class="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+      <div class="animate-pulse overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm">
+        <div class="h-48 bg-[var(--color-primary)]/15"></div>
+        <div class="space-y-3 p-5">
+          <div class="h-5 w-2/3 rounded bg-[var(--color-primary)]/20"></div>
+          <div class="space-y-1.5">
+            <div class="h-3.5 w-full rounded bg-[var(--color-primary)]/10"></div>
+            <div class="h-3.5 w-5/6 rounded bg-[var(--color-primary)]/10"></div>
+          </div>
+        </div>
+      </div>
+      <div class="animate-pulse overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm">
+        <div class="h-48 bg-[var(--color-primary)]/15"></div>
+        <div class="space-y-3 p-5">
+          <div class="h-5 w-1/2 rounded bg-[var(--color-primary)]/20"></div>
+          <div class="space-y-1.5">
+            <div class="h-3.5 w-full rounded bg-[var(--color-primary)]/10"></div>
+            <div class="h-3.5 w-4/5 rounded bg-[var(--color-primary)]/10"></div>
+          </div>
+        </div>
+      </div>
+      <div class="animate-pulse overflow-hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] shadow-sm">
+        <div class="h-48 bg-[var(--color-primary)]/15"></div>
+        <div class="space-y-3 p-5">
+          <div class="h-5 w-3/5 rounded bg-[var(--color-primary)]/20"></div>
+          <div class="space-y-1.5">
+            <div class="h-3.5 w-full rounded bg-[var(--color-primary)]/10"></div>
+            <div class="h-3.5 w-3/4 rounded bg-[var(--color-primary)]/10"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid Kartu Fasilitas -->
+    <div id="fasilitas-grid" class="mt-7 hidden gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite"></div>
+
+    <!-- Empty state -->
+    <div id="fasilitas-kosong" class="mt-7 hidden rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-10 text-center shadow-sm">
+      <p class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]">Belum Ada Data Fasilitas</p>
+      <p class="mx-auto mt-1.5 max-w-md text-sm text-[var(--color-muted)]">
+        Data fasilitas kost belum tersedia saat ini. Silakan lihat pilihan kamar atau hubungi pengelola untuk informasi lebih lanjut.
+      </p>
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <a href="/kamar" class="inline-flex h-10 items-center rounded-xl bg-[var(--color-primary)] px-5 text-xs font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)]">
+          Lihat Kamar
+        </a>
+        <a href="/informasi" class="inline-flex h-10 items-center rounded-xl border border-[var(--color-primary)]/30 bg-white px-5 text-xs font-semibold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/5">
+          Hubungi Pengelola
+        </a>
+      </div>
+    </div>
+
+    <!-- Banner Ajakan Booking -->
+    <section class="mt-10 rounded-2xl border border-[var(--color-primary-dark)]/20 bg-[var(--color-primary)] px-6 py-7 text-[var(--color-cream)] shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-8">
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-cream)]/75">Siap Tinggal Lebih Nyaman?</p>
+        <h2 class="mt-1 font-[family-name:var(--font-heading)] text-2xl font-semibold text-[var(--color-cream)]">
+          Temukan Kamar yang Sesuai Kebutuhanmu
+        </h2>
+        <p class="mt-1 text-sm text-[var(--color-cream)]/85">
+          Seluruh penyewa dapat langsung menikmati fasilitas bersama KostRumahKu sejak hari pertama menempati kamar.
+        </p>
+      </div>
+      <div class="mt-5 flex shrink-0 flex-wrap gap-3 sm:mt-0">
+        <a href="/kamar" class="penyewa-tap inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-[var(--color-cream)] bg-[var(--color-cream)] px-5 text-xs font-semibold tracking-[0.02em] text-[var(--color-primary)] shadow-xs transition-all duration-200 hover:bg-white hover:shadow-md active:scale-[0.97] sm:flex-initial">
+          Lihat Kamar
+        </a>
+        <a href="/pesan" class="penyewa-tap inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-[var(--color-cream)]/70 bg-transparent px-5 text-xs font-semibold tracking-[0.02em] text-[var(--color-cream)] transition-all duration-200 hover:border-[var(--color-cream)] hover:bg-white/15 active:scale-[0.97] active:bg-white/25 sm:flex-initial">
+          Pesan Sekarang
+        </a>
+      </div>
+    </section>
+
+    <!-- Dialog Detail Fasilitas -->
+    <dialog id="dlg-fasilitas" class="penyewa-sheet m-auto w-[calc(100%-1.5rem)] max-w-2xl overflow-hidden rounded-2xl bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl backdrop:bg-black/65">
+      <div class="flex max-h-[88dvh] flex-col">
+        <div class="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-[var(--color-primary)]/20 sm:hidden" aria-hidden="true"></div>
+        <div class="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--color-primary)]/12 px-5 py-4 sm:px-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="dlg-f-judul" class="font-[family-name:var(--font-heading)] text-xl font-semibold text-[var(--color-primary)]">Detail Fasilitas</h2>
+            <span id="dlg-f-kategori" class="hidden rounded-full bg-[var(--color-cream)] px-3 py-0.5 text-[11px] font-semibold text-[var(--color-primary)]"></span>
+          </div>
+          <button type="button" data-close aria-label="Tutup" class="cursor-pointer rounded-lg p-1.5 text-[var(--color-muted)] transition-colors hover:bg-black/5 hover:text-[var(--color-ink)]">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <div class="min-h-0 flex-1 overflow-y-auto">
+          <div class="relative h-64 bg-[#221711] sm:h-72">
+            <img id="dlg-f-img" src="/public/img/halaman.webp" alt="Foto fasilitas" class="h-full w-full object-cover" />
+            <button id="dlg-f-prev" type="button" aria-label="Foto sebelumnya"
+              class="hidden absolute left-3 top-1/2 h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[var(--color-cream)]/95 text-[var(--color-primary)] shadow-md transition-colors hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)]">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+            </button>
+            <button id="dlg-f-next" type="button" aria-label="Foto berikutnya"
+              class="hidden absolute right-3 top-1/2 h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[var(--color-cream)]/95 text-[var(--color-primary)] shadow-md transition-colors hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)]">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+            </button>
+            <span id="dlg-f-counter" class="hidden absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-0.5 font-mono text-[11px] text-white"></span>
+          </div>
+
+          <div class="space-y-4 p-5 sm:p-6">
+            <div id="dlg-f-meta" class="hidden flex-wrap gap-2"></div>
+            <p id="dlg-f-desc" class="whitespace-pre-line text-sm leading-relaxed text-[var(--color-ink)]"></p>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+  </main>
+
+  <div id="bottom-nav" class="md:hidden"></div>
+
+  <script type="module">
+    try {
+      const r = await fetch('/config');
+      window.__ENV__ = await r.json();
+    } catch { window.__ENV__ = {}; }
+    await import('/src/pages/fasilitas.js');
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kamar | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+  <link rel="stylesheet" href="/src/css/mobile-bottom-nav.css" />
+</head>
+
+<body>
+  <main id="konten-halaman-pemilik">
+    <section aria-labelledby="judul-kamar">
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div class="w-full">
+          <h2 id="judul-kamar" class="font-[family-name:var(--font-heading)] text-xl font-semibold sm:text-2xl">Ketersediaan kamar</h2>
+          <p class="mt-1 text-base leading-relaxed text-[var(--color-muted)]">Lihat status kamar, harga per bulan, dan penghuni aktif.</p>
+        </div>
+        <div class="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+          <label class="flex flex-col gap-1.5 text-base font-semibold" for="filter-status-kamar">Status kamar
+          <select id="filter-status-kamar" class="min-h-12 rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2.5 text-base font-normal">
+            <option value="">Semua status</option>
+            <option value="kosong">Kosong</option>
+            <option value="dipesan">Dipesan</option>
+            <option value="terisi">Terisi</option>
+            <option value="perbaikan">Perbaikan</option>
+          </select>
+          </label>
+          <label class="flex flex-col gap-1.5 text-base font-semibold" for="filter-tipe-kamar">Tipe kamar
+          <select id="filter-tipe-kamar" class="min-h-12 rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2.5 text-base font-normal">
+            <option value="">Semua tipe</option>
+            <option value="standart">Standar</option>
+            <option value="tulip">Tulip</option>
+            <option value="amarilis">Amarilis</option>
+          </select>
+          </label>
+        </div>
+      </div>
+      <p id="pesan-kamar-gagal" role="alert" class="mb-3 hidden rounded-lg bg-red-50 px-4 py-3 text-base text-red-800"></p>
+      <p class="mb-2 text-sm text-[var(--color-muted)] md:hidden">Setiap kamar ditampilkan dalam kartu agar mudah dibaca.</p>
+      <div class="overflow-x-auto rounded-xl bg-[var(--color-surface)] shadow-sm" role="region" aria-label="Daftar kamar" tabindex="0">
+        <table class="owner-data-table w-full text-left text-base">
+          <thead class="bg-[var(--color-primary)]/5 text-sm text-[var(--color-muted)]">
+            <tr><th class="px-3 py-3">Kamar</th><th class="px-3 py-3">Tipe</th><th class="px-3 py-3">Lantai</th><th class="px-3 py-3">Harga per bulan</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Penghuni</th></tr>
+          </thead>
+          <tbody id="baris-kamar"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/pages/pemilik/kamar-pemilik.js"></script>
+</body>
+</html>

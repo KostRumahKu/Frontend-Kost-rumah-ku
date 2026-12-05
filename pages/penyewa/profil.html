@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Profil | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+</head>
+
+<body class="flex h-dvh overflow-hidden bg-[var(--color-cream)] font-[family-name:var(--font-body)] text-[var(--color-ink)]">
+
+  <aside id="sidebar" class="hidden shrink-0 md:block"></aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 bg-[var(--color-surface)] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8 md:py-4">
+      <div>
+        <h1 class="font-[family-name:var(--font-heading)] text-xl font-semibold md:text-2xl">Profil</h1>
+        <p class="text-sm text-[var(--color-muted)]">Kelola informasi akun, email, &amp; keamananmu</p>
+      </div>
+      <button id="logout-mobile" type="button"
+        class="rounded-lg border border-[var(--color-primary)]/30 px-4 py-2 text-sm font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/5 md:hidden">
+        Keluar
+      </button>
+    </header>
+
+    <main class="min-h-0 flex-1 overflow-y-auto p-4 pb-28 md:p-8 md:pb-8">
+
+      <p id="page-error"   role="alert"  class="mb-5 hidden rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+      <p id="page-success" role="status" class="mb-5 hidden rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800"></p>
+      <div id="profil-load-error" role="alert" class="mb-5 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p id="profil-load-error-teks"></p>
+          <button id="btn-profil-ulang" type="button"
+            class="penyewa-tap cursor-pointer rounded-lg bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)] active:scale-95">
+            Coba Lagi
+          </button>
+        </div>
+      </div>
+
+      <!-- Skeleton -->
+      <div id="profil-skeleton" class="mx-auto max-w-4xl">
+        <div class="animate-pulse overflow-hidden rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] shadow-sm">
+          <div class="h-28 bg-[var(--color-primary)]/20 sm:h-32"></div>
+          <div class="px-5 pb-6 sm:px-7">
+            <div class="-mt-12 flex flex-col items-center gap-4 sm:-mt-14 sm:flex-row sm:items-end">
+              <div class="h-24 w-24 shrink-0 rounded-full border-4 border-[var(--color-surface)] bg-[var(--color-primary)]/15 sm:h-28 sm:w-28"></div>
+              <div class="flex-1 space-y-2 pb-1 text-center sm:text-left">
+                <div class="mx-auto h-5 w-44 rounded-lg bg-[var(--color-primary)]/15 sm:mx-0"></div>
+                <div class="mx-auto h-3.5 w-32 rounded-lg bg-[var(--color-primary)]/10 sm:mx-0"></div>
+              </div>
+              <div class="h-9 w-28 rounded-xl bg-[var(--color-primary)]/10"></div>
+            </div>
+            <div class="mt-6 space-y-4">
+              <div class="space-y-3 rounded-2xl border border-[var(--color-primary)]/10 p-5">
+                <div class="h-4 w-32 rounded bg-[var(--color-primary)]/15"></div>
+                <div class="h-4 w-full rounded bg-[var(--color-primary)]/10"></div>
+                <div class="h-4 w-5/6 rounded bg-[var(--color-primary)]/10"></div>
+                <div class="h-4 w-2/3 rounded bg-[var(--color-primary)]/10"></div>
+              </div>
+              <div class="space-y-3 rounded-2xl border border-[var(--color-primary)]/10 p-5">
+                <div class="h-4 w-24 rounded bg-[var(--color-primary)]/15"></div>
+                <div class="h-9 w-full rounded bg-[var(--color-primary)]/10"></div>
+                <div class="h-9 w-full rounded bg-[var(--color-primary)]/10"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Konten Profil (Tata Letak Bersih sesuai Referensi, Tema KostRumahKu) -->
+      <div id="profil-konten" class="mx-auto hidden max-w-4xl">
+        <div class="overflow-hidden rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] shadow-sm">
+
+          <!-- Banner Cover Atas -->
+          <div class="relative h-28 overflow-hidden bg-[var(--color-primary)] sm:h-36">
+            <img src="/public/img/dash-hero-taman.webp" alt="" aria-hidden="true"
+              class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-25" />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#44291a]/90 via-[#5c3b28]/80 to-[#7a5038]/75" aria-hidden="true"></div>
+          </div>
+
+          <div class="px-5 pb-6 sm:px-7 sm:pb-7">
+            <!-- Bar Identitas: Avatar Overlapping + Nama + Tombol Edit Profil -->
+            <div class="relative flex flex-col items-center gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div class="flex flex-col items-center gap-3 sm:flex-row sm:items-end sm:gap-5">
+                <!-- Avatar Bulat + Tombol Kamera -->
+                <div class="relative -mt-12 shrink-0 sm:-mt-14">
+                  <div class="h-24 w-24 overflow-hidden rounded-full border-4 border-[var(--color-surface)] bg-[var(--color-cream)] shadow-md sm:h-28 sm:w-28">
+                    <img id="foto-profil" src="" alt="Foto profil" class="hidden h-full w-full object-cover" />
+                    <div id="foto-placeholder" class="flex h-full w-full items-center justify-center bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+                      <svg class="h-11 w-11" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
+                    </div>
+                  </div>
+                  <button id="btn-buka-foto" type="button"
+                    class="penyewa-tap absolute bottom-0.5 right-0.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--color-surface)] bg-[var(--color-surface)] text-[var(--color-primary)] shadow-md transition-all hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-95"
+                    title="Ganti foto profil" aria-label="Ganti foto profil">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" /><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" /></svg>
+                  </button>
+                </div>
+
+                <!-- Nama & Role -->
+                <div class="pb-1 text-center sm:text-left">
+                  <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                    <h2 id="profil-nama" class="font-[family-name:var(--font-heading)] text-xl font-semibold text-[var(--color-ink)] sm:text-2xl">—</h2>
+                    <span id="profil-kamar-badge" class="hidden rounded-full bg-[var(--color-cream)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-primary)]"></span>
+                  </div>
+                  <p class="mt-0.5 text-sm text-[var(--color-muted)]">Penyewa KostRumahKu</p>
+                </div>
+              </div>
+
+              <!-- Tombol Edit Profil -->
+              <div class="flex shrink-0 flex-wrap items-center justify-center gap-2 pb-1">
+                <button id="btn-buka-edit-profil" type="button"
+                  class="penyewa-tap inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2 text-xs font-semibold text-[var(--color-primary)] shadow-xs transition-all hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-95">
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" /></svg>
+                  <span>Edit Profil</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub-kartu 1: Informasi Akun (100% Data Asli) -->
+            <section aria-labelledby="judul-info-akun" class="mt-6 rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-cream)]/35 p-5">
+              <h3 id="judul-info-akun" class="font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-primary)]">Informasi Akun</h3>
+              <dl class="mt-4 space-y-3.5 text-sm">
+                <div class="grid gap-1 sm:grid-cols-[12.5rem_1fr] sm:items-center sm:gap-4">
+                  <dt class="flex items-center gap-2.5 text-[var(--color-muted)]">
+                    <svg class="h-4 w-4 shrink-0 text-[var(--color-primary)]/75" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg>
+                    <span>Email</span>
+                  </dt>
+                  <dd id="profil-email" class="truncate font-semibold text-[var(--color-ink)]">—</dd>
+                </div>
+
+                <div class="grid gap-1 sm:grid-cols-[12.5rem_1fr] sm:items-center sm:gap-4">
+                  <dt class="flex items-center gap-2.5 text-[var(--color-muted)]">
+                    <svg class="h-4 w-4 shrink-0 text-[var(--color-primary)]/75" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" /></svg>
+                    <span>Nomor Telepon</span>
+                  </dt>
+                  <dd id="profil-telepon" class="font-semibold text-[var(--color-ink)]">—</dd>
+                </div>
+
+                <div class="grid gap-1 sm:grid-cols-[12.5rem_1fr] sm:items-center sm:gap-4">
+                  <dt class="flex items-center gap-2.5 text-[var(--color-muted)]">
+                    <svg class="h-4 w-4 shrink-0 text-[var(--color-primary)]/75" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.5 1.5 0 012.092 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" /></svg>
+                    <span>Kamar</span>
+                  </dt>
+                  <dd id="profil-kamar-teks" class="font-semibold text-[var(--color-ink)]">—</dd>
+                </div>
+
+                <div class="grid gap-1 sm:grid-cols-[12.5rem_1fr] sm:items-center sm:gap-4">
+                  <dt class="flex items-center gap-2.5 text-[var(--color-muted)]">
+                    <svg class="h-4 w-4 shrink-0 text-[var(--color-primary)]/75" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+                    <span>Tanggal Masuk</span>
+                  </dt>
+                  <dd id="profil-tgl-masuk" class="font-semibold text-[var(--color-ink)]">—</dd>
+                </div>
+
+                <div class="grid gap-1 border-t border-[var(--color-primary)]/10 pt-3.5 sm:grid-cols-[12.5rem_1fr] sm:items-center sm:gap-4">
+                  <dt class="flex items-center gap-2.5 text-[var(--color-muted)]">
+                    <svg class="h-4 w-4 shrink-0 text-[var(--color-primary)]/75" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                    <span>Nama Kontak Darurat</span>
+                  </dt>
+                  <dd id="profil-darurat-nama" class="font-semibold text-[var(--color-ink)]">—</dd>
+                </div>
+
+                <div class="grid gap-1 sm:grid-cols-[12.5rem_1fr] sm:items-center sm:gap-4">
+                  <dt class="flex items-center gap-2.5 text-[var(--color-muted)]">
+                    <svg class="h-4 w-4 shrink-0 text-[var(--color-primary)]/75" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 3.75v4.5m0-4.5h-4.5m4.5 0-6 6m3 12c-8.284 0-15-6.716-15-15V4.5A2.25 2.25 0 0 1 4.5 2.25h1.372c.516 0 .966.351 1.091.852l1.106 4.423c.11.44-.054.902-.417 1.173l-1.293.97a1.062 1.062 0 0 0-.38 1.21 12.035 12.035 0 0 0 7.143 7.143c.441.162.928-.004 1.21-.38l.97-1.293a1.125 1.125 0 0 1 1.173-.417l4.423 1.106c.5.125.852.575.852 1.091V19.5a2.25 2.25 0 0 1-2.25 2.25h-2.25Z" /></svg>
+                    <span>Nomor Kontak Darurat</span>
+                  </dt>
+                  <dd id="profil-darurat-telp" class="font-semibold text-[var(--color-ink)]">—</dd>
+                </div>
+              </dl>
+            </section>
+
+            <!-- Sub-kartu 2: Keamanan (Aksi Interaktif) -->
+            <section aria-labelledby="judul-keamanan" class="mt-4 rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-cream)]/35 p-5">
+              <h3 id="judul-keamanan" class="font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-primary)]">Keamanan</h3>
+              <div class="mt-2 divide-y divide-[var(--color-primary)]/10">
+                <button id="btn-buka-email" type="button"
+                  class="penyewa-tap group -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-3 rounded-xl px-2 py-3 text-left text-sm font-medium text-[var(--color-ink)] transition-colors hover:bg-[var(--color-cream)]/75">
+                  <span class="flex items-center gap-3">
+                    <svg class="h-4.5 w-4.5 shrink-0 text-[var(--color-primary)]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg>
+                    <span>Ganti Email <span class="text-xs font-normal text-[var(--color-muted)]">(Verifikasi OTP)</span></span>
+                  </span>
+                  <svg class="h-4 w-4 text-[var(--color-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--color-primary)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                </button>
+
+                <button id="btn-buka-password" type="button"
+                  class="penyewa-tap group -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-3 rounded-xl px-2 py-3 text-left text-sm font-medium text-[var(--color-ink)] transition-colors hover:bg-[var(--color-cream)]/75">
+                  <span class="flex items-center gap-3">
+                    <svg class="h-4.5 w-4.5 shrink-0 text-[var(--color-primary)]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
+                    <span>Ubah Kata Sandi</span>
+                  </span>
+                  <svg class="h-4 w-4 text-[var(--color-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--color-primary)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                </button>
+
+                <button id="btn-keluar-profil" type="button"
+                  class="penyewa-tap group -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-3 rounded-xl px-2 py-3 text-left text-sm font-semibold text-red-700 transition-colors hover:bg-red-50">
+                  <span class="flex items-center gap-3">
+                    <svg class="h-4.5 w-4.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" /></svg>
+                    <span>Keluar</span>
+                  </span>
+                  <svg class="h-4 w-4 text-red-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-red-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                </button>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Dialog 1: Edit Profil (Nama, Telepon, Kontak Darurat) -->
+      <dialog id="dlg-edit-profil" class="penyewa-sheet m-auto w-[calc(100%-1.5rem)] max-w-lg overflow-hidden rounded-2xl bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl backdrop:bg-black/55">
+        <div class="p-5 sm:p-6">
+          <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--color-primary)]/20 sm:hidden" aria-hidden="true"></div>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]">Edit Profil</h3>
+              <p class="mt-0.5 text-xs text-[var(--color-muted)]">Perbarui data diri dan kontak daruratmu.</p>
+            </div>
+            <button type="button" data-close aria-label="Tutup" class="penyewa-tap cursor-pointer rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-black/5 hover:text-[var(--color-ink)]">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+
+          <p id="info-error" role="alert" class="mt-4 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+          <p id="info-success" role="status" class="mt-4 hidden rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800"></p>
+
+          <!-- Baris Foto Profil di dalam Edit Profil -->
+          <div class="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[var(--color-primary)]/12 bg-[var(--color-cream)]/45 p-3">
+            <div class="flex items-center gap-3">
+              <div class="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-[var(--color-surface)] bg-[var(--color-primary)]/10 shadow-xs">
+                <img id="edit-foto-preview" src="" alt="Foto profil" class="hidden h-full w-full object-cover" />
+                <div id="edit-foto-ph" class="flex h-full w-full items-center justify-center text-[var(--color-primary)]">
+                  <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-[var(--color-ink)]">Foto Profil</p>
+                <p class="text-[11px] text-[var(--color-muted)]">Ganti, atur crop/zoom, atau hapus foto</p>
+              </div>
+            </div>
+            <button id="btn-ganti-foto" type="button"
+              class="penyewa-tap shrink-0 cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-95">
+              Atur Foto
+            </button>
+          </div>
+
+          <form id="form-info" class="mt-4 space-y-4" novalidate>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="f-nama" class="mb-1.5 block text-sm font-medium">Nama lengkap <span class="text-red-600">*</span></label>
+                <input id="f-nama" type="text" autocomplete="name"
+                  class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 aria-[invalid=true]:border-red-400" />
+                <p id="f-nama-err" class="mt-1 hidden text-xs text-red-600"></p>
+              </div>
+              <div>
+                <label for="f-telepon" class="mb-1.5 block text-sm font-medium">Nomor telepon <span class="text-red-600">*</span></label>
+                <div id="wrap-f-telepon" class="flex overflow-hidden rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 focus-within:border-[var(--color-primary)] focus-within:bg-white focus-within:ring-2 focus-within:ring-[var(--color-accent)]/40">
+                  <span class="flex select-none items-center border-r border-[var(--color-primary)]/20 bg-[var(--color-primary)]/10 px-3 text-sm font-semibold text-[var(--color-primary)]">62</span>
+                  <input id="f-telepon" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="81234567890" aria-describedby="f-telepon-err"
+                    class="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm focus:outline-none" />
+                </div>
+                <p id="f-telepon-err" class="mt-1 hidden text-xs text-red-600"></p>
+              </div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="f-darurat-nama" class="mb-1.5 block text-sm font-medium">Kontak darurat <span class="font-normal text-[var(--color-muted)]">(nama)</span></label>
+                <input id="f-darurat-nama" type="text"
+                  class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40" />
+              </div>
+              <div>
+                <label for="f-darurat-telp" class="mb-1.5 block text-sm font-medium">Kontak darurat <span class="font-normal text-[var(--color-muted)]">(telepon)</span></label>
+                <div id="wrap-f-darurat-telp" class="flex overflow-hidden rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 focus-within:border-[var(--color-primary)] focus-within:bg-white focus-within:ring-2 focus-within:ring-[var(--color-accent)]/40">
+                  <span class="flex select-none items-center border-r border-[var(--color-primary)]/20 bg-[var(--color-primary)]/10 px-3 text-sm font-semibold text-[var(--color-primary)]">62</span>
+                  <input id="f-darurat-telp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="81234567890" aria-describedby="f-darurat-telp-err"
+                    class="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm focus:outline-none" />
+                </div>
+                <p id="f-darurat-telp-err" class="mt-1 hidden text-xs text-red-600"></p>
+              </div>
+            </div>
+            <div class="flex flex-col-reverse gap-2.5 border-t border-[var(--color-primary)]/10 pt-4 sm:flex-row sm:justify-end">
+              <button type="button" data-close
+                class="penyewa-tap w-full cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary)] transition-all hover:bg-[var(--color-cream)]/60 sm:w-auto">
+                Batal
+              </button>
+              <button id="btn-simpan-info" type="submit"
+                class="penyewa-tap w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--color-cream)] transition-all hover:bg-[var(--color-primary-dark)] active:scale-[0.98] disabled:opacity-60 sm:w-auto">
+                Simpan perubahan
+              </button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Dialog 2: Ganti Email (Verifikasi OTP) -->
+      <dialog id="dlg-ganti-email" class="penyewa-sheet m-auto w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-2xl bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl backdrop:bg-black/55">
+        <div class="p-5 sm:p-6">
+          <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--color-primary)]/20 sm:hidden" aria-hidden="true"></div>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]">Ganti Email</h3>
+              <p class="mt-0.5 text-xs text-[var(--color-muted)]">Kode OTP akan dikirim ke email baru untuk verifikasi.</p>
+            </div>
+            <button type="button" data-close aria-label="Tutup" class="penyewa-tap cursor-pointer rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-black/5 hover:text-[var(--color-ink)]">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+
+          <p id="email-error"   role="alert"  class="mt-4 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+          <p id="email-success" role="status" class="mt-4 hidden rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800"></p>
+
+          <div id="email-step-1" class="mt-4">
+            <form id="form-email-1" class="space-y-3" novalidate>
+              <div>
+                <label for="f-email-baru" class="mb-1.5 block text-sm font-medium">Alamat email baru</label>
+                <input id="f-email-baru" type="email" inputmode="email" placeholder="nama@email.com"
+                  class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 aria-[invalid=true]:border-red-400" />
+              </div>
+              <div class="flex flex-col-reverse gap-2.5 border-t border-[var(--color-primary)]/10 pt-4 sm:flex-row sm:justify-end">
+                <button type="button" data-close class="penyewa-tap w-full cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-cream)]/60 sm:w-auto">Batal</button>
+                <button id="btn-req-otp" type="submit"
+                  class="penyewa-tap w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)] disabled:opacity-60 sm:w-auto">
+                  Kirim OTP
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="email-step-2" class="mt-4 hidden">
+            <form id="form-email-2" class="space-y-3" novalidate>
+              <div>
+                <label for="f-otp-email" class="mb-1.5 block text-sm font-medium">Kode OTP (6 digit)</label>
+                <input id="f-otp-email" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6"
+                  class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 px-4 py-2.5 text-sm tracking-widest focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 aria-[invalid=true]:border-red-400" />
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <button id="btn-back-email" type="button" class="cursor-pointer text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:underline">← Ganti email</button>
+                <button id="btn-resend-otp" type="button" class="cursor-pointer font-medium text-[var(--color-primary)] hover:underline disabled:opacity-50">Kirim ulang OTP</button>
+              </div>
+              <div class="flex flex-col-reverse gap-2.5 border-t border-[var(--color-primary)]/10 pt-4 sm:flex-row sm:justify-end">
+                <button type="button" data-close class="penyewa-tap w-full cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-cream)]/60 sm:w-auto">Tutup</button>
+                <button id="btn-verify-otp" type="submit"
+                  class="penyewa-tap w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)] disabled:opacity-60 sm:w-auto">
+                  Verifikasi
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- Dialog 3: Ubah Kata Sandi -->
+      <dialog id="dlg-ganti-password" class="penyewa-sheet m-auto w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-2xl bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl backdrop:bg-black/55">
+        <div class="p-5 sm:p-6">
+          <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--color-primary)]/20 sm:hidden" aria-hidden="true"></div>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]">Ubah Kata Sandi</h3>
+              <p class="mt-0.5 text-xs text-[var(--color-muted)]">Gunakan kata sandi baru minimal 8 karakter.</p>
+            </div>
+            <button type="button" data-close aria-label="Tutup" class="penyewa-tap cursor-pointer rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-black/5 hover:text-[var(--color-ink)]">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+
+          <p id="pw-error"   role="alert"  class="mt-4 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+          <p id="pw-success" role="status" class="mt-4 hidden rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800"></p>
+
+          <form id="form-password" class="mt-4 space-y-4" novalidate>
+            <div>
+              <label for="f-pw-lama" class="mb-1.5 block text-sm font-medium">Password lama</label>
+              <div class="relative">
+                <input id="f-pw-lama" type="password" autocomplete="current-password"
+                  class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 py-2.5 pl-4 pr-24 text-sm focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 aria-[invalid=true]:border-red-400" />
+                <button type="button" data-toggle="f-pw-lama" class="absolute inset-y-0 right-0 cursor-pointer px-4 text-xs font-medium text-[var(--color-primary)] hover:underline">Tampilkan</button>
+              </div>
+            </div>
+            <div>
+              <label for="f-pw-baru" class="mb-1.5 block text-sm font-medium">Password baru</label>
+              <div class="relative">
+                <input id="f-pw-baru" type="password" autocomplete="new-password"
+                  class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 py-2.5 pl-4 pr-24 text-sm focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 aria-[invalid=true]:border-red-400" />
+                <button type="button" data-toggle="f-pw-baru" class="absolute inset-y-0 right-0 cursor-pointer px-4 text-xs font-medium text-[var(--color-primary)] hover:underline">Tampilkan</button>
+              </div>
+            </div>
+            <div>
+              <label for="f-pw-konfirmasi" class="mb-1.5 block text-sm font-medium">Konfirmasi password baru</label>
+              <div class="relative">
+                <input id="f-pw-konfirmasi" type="password" autocomplete="new-password"
+                  class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/60 py-2.5 pl-4 pr-24 text-sm focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 aria-[invalid=true]:border-red-400" />
+                <button type="button" data-toggle="f-pw-konfirmasi" class="absolute inset-y-0 right-0 cursor-pointer px-4 text-xs font-medium text-[var(--color-primary)] hover:underline">Tampilkan</button>
+              </div>
+            </div>
+            <div class="flex flex-col-reverse gap-2.5 border-t border-[var(--color-primary)]/10 pt-4 sm:flex-row sm:justify-end">
+              <button type="button" data-close
+                class="penyewa-tap w-full cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-cream)]/60 sm:w-auto">
+                Batal
+              </button>
+              <button id="btn-ganti-pw" type="submit"
+                class="penyewa-tap w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--color-cream)] transition-all hover:bg-[var(--color-primary-dark)] active:scale-[0.98] disabled:opacity-60 sm:w-auto">
+                Simpan kata sandi
+              </button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Dialog Ganti Foto Profil (Crop, Zoom In/Out, Putar, Unggah Cloudinary, & Hapus Foto) -->
+      <dialog id="dlg-foto" class="penyewa-sheet m-auto w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-2xl bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl backdrop:bg-black/55">
+        <form id="form-foto" class="max-h-[88dvh] overflow-y-auto p-5 sm:p-6" novalidate>
+          <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--color-primary)]/20 sm:hidden" aria-hidden="true"></div>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]">Atur Foto Profil</h3>
+              <p class="mt-0.5 text-xs text-[var(--color-muted)]">Pilih foto lalu geser, zoom, atau putar agar pas di bingkai lingkaran.</p>
+            </div>
+            <button type="button" data-close aria-label="Tutup" class="penyewa-tap cursor-pointer rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-black/5 hover:text-[var(--color-ink)]">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+
+          <p id="foto-error" role="alert" class="mt-4 hidden rounded-lg bg-red-50 px-3.5 py-2.5 text-xs text-red-800"></p>
+
+          <div class="mt-4 space-y-4">
+            <!-- Mode 1: Pratinjau + Dropzone (saat belum memilih file untuk di-crop) -->
+            <div id="foto-picker-wrap" class="space-y-4">
+              <div class="flex justify-center">
+                <div class="h-24 w-24 overflow-hidden rounded-full border-4 border-[var(--color-cream)] bg-[var(--color-primary)]/10 shadow-sm">
+                  <img id="foto-preview" src="" alt="Pratinjau foto" class="hidden h-full w-full object-cover" />
+                  <div id="foto-preview-ph" class="flex h-full w-full items-center justify-center text-xs text-[var(--color-muted)]">
+                    Pratinjau
+                  </div>
+                </div>
+              </div>
+
+              <div id="foto-dropzone" role="button" tabindex="0"
+                class="penyewa-tap flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[var(--color-primary)]/30 bg-[var(--color-cream)]/45 px-4 py-5 text-center transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--color-cream)]/80">
+                <svg class="h-7 w-7 text-[var(--color-primary)]/70" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
+                <p class="mt-2 text-xs font-semibold text-[var(--color-primary)]">Klik untuk pilih foto atau seret gambar ke sini</p>
+                <p class="mt-0.5 text-[11px] text-[var(--color-muted)]">JPG, PNG, atau WebP (maks. 5 MB) • Bisa langsung crop &amp; zoom</p>
+              </div>
+              <input id="f-foto-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" class="hidden" />
+            </div>
+
+            <!-- Mode 2: Editor Crop & Zoom Bulat Interaktif -->
+            <div id="crop-editor-wrap" class="hidden space-y-3.5">
+              <div class="flex flex-col items-center">
+                <div id="crop-stage"
+                  class="relative h-60 w-60 select-none overflow-hidden rounded-2xl border border-[var(--color-primary)]/20 bg-[#2b1d14] shadow-inner cursor-grab active:cursor-grabbing touch-none">
+                  <canvas id="crop-canvas" class="block h-full w-full"></canvas>
+                  <!-- Masker Lingkaran Spotlight -->
+                  <div class="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                    <div class="h-[200px] w-[200px] rounded-full ring-2 ring-white/95 shadow-[0_0_0_9999px_rgba(43,29,20,0.55)]"></div>
+                  </div>
+                  <span class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-medium text-white/95 backdrop-blur-xs">
+                    Geser untuk atur posisi
+                  </span>
+                </div>
+              </div>
+
+              <!-- Kontrol Zoom & Putar -->
+              <div class="rounded-xl border border-[var(--color-primary)]/12 bg-[var(--color-cream)]/55 p-3 space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <button id="btn-crop-out" type="button" aria-label="Perkecil"
+                    class="penyewa-tap flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-primary)]/20 bg-white text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-95">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 12h14" /></svg>
+                  </button>
+                  <input id="crop-zoom" type="range" min="1" max="3" step="0.02" value="1" aria-label="Zoom foto"
+                    class="h-1.5 flex-1 cursor-pointer accent-[var(--color-primary)]" />
+                  <button id="btn-crop-in" type="button" aria-label="Perbesar"
+                    class="penyewa-tap flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-primary)]/20 bg-white text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-95">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
+                  </button>
+                  <span id="crop-zoom-label" class="w-10 text-right font-mono text-[11px] font-semibold text-[var(--color-primary)]">100%</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <div class="flex items-center gap-1.5">
+                    <button id="btn-crop-rotate" type="button"
+                      class="penyewa-tap inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-primary)]/20 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-cream)] active:scale-95">
+                      <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+                      <span>Putar 90°</span>
+                    </button>
+                    <button id="btn-crop-reset" type="button"
+                      class="penyewa-tap cursor-pointer rounded-lg border border-[var(--color-primary)]/20 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-cream)] active:scale-95">
+                      Reset
+                    </button>
+                  </div>
+                  <button id="btn-crop-ganti" type="button"
+                    class="penyewa-tap cursor-pointer text-[11px] font-semibold text-[var(--color-accent)] hover:text-[var(--color-primary)] hover:underline underline-offset-4">
+                    Pilih foto lain
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Progress upload saat simpan -->
+            <div id="foto-progress-wrap" class="hidden h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-primary)]/15">
+              <div id="foto-progress-bar" class="h-full w-0 rounded-full bg-[var(--color-primary)] transition-all duration-150"></div>
+            </div>
+            <p id="foto-upload-status" class="hidden text-xs font-medium"></p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--color-primary)]/10 pt-4">
+            <button id="btn-hapus-foto" type="button"
+              class="penyewa-tap hidden cursor-pointer rounded-xl border border-red-200 bg-white px-3.5 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 active:scale-95 disabled:opacity-60">
+              Hapus foto
+            </button>
+            <div class="ml-auto flex items-center gap-2">
+              <button type="button" data-close class="penyewa-tap cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2 text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-cream)]/60">
+                Batal
+              </button>
+              <button id="btn-simpan-foto" type="submit"
+                class="penyewa-tap cursor-pointer rounded-xl bg-[var(--color-primary)] px-5 py-2 text-sm font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)] active:scale-[0.98] disabled:opacity-60">
+                Simpan foto
+              </button>
+            </div>
+          </div>
+        </form>
+      </dialog>
+    </main>
+  </div>
+
+  <div id="bottom-nav" class="md:hidden"></div>
+
+  <script type="module">
+    try { const r = await fetch('/config'); window.__ENV__ = await r.json(); }
+    catch { window.__ENV__ = {}; }
+    await import('/src/pages/penyewa/profil.js');
+  </script>
+</body>
+</html>

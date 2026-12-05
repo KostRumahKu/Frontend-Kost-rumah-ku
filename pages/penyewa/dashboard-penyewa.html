@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dashboard | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+</head>
+
+<body class="flex h-dvh overflow-hidden bg-[var(--color-cream)] font-[family-name:var(--font-body)] text-[var(--color-ink)]">
+
+  <!-- Sidebar desktop -->
+  <aside id="sidebar" class="hidden shrink-0 md:block"></aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+
+    <!-- Header -->
+    <header class="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 bg-[var(--color-surface)] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8 md:py-4">
+      <div>
+        <h1 class="font-[family-name:var(--font-heading)] text-xl font-semibold md:text-2xl">Dashboard</h1>
+        <p id="salam" class="text-sm text-[var(--color-muted)]"></p>
+      </div>
+      <button id="logout-mobile" type="button"
+        class="rounded-lg border border-[var(--color-primary)]/30 px-4 py-2 text-sm font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/5 md:hidden">
+        Keluar
+      </button>
+    </header>
+
+    <!-- Konten utama -->
+    <main class="min-h-0 flex-1 overflow-y-auto p-4 pb-28 md:p-8 md:pb-8">
+
+      <!-- Error global -->
+      <div id="dash-error" role="alert" class="mb-4 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p id="dash-error-teks"></p>
+          <button id="btn-dash-ulang" type="button"
+            class="penyewa-tap cursor-pointer rounded-lg bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-cream)] transition-colors hover:bg-[var(--color-primary-dark)] active:scale-95">
+            Coba Lagi
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. Hero Welcome Banner dengan Foto Asli Taman Kost -->
+      <section class="relative mb-5 overflow-hidden rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-primary)] px-5 py-6 text-[var(--color-cream)] shadow-sm sm:mb-6 sm:px-7 sm:py-8">
+        <img src="/public/img/dash-hero-taman.webp" alt="" aria-hidden="true"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center" />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#362014]/95 via-[#5c3b28]/82 to-[#2b1d14]/35 sm:via-[#5c3b28]/72 sm:to-[#2b1d14]/15" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2b1d14]/55 via-transparent to-transparent md:hidden" aria-hidden="true"></div>
+
+        <div class="relative z-10 max-w-xl">
+          <p class="text-xs font-medium uppercase tracking-[0.2em] text-[var(--color-cream)]/80">Selamat datang,</p>
+          <h2 id="nama-penyewa" class="mt-1 font-[family-name:var(--font-heading)] text-2xl font-semibold tracking-tight text-white drop-shadow-xs sm:text-3xl md:text-4xl">—</h2>
+          <p class="mt-1.5 text-sm text-[var(--color-cream)]/90">Semoga kamu selalu nyaman tinggal di KostRumahKu.</p>
+
+          <!-- Aksi Cepat Mobile (1-tap) -->
+          <div class="mt-5 grid grid-cols-4 gap-2 md:hidden">
+            <a href="/penyewa/pembayaran" class="penyewa-tap flex flex-col items-center gap-1 rounded-xl border border-white/15 bg-black/25 px-2 py-2.5 text-center backdrop-blur-sm transition-all active:scale-95 hover:bg-black/35">
+              <svg class="h-4 w-4 text-[var(--color-cream)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" /></svg>
+              <span class="text-[11px] font-medium leading-tight">Bayar</span>
+            </a>
+            <a href="/penyewa/kamarku" class="penyewa-tap flex flex-col items-center gap-1 rounded-xl border border-white/15 bg-black/25 px-2 py-2.5 text-center backdrop-blur-sm transition-all active:scale-95 hover:bg-black/35">
+              <svg class="h-4 w-4 text-[var(--color-cream)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.5 1.5 0 012.092 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" /></svg>
+              <span class="text-[11px] font-medium leading-tight">Kamar</span>
+            </a>
+            <a href="/penyewa/info-kost" class="penyewa-tap flex flex-col items-center gap-1 rounded-xl border border-white/15 bg-black/25 px-2 py-2.5 text-center backdrop-blur-sm transition-all active:scale-95 hover:bg-black/35">
+              <svg class="h-4 w-4 text-[var(--color-cream)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" /></svg>
+              <span class="text-[11px] font-medium leading-tight">Info Kost</span>
+            </a>
+            <a href="/penyewa/profil" class="penyewa-tap flex flex-col items-center gap-1 rounded-xl border border-white/15 bg-black/25 px-2 py-2.5 text-center backdrop-blur-sm transition-all active:scale-95 hover:bg-black/35">
+              <svg class="h-4 w-4 text-[var(--color-cream)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
+              <span class="text-[11px] font-medium leading-tight">Profil</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Strip 3 Aksi Cepat & Ringkasan (Swipeable di mobile, 3 kolom di tablet/desktop) -->
+      <section aria-label="Aksi cepat dan ringkasan" class="mb-5 sm:mb-6">
+        <div id="dash-stat-carousel" class="no-scrollbar -mx-4 flex cursor-grab snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:grid sm:cursor-auto sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0">
+          <!-- 1. Bayar Tagihan -->
+          <a href="/penyewa/pembayaran" draggable="false"
+            class="group flex w-[82%] shrink-0 snap-center items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] px-4 py-3.5 shadow-sm transition-all duration-200 active:scale-[0.98] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md sm:w-auto sm:shrink">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-cream)] text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-cream)]">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" /></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold text-[var(--color-ink)]">Bayar Tagihan</p>
+              <p class="truncate text-xs text-[var(--color-muted)]">Lakukan pembayaran sewa kost</p>
+            </div>
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-cream)]/80 text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-0.5">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+            </span>
+          </a>
+
+          <!-- 2. Kamarku & Pengajuan -->
+          <a href="/penyewa/kamarku" draggable="false"
+            class="group flex w-[82%] shrink-0 snap-center items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] px-4 py-3.5 shadow-sm transition-all duration-200 active:scale-[0.98] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md sm:w-auto sm:shrink">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-cream)] text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-cream)]">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.5 1.5 0 012.092 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p id="stat-kamar-judul" class="truncate text-sm font-semibold text-[var(--color-ink)]">Kamarku</p>
+              <p id="stat-kamar-sub" class="truncate text-xs capitalize text-[var(--color-muted)]">Detail kamar &amp; pengajuan</p>
+            </div>
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-cream)]/80 text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-0.5">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+            </span>
+          </a>
+
+          <!-- 3. Pengumuman -->
+          <a href="/penyewa/pengumuman" draggable="false"
+            class="group flex w-[82%] shrink-0 snap-center items-center gap-3.5 rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] px-4 py-3.5 shadow-sm transition-all duration-200 active:scale-[0.98] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md sm:w-auto sm:shrink">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-cream)] text-[var(--color-primary)] transition-colors group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-cream)]">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46" /></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p id="stat-pengumuman-jumlah" class="truncate text-sm font-semibold text-[var(--color-ink)]">Lihat Pengumuman</p>
+              <p id="stat-pengumuman-sub" class="truncate text-xs text-[var(--color-muted)]">Informasi terbaru kost</p>
+            </div>
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-cream)]/80 text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-0.5">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+            </span>
+          </a>
+        </div>
+        <!-- Kontrol & indikator geser mobile -->
+        <div class="mt-2.5 flex items-center justify-between gap-3 sm:hidden">
+          <div id="dash-stat-dots" class="flex items-center gap-1.5">
+            <button type="button" data-dot="0" aria-label="Kartu Bayar Tagihan" class="h-2 w-6 cursor-pointer rounded-full bg-[var(--color-primary)] transition-all duration-200"></button>
+            <button type="button" data-dot="1" aria-label="Kartu Kamarku" class="h-2 w-2 cursor-pointer rounded-full bg-[var(--color-primary)]/25 transition-all duration-200"></button>
+            <button type="button" data-dot="2" aria-label="Kartu Pengumuman" class="h-2 w-2 cursor-pointer rounded-full bg-[var(--color-primary)]/25 transition-all duration-200"></button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-dash-stat-prev" type="button" aria-label="Aksi cepat sebelumnya"
+              class="penyewa-tap flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)] text-[var(--color-primary)] shadow-xs transition-all active:scale-90">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+            </button>
+            <button id="btn-dash-stat-next" type="button" aria-label="Aksi cepat berikutnya"
+              class="penyewa-tap flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)] text-[var(--color-primary)] shadow-xs transition-all active:scale-90">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Bento Grid Utama: Tagihan Bulan Ini + Informasi Sewa + Pengumuman Terbaru -->
+      <div class="grid gap-5 lg:grid-cols-12">
+
+        <!-- Kolom 1: Tagihan Bulan Ini (menonjol dengan CTA langsung) -->
+        <section aria-labelledby="stat-tagihan-label" class="lg:col-span-4">
+          <div class="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-5 shadow-sm">
+            <!-- Header Kartu -->
+            <div class="relative z-10 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--color-cream)] text-[var(--color-primary)]">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
+                </span>
+                <h2 id="stat-tagihan-label" class="font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-primary)]">Tagihan Bulan Ini</h2>
+              </div>
+              <a href="/penyewa/tagihan" class="text-xs font-semibold text-[var(--color-accent)] transition-colors hover:text-[var(--color-primary)] hover:underline underline-offset-4">Lihat Detail &rarr;</a>
+            </div>
+
+            <!-- Nominal & Info Tagihan -->
+            <div class="relative z-10 my-5">
+              <p id="stat-tagihan-nominal" class="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight text-[var(--color-ink)]">—</p>
+              <p id="stat-tagihan-sub" class="mt-1.5 text-xs font-medium text-[var(--color-muted)]">Memuat rincian tagihan...</p>
+              <p id="stat-tagihan-tempo" class="mt-1 hidden items-center gap-1.5 text-xs font-medium text-[var(--color-primary)]"></p>
+              <div class="mt-3">
+                <span id="stat-tagihan-badge" class="hidden rounded-full px-2.5 py-1 text-[11px] font-semibold"></span>
+              </div>
+            </div>
+
+            <!-- Tombol Aksi Langsung -->
+            <div class="relative z-10 pt-1">
+              <a id="btn-dash-bayar" href="/penyewa/tagihan"
+                class="penyewa-tap inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all duration-200 hover:bg-[var(--color-primary-dark)] active:scale-[0.98]">
+                <span>Lihat Tagihan</span>
+              </a>
+            </div>
+
+            <!-- Ilustrasi Nota Dekoratif Halus -->
+            <div class="pointer-events-none absolute -bottom-3 -right-3 opacity-90" aria-hidden="true">
+              <div class="flex h-28 w-28 items-center justify-center rounded-full bg-[var(--color-cream)]/85">
+                <svg class="h-14 w-14 text-[var(--color-primary)]/20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h4m5-10.5v13.5l-2.5-1.5-2.5 1.5-2.5-1.5-2.5 1.5-2.5-1.5-2.5 1.5V5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5Z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kolom 2: Informasi Sewa (Kamarku) -->
+        <section aria-labelledby="judul-sewa" class="lg:col-span-4">
+          <div class="flex h-full flex-col rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 pb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--color-cream)] text-[var(--color-primary)]">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.5 1.5 0 012.092 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
+                </span>
+                <h2 id="judul-sewa" class="font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-primary)]">Informasi Sewa</h2>
+              </div>
+              <a href="/penyewa/kamarku" class="text-xs font-semibold text-[var(--color-accent)] transition-colors hover:text-[var(--color-primary)] hover:underline underline-offset-4">Detail kamar &rarr;</a>
+            </div>
+
+            <div class="flex-1">
+              <!-- Skeleton -->
+              <div id="info-sewa-skeleton" class="animate-pulse space-y-3">
+                <div class="h-28 w-full rounded-xl bg-[var(--color-primary)]/10"></div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="h-11 rounded-xl bg-[var(--color-primary)]/10"></div>
+                  <div class="h-11 rounded-xl bg-[var(--color-primary)]/10"></div>
+                  <div class="h-11 rounded-xl bg-[var(--color-primary)]/10"></div>
+                  <div class="h-11 rounded-xl bg-[var(--color-primary)]/10"></div>
+                </div>
+              </div>
+
+              <!-- Konten Informasi Sewa -->
+              <div id="info-sewa" class="hidden space-y-3.5">
+                <!-- Foto kamar ringkas -->
+                <div id="foto-kamar-wrap" class="hidden h-28 w-full overflow-hidden rounded-xl border border-[var(--color-primary)]/12">
+                  <img id="foto-kamar" src="" alt="Foto kamar" class="h-full w-full object-cover" />
+                </div>
+                <div id="foto-placeholder" class="hidden h-24 w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)]/12 bg-[var(--color-cream)]/70 text-[var(--color-muted)]">
+                  <svg class="h-7 w-7 text-[var(--color-primary)]/50" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.5 1.5 0 012.092 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
+                  <span id="foto-placeholder-label" class="text-xs font-semibold text-[var(--color-primary)]">Kamar Kost</span>
+                </div>
+
+                <!-- Grid Rincian Sewa -->
+                <dl class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="rounded-xl bg-[var(--color-cream)]/60 px-3 py-2">
+                    <dt class="text-[11px] text-[var(--color-muted)]">Nomor / ID</dt>
+                    <dd id="sewa-nomor" class="mt-0.5 truncate font-semibold text-[var(--color-ink)]">—</dd>
+                  </div>
+                  <div class="rounded-xl bg-[var(--color-cream)]/60 px-3 py-2">
+                    <dt class="text-[11px] text-[var(--color-muted)]">Tipe &amp; Lantai</dt>
+                    <dd class="mt-0.5 truncate font-semibold capitalize text-[var(--color-ink)]">
+                      <span id="sewa-tipe">—</span> · Lt. <span id="sewa-lantai">—</span>
+                    </dd>
+                  </div>
+                  <div class="rounded-xl bg-[var(--color-cream)]/60 px-3 py-2">
+                    <dt class="text-[11px] text-[var(--color-muted)]">Harga Sewa</dt>
+                    <dd id="sewa-harga" class="mt-0.5 truncate font-semibold text-[var(--color-primary)]">—</dd>
+                  </div>
+                  <div class="rounded-xl bg-[var(--color-cream)]/60 px-3 py-2">
+                    <dt class="text-[11px] text-[var(--color-muted)]">Periode Aktif</dt>
+                    <dd id="sewa-periode" class="mt-0.5 truncate font-semibold text-[var(--color-primary)]">—</dd>
+                  </div>
+                </dl>
+
+                <div class="flex items-center justify-between border-t border-[var(--color-primary)]/10 pt-2.5 text-xs">
+                  <span class="text-[var(--color-muted)]">Status Hunian</span>
+                  <span id="sewa-status" class="font-semibold">—</span>
+                </div>
+              </div>
+
+              <p id="info-sewa-kosong" class="hidden text-sm text-[var(--color-muted)]">Belum ada data sewa aktif.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kolom 3: Pengumuman Terbaru -->
+        <section aria-labelledby="judul-pengumuman" class="lg:col-span-4">
+          <div class="flex h-full flex-col rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 border-b border-[var(--color-primary)]/10 pb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--color-cream)] text-[var(--color-primary)]">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46" /></svg>
+                </span>
+                <h2 id="judul-pengumuman" class="font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-primary)]">Pengumuman Terbaru</h2>
+              </div>
+              <a href="/penyewa/pengumuman" class="text-xs font-semibold text-[var(--color-accent)] transition-colors hover:text-[var(--color-primary)] hover:underline underline-offset-4">Lihat Semua &rarr;</a>
+            </div>
+            <div id="list-pengumuman" class="flex-1 divide-y divide-[var(--color-primary)]/10 pt-1">
+              <div class="animate-pulse space-y-3 py-4">
+                <div class="flex items-center gap-3">
+                  <div class="h-8 w-8 shrink-0 rounded-full bg-[var(--color-primary)]/10"></div>
+                  <div class="flex-1 space-y-1.5">
+                    <div class="h-3 w-3/4 rounded bg-[var(--color-primary)]/10"></div>
+                    <div class="h-2.5 w-1/2 rounded bg-[var(--color-primary)]/10"></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="h-8 w-8 shrink-0 rounded-full bg-[var(--color-primary)]/10"></div>
+                  <div class="flex-1 space-y-1.5">
+                    <div class="h-3 w-2/3 rounded bg-[var(--color-primary)]/10"></div>
+                    <div class="h-2.5 w-1/3 rounded bg-[var(--color-primary)]/10"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- end bento grid utama -->
+
+      <!-- 4. Baris Bawah: Ulasanku + Kartu Bantuan "Ada kendala?" dengan Foto Kamar -->
+      <div class="mt-5 grid gap-5 lg:grid-cols-12">
+
+        <!-- Kiri: Kartu Ulasanku (lihat, buat, & ubah ulasan — tanpa hapus) -->
+        <section aria-labelledby="judul-ulasanku" class="lg:col-span-7">
+          <div class="flex h-full flex-col rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 border-b border-[var(--color-primary)]/10 pb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--color-cream)] text-amber-600">
+                  <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </span>
+                <h2 id="judul-ulasanku" class="font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-primary)]">Ulasanku</h2>
+              </div>
+              <button id="btn-buka-review" type="button"
+                class="penyewa-tap hidden cursor-pointer rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-cream)]/60 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-95">
+                Tulis Ulasan
+              </button>
+            </div>
+
+            <div class="flex flex-1 flex-col justify-center pt-4">
+              <!-- Skeleton -->
+              <div id="review-skeleton" class="animate-pulse space-y-2.5" aria-hidden="true">
+                <div class="h-4 w-28 rounded bg-[var(--color-primary)]/15"></div>
+                <div class="h-3.5 w-3/4 rounded bg-[var(--color-primary)]/10"></div>
+                <div class="h-3.5 w-1/2 rounded bg-[var(--color-primary)]/10"></div>
+              </div>
+
+              <!-- Belum pernah menulis ulasan -->
+              <div id="review-kosong" class="hidden flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p class="text-sm font-semibold text-[var(--color-ink)]">Bagikan pengalaman tinggalmu di KostRumahKu</p>
+                  <p class="mt-0.5 text-xs leading-relaxed text-[var(--color-muted)]">Ulasanmu membantu calon penyewa lain dan menjadi masukan berharga untuk pengelola kost.</p>
+                </div>
+                <button id="btn-tulis-review-kosong" type="button"
+                  class="penyewa-tap inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-xs font-semibold text-[var(--color-cream)] shadow-xs transition-all hover:bg-[var(--color-primary-dark)] active:scale-95 sm:w-auto">
+                  Beri Ulasan
+                </button>
+              </div>
+
+              <!-- Sudah punya ulasan -->
+              <div id="review-terisi" class="hidden space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <div id="review-card-stars" class="flex items-center gap-0.5 text-amber-500"></div>
+                    <span id="review-card-rating" class="text-xs font-semibold text-[var(--color-primary)]"></span>
+                  </div>
+                  <span id="review-card-tanggal" class="text-xs text-[var(--color-muted)]"></span>
+                </div>
+                <p id="review-card-teks" class="whitespace-pre-line text-sm leading-relaxed text-[var(--color-ink)]"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kanan: Kartu Bantuan "Ada kendala? Hubungi Pengelola" dengan Foto Kamar Asli -->
+        <section aria-labelledby="judul-bantuan-dash" class="lg:col-span-5">
+          <div class="relative flex h-full min-h-[12.5rem] items-center overflow-hidden rounded-2xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] shadow-sm">
+            <!-- Foto kamar di sisi kiri memudar lembut ke kanan -->
+            <img src="/public/img/dash-bantuan-kamar.webp" alt="" aria-hidden="true"
+              class="pointer-events-none absolute inset-y-0 left-0 h-full w-3/5 object-cover object-center sm:w-1/2" />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#2b1d14]/20 via-[var(--color-surface)]/92 via-50% to-[var(--color-surface)]" aria-hidden="true"></div>
+
+            <!-- Konten Kanan -->
+            <div class="relative z-10 ml-auto flex w-full flex-col items-end justify-center p-5 text-right sm:w-3/5 sm:p-6">
+              <h2 id="judul-bantuan-dash" class="font-[family-name:var(--font-heading)] text-xl font-semibold text-[var(--color-primary)]">Ada kendala?</h2>
+              <p class="mt-1 max-w-[14rem] text-xs leading-relaxed text-[var(--color-muted)]">Hubungi pengelola kost melalui tombol di bawah ini.</p>
+              <div class="mt-4 flex flex-wrap justify-end gap-2">
+                <a href="https://wa.me/6281943417132?text=Halo%20Kak%20Auvia%2C%20saya%20penyewa%20KostRumahKu%20ingin%20bertanya..."
+                  target="_blank" rel="noopener noreferrer"
+                  class="penyewa-tap inline-flex items-center gap-2 rounded-xl border border-[var(--color-primary)]/35 bg-[var(--color-surface)]/95 px-4 py-2 text-xs font-semibold text-[var(--color-primary)] shadow-xs transition-all duration-200 hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-95">
+                  <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.03 2C6.51 2 2.02 6.48 2.02 12c0 1.97.57 3.89 1.65 5.53L2 22l4.61-1.61A9.97 9.97 0 0 0 12.03 22c5.52 0 10-4.48 10-10S17.55 2 12.03 2Zm5.82 14.12c-.25.7-1.44 1.34-2 1.42-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.63-1.23-3.11 0-1.48.77-2.21 1.05-2.51.28-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.52.25.6.85 2.08.92 2.23.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.53-.15.15-.31.32-.13.62.18.3.78 1.29 1.68 2.09 1.15 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.68-.15.28.1 1.75.83 2.05.98.3.15.5.22.58.35.07.12.07.72-.18 1.42Z" /></svg>
+                  <span>Hubungi Pengelola</span>
+                </a>
+              </div>
+              <a href="/penyewa/info-kost" class="mt-2.5 text-[11px] font-semibold text-[var(--color-accent)] transition-colors hover:text-[var(--color-primary)] hover:underline underline-offset-4">
+                Info &amp; Peraturan Kost &rarr;
+              </a>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Dialog Baca Pengumuman langsung dari Dashboard -->
+      <dialog id="dlg-pengumuman-dash" class="penyewa-sheet m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-[var(--color-surface)] p-0 shadow-xl backdrop:bg-black/50">
+        <div class="p-5 sm:p-6">
+          <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--color-primary)]/20 sm:hidden" aria-hidden="true"></div>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 id="dlg-p-judul" class="font-[family-name:var(--font-heading)] text-lg font-semibold text-[var(--color-primary)]"></h3>
+              <p id="dlg-p-tanggal" class="mt-0.5 text-xs text-[var(--color-muted)]"></p>
+            </div>
+            <button type="button" data-close aria-label="Tutup" class="penyewa-tap rounded-lg p-1.5 hover:bg-black/5">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+          <div id="dlg-p-body" class="mt-4 max-h-[60dvh] space-y-3 overflow-y-auto text-sm leading-relaxed"></div>
+        </div>
+      </dialog>
+
+      <!-- Dialog Pop-up Review Penyewa (Tahap 1: Ajakan H+3/H+6/... -> Tahap 2: Form Review) -->
+      <dialog id="dlg-review-penyewa" class="penyewa-sheet m-auto w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-2xl bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl backdrop:bg-black/55">
+        <div class="p-5 sm:p-6">
+          <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--color-primary)]/20 sm:hidden" aria-hidden="true"></div>
+
+          <!-- TAHAP 1: Ajakan Review (muncul otomatis setelah H+3 / H+6 / dst) -->
+          <div id="review-step-ajakan" class="hidden">
+            <div class="flex items-start justify-between gap-3">
+              <span id="dlg-a-pill" class="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-cream)] px-3 py-1 text-[11px] font-semibold text-[var(--color-primary)]">
+                Sudah 3 Hari di KostRumahKu!
+              </span>
+              <button type="button" data-review-close aria-label="Tutup" class="penyewa-tap shrink-0 cursor-pointer rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-black/5 hover:text-[var(--color-ink)]">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+
+            <div class="mt-4 text-center">
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-cream)] text-amber-500 shadow-xs">
+                <svg class="h-7 w-7 fill-current" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+              </div>
+              <h3 id="dlg-a-judul" class="mt-3.5 font-[family-name:var(--font-heading)] text-xl font-semibold leading-snug text-[var(--color-primary)]">
+                Sudah 3 Hari Kamu Tinggal di Sini!
+              </h3>
+              <p id="dlg-a-sub" class="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
+                Semoga betah di KostRumahKu. Yuk luangkan sebentar untuk membagikan pengalaman tinggalmu — ulasanmu sangat membantu kami dan calon penyewa lain.
+              </p>
+            </div>
+
+            <!-- Checkbox "Jangan ingatkan saya lagi" -->
+            <label class="mt-5 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--color-primary)]/12 bg-[var(--color-cream)]/55 px-3.5 py-2.5 text-xs text-[var(--color-ink)] select-none">
+              <input id="review-jangan-ingatkan" type="checkbox" class="h-4 w-4 rounded accent-[var(--color-primary)]" />
+              <span>Jangan ingatkan saya lagi</span>
+            </label>
+
+            <!-- Tombol Aksi Ajakan -->
+            <div class="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row">
+              <button id="btn-review-nanti" type="button"
+                class="penyewa-tap flex-1 cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary)] transition-all hover:bg-[var(--color-cream)]/60 active:scale-[0.98] disabled:opacity-60">
+                Nanti Saja
+              </button>
+              <button id="btn-review-sekarang" type="button"
+                class="penyewa-tap flex-1 cursor-pointer rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all hover:bg-[var(--color-primary-dark)] active:scale-[0.98]">
+                Review Sekarang
+              </button>
+            </div>
+          </div>
+
+          <!-- TAHAP 2: Form Tulis / Ubah Review -->
+          <form id="form-review-penyewa" class="hidden" novalidate>
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span id="dlg-r-pill" class="inline-flex rounded-full bg-[var(--color-cream)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-primary)]">Ulasan Penyewa</span>
+                <h3 id="dlg-r-judul" class="mt-1.5 font-[family-name:var(--font-heading)] text-xl font-semibold text-[var(--color-primary)]">Bagaimana Pengalamanmu di KostRumahKu?</h3>
+                <p id="dlg-r-sub" class="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">Beri penilaian bintang 1–5 dan tuliskan kesanmu selama tinggal di sini.</p>
+              </div>
+              <button type="button" data-review-close aria-label="Tutup" class="penyewa-tap shrink-0 cursor-pointer rounded-lg p-1.5 text-[var(--color-muted)] hover:bg-black/5 hover:text-[var(--color-ink)]">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+
+            <p id="review-form-error" role="alert" class="mt-4 hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"></p>
+
+            <!-- Pemilih Bintang 1-5 Interaktif -->
+            <div class="mt-5 rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-cream)]/45 p-4 text-center">
+              <div id="review-stars" class="flex items-center justify-center gap-2" role="radiogroup" aria-label="Pilih penilaian bintang 1 sampai 5">
+                <button type="button" data-star="1" aria-label="1 bintang" class="penyewa-tap cursor-pointer p-1 transition-transform duration-150 hover:scale-115 active:scale-95">
+                  <svg class="h-8 w-8 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </button>
+                <button type="button" data-star="2" aria-label="2 bintang" class="penyewa-tap cursor-pointer p-1 transition-transform duration-150 hover:scale-115 active:scale-95">
+                  <svg class="h-8 w-8 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </button>
+                <button type="button" data-star="3" aria-label="3 bintang" class="penyewa-tap cursor-pointer p-1 transition-transform duration-150 hover:scale-115 active:scale-95">
+                  <svg class="h-8 w-8 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </button>
+                <button type="button" data-star="4" aria-label="4 bintang" class="penyewa-tap cursor-pointer p-1 transition-transform duration-150 hover:scale-115 active:scale-95">
+                  <svg class="h-8 w-8 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </button>
+                <button type="button" data-star="5" aria-label="5 bintang" class="penyewa-tap cursor-pointer p-1 transition-transform duration-150 hover:scale-115 active:scale-95">
+                  <svg class="h-8 w-8 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.957c.3.922-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.196-1.539-1.118l1.287-3.957a1 1 0 0 0-.364-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.958Z" /></svg>
+                </button>
+              </div>
+              <p id="review-star-label" class="mt-2 text-xs font-semibold text-[var(--color-primary)]">Pilih jumlah bintang</p>
+            </div>
+
+            <!-- Ulasan -->
+            <div class="mt-4">
+              <div class="mb-1.5 flex items-center justify-between">
+                <label for="review-deskripsi" class="text-sm font-medium text-[var(--color-ink)]">Ulasan <span class="text-red-600">*</span></label>
+                <span id="review-char-count" class="text-[11px] text-[var(--color-muted)]">0 / 500</span>
+              </div>
+              <textarea id="review-deskripsi" rows="4" maxlength="500" required
+                placeholder="Ceritakan kenyamanan kamar, kebersihan, fasilitas, atau pelayanan pengelola..."
+                class="w-full rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-cream)]/40 px-3.5 py-2.5 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/70 focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40"></textarea>
+            </div>
+
+            <!-- Tombol Aksi Form -->
+            <div class="mt-5 flex flex-col-reverse gap-2.5 border-t border-[var(--color-primary)]/10 pt-4 sm:flex-row sm:justify-end">
+              <button id="btn-review-batal" type="button"
+                class="penyewa-tap w-full cursor-pointer rounded-xl border border-[var(--color-primary)]/25 bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-primary)] transition-all hover:bg-[var(--color-cream)]/60 active:scale-[0.98] sm:w-auto">
+                Batal
+              </button>
+              <button id="btn-review-kirim" type="submit"
+                class="penyewa-tap w-full cursor-pointer rounded-xl bg-[var(--color-primary)] px-6 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all hover:bg-[var(--color-primary-dark)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
+                Kirim Ulasan
+              </button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+    </main>
+  </div>
+
+  <!-- Bottom nav mobile -->
+  <div id="bottom-nav" class="md:hidden"></div>
+
+  <script type="module">
+    try {
+      const r = await fetch('/config');
+      window.__ENV__ = await r.json();
+    } catch { window.__ENV__ = {}; }
+    await import('/src/pages/penyewa/dashboard-penyewa.js');
+  </script>
+</body>
+</html>
