@@ -1,4 +1,6 @@
-// Helper DOM kecil yang dipakai bersama oleh halaman admin.
+// Helper DOM kecil yang dipakai bersama oleh halaman admin & penyewa.
+import { tampilToast } from './toast.js';
+
 export const $ = (id) => document.getElementById(id);
 
 export function el(tag, className = '', text = '') {
@@ -20,10 +22,14 @@ export function setMessage(node, message) {
   }
 }
 
-/** Tampilkan pesan sukses/error di elemen #page-success dan #page-error. */
+/** Tampilkan notifikasi pop-up melayang (toast) untuk pesan sukses/error. */
 export function tampilPesan(jenis, teks) {
-  setMessage($('page-success'), jenis === 'ok' ? teks : '');
-  setMessage($('page-error'), jenis === 'error' ? teks : '');
+  setMessage($('page-success'), '');
+  setMessage($('page-error'), '');
+  if (!teks) return;
+  if (jenis === 'ok' || jenis === 'error' || jenis === 'info') {
+    tampilToast(jenis, teks);
+  }
 }
 
 export const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -4,6 +4,7 @@ import { konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { getSession, saveSession } from '../../utils/session.js';
 import { formatRupiah, formatTanggal } from '../../utils/format.js';
 import { $, urlAman, pasangDialog } from '../../utils/dom.js';
+import { tampilToast } from '../../utils/toast.js';
 import { pasangGeserCarousel, gulirCarouselKeIndex } from '../../utils/carousel-drag.js';
 import { apiFetch } from '../../services/api.js';
 import {
@@ -87,13 +88,6 @@ function pasangIndikatorCarousel() {
 
   dots.forEach((dot, idx) => {
     dot.addEventListener('click', () => gulirCarouselKeIndex(track, idx));
-  });
-
-  $('btn-dash-stat-prev')?.addEventListener('click', () => {
-    gulirCarouselKeIndex(track, Math.max(0, cariAktif() - 1));
-  });
-  $('btn-dash-stat-next')?.addEventListener('click', () => {
-    gulirCarouselKeIndex(track, Math.min(cards.length - 1, cariAktif() + 1));
   });
 
   track.addEventListener('scroll', () => {
@@ -1000,6 +994,7 @@ function pasangReviewUI() {
       try { localStorage.removeItem(`penyewa-review-snooze:${kunciUserReview}`); } catch { /* noop */ }
       renderKartuReview();
       dlg.close();
+      tampilToast('ok', isEdit ? 'Ulasanmu berhasil diperbarui.' : 'Terima kasih! Ulasanmu berhasil dikirim.');
     } catch (err) {
       errEl.textContent = err.message || 'Gagal menyimpan ulasan. Silakan coba lagi.';
       errEl.classList.remove('hidden');

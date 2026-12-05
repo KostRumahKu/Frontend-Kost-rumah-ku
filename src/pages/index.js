@@ -654,7 +654,7 @@ function initTestimoni() {
     renderTestimoni();
   });
 
-  // Kontrol geser mobile carousel (panah + drag/swipe + sinkron dot)
+  // Kontrol geser mobile carousel (drag/swipe + sinkron dot)
   const listEl = $('testimoni-list');
   if (listEl) {
     pasangGeserCarousel(listEl);
@@ -663,28 +663,6 @@ function initTestimoni() {
     listEl.addEventListener('scroll', () => {
       if (!raf) raf = window.requestAnimationFrame(() => { raf = 0; sinkronDotsMobile(listEl); });
     }, { passive: true });
-
-    const cariIndexAktif = () => {
-      const cards = [...listEl.children];
-      if (!cards.length) return 0;
-      const center = listEl.scrollLeft + listEl.clientWidth / 2;
-      let idx = 0;
-      let minD = Infinity;
-      cards.forEach((c, i) => {
-        const d = Math.abs((c.offsetLeft + c.offsetWidth / 2) - center);
-        if (d < minD) { minD = d; idx = i; }
-      });
-      return idx;
-    };
-
-    const geserKartu = (arah) => {
-      const total = listEl.children.length;
-      if (total <= 1) return;
-      const target = Math.max(0, Math.min(total - 1, cariIndexAktif() + arah));
-      gulirCarouselKeIndex(listEl, target);
-    };
-    $('btn-testimoni-prev')?.addEventListener('click', () => geserKartu(-1));
-    $('btn-testimoni-next')?.addEventListener('click', () => geserKartu(1));
   }
 
   muatTestimoni();

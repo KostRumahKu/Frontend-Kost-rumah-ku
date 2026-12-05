@@ -3,6 +3,7 @@ import { requireRole, logout } from '../../utils/auth-guard.js';
 import { konfirmasiAksi, konfirmasiKeluar } from '../../utils/confirm-dialog.js';
 import { getSession, saveSession } from '../../utils/session.js';
 import { $, emailRegex, urlAman, pasangDialog, formatTanggalSaja } from '../../utils/dom.js';
+import { tampilToast } from '../../utils/toast.js';
 import {
   getDashboardPenyewa,
   updateProfil,
@@ -53,9 +54,8 @@ if (sesi) init();
 function setPageMsg(type, msg) {
   he($('page-error'));
   he($('page-success'));
-  if (type === 'ok')    se($('page-success'), msg);
-  if (type === 'error') se($('page-error'), msg);
-  if (msg) window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!msg) return;
+  if (type === 'ok' || type === 'error') tampilToast(type, msg);
 }
 
 function setLoading(btn, on, label) {

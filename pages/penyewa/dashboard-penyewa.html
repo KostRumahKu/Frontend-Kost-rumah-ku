@@ -123,23 +123,11 @@
             </span>
           </a>
         </div>
-        <!-- Kontrol & indikator geser mobile -->
-        <div class="mt-2.5 flex items-center justify-between gap-3 sm:hidden">
-          <div id="dash-stat-dots" class="flex items-center gap-1.5">
-            <button type="button" data-dot="0" aria-label="Kartu Bayar Tagihan" class="h-2 w-6 cursor-pointer rounded-full bg-[var(--color-primary)] transition-all duration-200"></button>
-            <button type="button" data-dot="1" aria-label="Kartu Kamarku" class="h-2 w-2 cursor-pointer rounded-full bg-[var(--color-primary)]/25 transition-all duration-200"></button>
-            <button type="button" data-dot="2" aria-label="Kartu Pengumuman" class="h-2 w-2 cursor-pointer rounded-full bg-[var(--color-primary)]/25 transition-all duration-200"></button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="btn-dash-stat-prev" type="button" aria-label="Aksi cepat sebelumnya"
-              class="penyewa-tap flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)] text-[var(--color-primary)] shadow-xs transition-all active:scale-90">
-              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
-            </button>
-            <button id="btn-dash-stat-next" type="button" aria-label="Aksi cepat berikutnya"
-              class="penyewa-tap flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)] text-[var(--color-primary)] shadow-xs transition-all active:scale-90">
-              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-            </button>
-          </div>
+        <!-- Indikator geser mobile -->
+        <div id="dash-stat-dots" class="mt-2.5 flex items-center justify-center gap-1.5 sm:hidden">
+          <button type="button" data-dot="0" aria-label="Kartu Bayar Tagihan" class="h-2 w-6 cursor-pointer rounded-full bg-[var(--color-primary)] transition-all duration-200"></button>
+          <button type="button" data-dot="1" aria-label="Kartu Kamarku" class="h-2 w-2 cursor-pointer rounded-full bg-[var(--color-primary)]/25 transition-all duration-200"></button>
+          <button type="button" data-dot="2" aria-label="Kartu Pengumuman" class="h-2 w-2 cursor-pointer rounded-full bg-[var(--color-primary)]/25 transition-all duration-200"></button>
         </div>
       </section>
 

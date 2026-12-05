@@ -3,6 +3,7 @@ import { loginPenyewa } from '../../services/auth-service.js';
 import { saveSession } from '../../utils/session.js';
 import { mountTurnstile } from '../../components/turnstile.js';
 import { TURNSTILE_REQUIRED, TURNSTILE_SITE_KEY } from '../../utils/config.js';
+import { tampilToast } from '../../utils/toast.js';
 
 const REDIRECT = '/dashboard-penyewa';
 
@@ -18,8 +19,10 @@ const turnstileStatus = document.getElementById('turnstile-status');
 const turnstileRetry = document.getElementById('turnstile-retry');
 
 if (new URLSearchParams(window.location.search).get('reset') === 'sukses') {
-  formSuccess.textContent = 'Sandi berhasil diperbarui. Silakan masuk dengan sandi baru.';
+  const msg = 'Sandi berhasil diperbarui. Silakan masuk dengan sandi baru.';
+  formSuccess.textContent = msg;
   formSuccess.classList.remove('hidden');
+  tampilToast('ok', msg);
   window.history.replaceState(null, '', window.location.pathname);
 }
 
