@@ -200,7 +200,7 @@ export function mountPenyewaNav({
   sidebarEl,
   bottomEl,
   items = penyewaItems,
-  brand = { name: 'KostRumahKu', href: '/' },
+  brand = { name: 'KostRumahKu', href: '/dashboard-penyewa' },
   active,
   onLogout,
 }) {
