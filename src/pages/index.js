@@ -195,7 +195,7 @@ function bukaDetailTestimoni(item) {
 
 function buatKartuTestimoni(item) {
   const card = document.createElement('article');
-  card.className = 'group flex w-[84%] shrink-0 snap-center cursor-pointer flex-col justify-between rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-5 shadow-sm transition-all duration-200 active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md sm:w-auto sm:shrink sm:p-6';
+  card.className = 'group flex w-[82vw] max-w-[21rem] shrink-0 cursor-pointer flex-col justify-between rounded-2xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-5 shadow-sm transition-all duration-200 active:scale-[0.985] hover:-translate-y-0.5 hover:border-[var(--color-primary)]/30 hover:shadow-md sm:w-[21.5rem] sm:max-w-none sm:p-6 lg:w-[22.5rem]';
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
   card.setAttribute('aria-label', `Baca testimoni dari ${item.nama}`);
@@ -278,6 +278,147 @@ function perbaruiFilterTab(animate = true) {
   filterPill?.moveTo(aktifBtn, { animate });
 }
 
+let eskalatorJumlahAsli = 0;
+let eskalatorLebarLoop = 0;
+let eskalatorPos = 0;
+let eskalatorRaf = 0;
+let eskalatorLastTs = 0;
+let eskalatorHover = false;
+let eskalatorSentuh = false;
+let eskalatorJedaSampai = 0;
+let eskalatorSedangTulis = false;
+let eskalatorBtnRaf = 0;
+const KECEPATAN_ESKALATOR = 30; // piksel per detik (halus seperti eskalator)
+
+function ukurLebarLoopEskalator(listEl) {
+  if (!listEl || eskalatorJumlahAsli < 2) {
+    eskalatorLebarLoop = 0;
+    return 0;
+  }
+  const pertama = listEl.children[0];
+  const salinan = listEl.children[eskalatorJumlahAsli];
+  if (!pertama || !salinan) {
+    eskalatorLebarLoop = 0;
+    return 0;
+  }
+  eskalatorLebarLoop = Math.max(0, salinan.offsetLeft - pertama.offsetLeft);
+  return eskalatorLebarLoop;
+}
+
+function jedaEskalatorSebentar(ms = 1800) {
+  eskalatorJedaSampai = Math.max(eskalatorJedaSampai, performance.now() + ms);
+}
+
+function mulaiEskalator(listEl) {
+  if (eskalatorRaf) {
+    window.cancelAnimationFrame(eskalatorRaf);
+    eskalatorRaf = 0;
+  }
+  if (!listEl || eskalatorJumlahAsli < 2) return;
+
+  eskalatorLastTs = performance.now();
+  const tick = (now) => {
+    const dt = Math.min(64, Math.max(0, now - eskalatorLastTs));
+    eskalatorLastTs = now;
+
+    if (eskalatorLebarLoop <= 0) {
+      ukurLebarLoopEskalator(listEl);
+    }
+
+    const dlgTerbuka = Boolean($('dlg-testimoni')?.open);
+    const bolehJalan =
+      eskalatorLebarLoop > 0 &&
+      !eskalatorHover &&
+      !eskalatorSentuh &&
+      !eskalatorBtnRaf &&
+      !dlgTerbuka &&
+      !document.hidden &&
+      now >= eskalatorJedaSampai;
+
+    if (bolehJalan) {
+      eskalatorPos += (KECEPATAN_ESKALATOR * dt) / 1000;
+      if (eskalatorPos >= eskalatorLebarLoop) {
+        eskalatorPos -= eskalatorLebarLoop;
+      }
+      eskalatorSedangTulis = true;
+      listEl.scrollLeft = eskalatorPos;
+      eskalatorSedangTulis = false;
+    }
+
+    eskalatorRaf = window.requestAnimationFrame(tick);
+  };
+  eskalatorRaf = window.requestAnimationFrame(tick);
+}
+
+function hentikanEskalator() {
+  if (eskalatorRaf) {
+    window.cancelAnimationFrame(eskalatorRaf);
+    eskalatorRaf = 0;
+  }
+  if (eskalatorBtnRaf) {
+    window.cancelAnimationFrame(eskalatorBtnRaf);
+    eskalatorBtnRaf = 0;
+  }
+}
+
+function animasikanScrollHorizontal(listEl, targetLeft, durasiMs = 420) {
+  if (!listEl) return;
+  if (eskalatorBtnRaf) {
+    window.cancelAnimationFrame(eskalatorBtnRaf);
+    eskalatorBtnRaf = 0;
+  }
+  const awal = listEl.scrollLeft;
+  const jarak = targetLeft - awal;
+  if (Math.abs(jarak) < 1) return;
+
+  const mulai = performance.now();
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  const step = (now) => {
+    const p = Math.min(1, (now - mulai) / durasiMs);
+    let posisi = awal + jarak * easeOutCubic(p);
+    if (eskalatorLebarLoop > 0) {
+      if (posisi >= eskalatorLebarLoop) posisi -= eskalatorLebarLoop;
+      else if (posisi < 0) posisi += eskalatorLebarLoop;
+    }
+    eskalatorPos = posisi;
+    eskalatorSedangTulis = true;
+    listEl.scrollLeft = posisi;
+    eskalatorSedangTulis = false;
+
+    if (p < 1) {
+      eskalatorBtnRaf = window.requestAnimationFrame(step);
+    } else {
+      eskalatorBtnRaf = 0;
+      jedaEskalatorSebentar(1800);
+      sinkronDotsMobile(listEl);
+    }
+  };
+  eskalatorBtnRaf = window.requestAnimationFrame(step);
+}
+
+function geserEskalatorManual(listEl, arah) {
+  if (!listEl || listEl.children.length < 2) return;
+  if (eskalatorLebarLoop <= 0) ukurLebarLoopEskalator(listEl);
+
+  const kartuPertama = listEl.children[0];
+  const kartuKedua = listEl.children[1];
+  const langkah = kartuKedua && kartuPertama
+    ? Math.max(220, kartuKedua.offsetLeft - kartuPertama.offsetLeft)
+    : 340;
+
+  let awal = listEl.scrollLeft;
+  if (eskalatorLebarLoop > 0 && arah < 0 && awal < langkah) {
+    awal += eskalatorLebarLoop;
+    eskalatorPos = awal;
+    eskalatorSedangTulis = true;
+    listEl.scrollLeft = awal;
+    eskalatorSedangTulis = false;
+  }
+  jedaEskalatorSebentar(2200);
+  animasikanScrollHorizontal(listEl, awal + arah * langkah, 420);
+}
+
 function sinkronDotsMobile(listEl) {
   const dotsWrap = $('testimoni-dots');
   if (!dotsWrap || !listEl) return;
@@ -294,8 +435,10 @@ function sinkronDotsMobile(listEl) {
     if (d < minJarak) { minJarak = d; aktifIdx = i; }
   });
 
+  const realIdx = eskalatorJumlahAsli > 0 ? (aktifIdx % eskalatorJumlahAsli) : aktifIdx;
+
   dots.forEach((dot, i) => {
-    const aktif = i === aktifIdx;
+    const aktif = i === realIdx;
     dot.classList.toggle('w-6', aktif);
     dot.classList.toggle('w-2', !aktif);
     dot.classList.toggle('bg-[var(--color-primary)]', aktif);
@@ -492,8 +635,7 @@ function renderTestimoni() {
   const listEl   = $('testimoni-list');
   const kosongEl = $('testimoni-kosong');
   const jumlahEl = $('testimoni-jumlah');
-  const moreWrap = $('testimoni-more-wrap');
-  const moreBtn  = $('btn-testimoni-more');
+  const ctrlDesk = $('testimoni-desktop-controls');
   const dotsWrap = $('testimoni-dots');
   const ctrlMob  = $('testimoni-mobile-controls');
 
@@ -507,6 +649,9 @@ function renderTestimoni() {
   if (jumlahEl) jumlahEl.textContent = `${tersaring.length} testimoni`;
 
   if (tersaring.length === 0) {
+    hentikanEskalator();
+    eskalatorJumlahAsli = 0;
+    eskalatorLebarLoop = 0;
     kontenEl.classList.add('hidden');
     $('testimoni-kosong-judul').textContent = semuaReview.length === 0
       ? 'Belum Ada Testimoni'
@@ -520,42 +665,59 @@ function renderTestimoni() {
 
   kosongEl.classList.add('hidden');
 
-  const batasDesktop = 6;
-  const isMobile = window.innerWidth < 640;
-  const daftarTampil = (!isMobile && !tampilSemuaDesktop && tersaring.length > batasDesktop)
-    ? tersaring.slice(0, batasDesktop)
-    : tersaring;
+  eskalatorJumlahAsli = tersaring.length;
+  const bisaLoop = tersaring.length >= 2;
+  // Gandakan urutan kartu agar track cukup lebar untuk eskalator loop mulus di desktop & mobile
+  const jumlahSalinan = !bisaLoop ? 1 : (tersaring.length <= 4 ? 3 : 2);
+  const daftarTrack = [];
+  for (let s = 0; s < jumlahSalinan; s++) {
+    daftarTrack.push(...tersaring);
+  }
 
-  listEl.replaceChildren(...daftarTampil.map(buatKartuTestimoni));
+  listEl.replaceChildren(...daftarTrack.map((item) => buatKartuTestimoni(item)));
   terapkanAnimasiKartuTestimoni(listEl);
+
+  eskalatorPos = 0;
+  eskalatorLebarLoop = 0;
   listEl.scrollLeft = 0;
 
-  // Indikator titik carousel mobile (bisa diklik langsung)
+  // Indikator titik mobile (mewakili ulasan asli, bisa diklik langsung)
   if (dotsWrap && ctrlMob) {
-    ctrlMob.classList.toggle('hidden', daftarTampil.length <= 1);
-    dotsWrap.replaceChildren(...daftarTampil.slice(0, 8).map((_, i) => {
+    ctrlMob.classList.toggle('hidden', !bisaLoop);
+    dotsWrap.replaceChildren(...tersaring.slice(0, 8).map((_, i) => {
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.setAttribute('aria-label', `Lihat testimoni ${i + 1}`);
       dot.className = i === 0
         ? 'h-2 w-6 cursor-pointer rounded-full bg-[var(--color-primary)] transition-all duration-200'
         : 'h-2 w-2 cursor-pointer rounded-full bg-[var(--color-primary)]/25 transition-all duration-200';
-      dot.addEventListener('click', () => gulirCarouselKeIndex(listEl, i));
+      dot.addEventListener('click', () => {
+        jedaEskalatorSebentar(2200);
+        const card = listEl.children[i];
+        if (!card) return;
+        const targetLeft = Math.max(0, card.offsetLeft - (listEl.clientWidth - card.offsetWidth) / 2);
+        animasikanScrollHorizontal(listEl, targetLeft, 420);
+      });
       return dot;
     }));
   }
 
-  // Tombol lihat lebih banyak untuk desktop (> 6 testimoni)
-  if (moreWrap && moreBtn) {
-    const perluTombol = !isMobile && tersaring.length > batasDesktop;
-    moreWrap.classList.toggle('hidden', !perluTombol);
-    moreWrap.classList.toggle('flex', perluTombol);
-    moreBtn.textContent = tampilSemuaDesktop
-      ? 'Tampilkan Lebih Sedikit'
-      : `Lihat Semua Testimoni (${tersaring.length})`;
+  // Kontrol tombol geser khusus desktop
+  if (ctrlDesk) {
+    ctrlDesk.classList.toggle('sm:flex', bisaLoop);
+    ctrlDesk.classList.toggle('hidden', true);
   }
 
   kontenEl.classList.remove('hidden');
+
+  if (bisaLoop) {
+    window.requestAnimationFrame(() => {
+      ukurLebarLoopEskalator(listEl);
+      mulaiEskalator(listEl);
+    });
+  } else {
+    hentikanEskalator();
+  }
 }
 
 async function muatTestimoni() {
@@ -649,21 +811,81 @@ function initTestimoni() {
   });
 
   $('btn-testimoni-ulang')?.addEventListener('click', muatTestimoni);
-  $('btn-testimoni-more')?.addEventListener('click', () => {
-    tampilSemuaDesktop = !tampilSemuaDesktop;
-    renderTestimoni();
-  });
 
-  // Kontrol geser mobile carousel (drag/swipe + sinkron dot)
+  // Kontrol eskalator otomatis + drag/touch swipe + tombol geser desktop
   const listEl = $('testimoni-list');
   if (listEl) {
-    pasangGeserCarousel(listEl);
+    pasangGeserCarousel(listEl, { snap: false });
 
-    let raf = 0;
+    // Jeda saat hover mouse di desktop
+    listEl.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') eskalatorHover = true;
+    });
+    listEl.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') {
+        eskalatorHover = false;
+        eskalatorLastTs = performance.now();
+      }
+    });
+
+    // Jeda saat disentuh / digeser manual di mobile & desktop
+    const mulaiSentuh = () => {
+      eskalatorSentuh = true;
+      if (eskalatorBtnRaf) {
+        window.cancelAnimationFrame(eskalatorBtnRaf);
+        eskalatorBtnRaf = 0;
+      }
+    };
+    const selesaiSentuh = () => {
+      if (!eskalatorSentuh) return;
+      eskalatorSentuh = false;
+      eskalatorPos = listEl.scrollLeft;
+      jedaEskalatorSebentar(1800);
+    };
+    listEl.addEventListener('pointerdown', mulaiSentuh, { passive: true });
+    listEl.addEventListener('touchstart', mulaiSentuh, { passive: true });
+    window.addEventListener('pointerup', selesaiSentuh, { passive: true });
+    window.addEventListener('pointercancel', selesaiSentuh, { passive: true });
+    window.addEventListener('touchend', selesaiSentuh, { passive: true });
+    window.addEventListener('touchcancel', selesaiSentuh, { passive: true });
+
+    let rafDot = 0;
     listEl.addEventListener('scroll', () => {
-      if (!raf) raf = window.requestAnimationFrame(() => { raf = 0; sinkronDotsMobile(listEl); });
+      if (!eskalatorSedangTulis) {
+        let cur = listEl.scrollLeft;
+        if (eskalatorLebarLoop > 0) {
+          if (cur >= eskalatorLebarLoop) {
+            cur -= eskalatorLebarLoop;
+            eskalatorSedangTulis = true;
+            listEl.scrollLeft = cur;
+            eskalatorSedangTulis = false;
+          } else if (cur <= 1 && eskalatorSentuh) {
+            cur += eskalatorLebarLoop;
+            eskalatorSedangTulis = true;
+            listEl.scrollLeft = cur;
+            eskalatorSedangTulis = false;
+          }
+        }
+        eskalatorPos = cur;
+      }
+      if (!rafDot) rafDot = window.requestAnimationFrame(() => { rafDot = 0; sinkronDotsMobile(listEl); });
     }, { passive: true });
+
+    // Tombol geser kiri & kanan khusus desktop
+    $('btn-testimoni-prev')?.addEventListener('click', () => geserEskalatorManual(listEl, -1));
+    $('btn-testimoni-next')?.addEventListener('click', () => geserEskalatorManual(listEl, 1));
+
+    // Hitung ulang lebar loop saat ukuran layar berubah
+    window.addEventListener('resize', () => {
+      ukurLebarLoopEskalator(listEl);
+    });
   }
+
+  // Lanjutkan eskalator halus setelah modal detail testimoni ditutup
+  $('dlg-testimoni')?.addEventListener('close', () => {
+    eskalatorLastTs = performance.now();
+    jedaEskalatorSebentar(800);
+  });
 
   muatTestimoni();
 }

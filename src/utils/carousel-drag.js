@@ -1,7 +1,7 @@
 // Helper geser horizontal (touch swipe + mouse/pointer drag) untuk carousel mobile
 // agar bisa digeser mulus di HP asli maupun simulator mobile di desktop.
 
-export function pasangGeserCarousel(trackEl) {
+export function pasangGeserCarousel(trackEl, { snap = true } = {}) {
   if (!trackEl) return;
 
   let isDown = false;
@@ -62,9 +62,9 @@ export function pasangGeserCarousel(trackEl) {
 
     if (e.pointerType !== 'touch') {
       trackEl.classList.remove('cursor-grabbing', 'select-none');
-      // Snap lembut ke kartu terdekat setelah drag dilepas
+      // Snap lembut ke kartu terdekat setelah drag dilepas (bila mode snap aktif)
       const cards = [...trackEl.children];
-      if (dragged && cards.length > 0) {
+      if (snap && dragged && cards.length > 0) {
         const center = trackEl.scrollLeft + trackEl.clientWidth / 2;
         let nearest = cards[0];
         let minD = Infinity;
