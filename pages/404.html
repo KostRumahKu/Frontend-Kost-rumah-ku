@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>404 — Halaman Tidak Ditemukan | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+</head>
+
+<body class="relative flex min-h-dvh items-center justify-center bg-[var(--color-cream)] px-4 py-10 font-[family-name:var(--font-body)] text-[var(--color-ink)]">
+
+  <img src="/public/img/halaman.webp" alt="" aria-hidden="true" class="fixed inset-0 h-full w-full object-cover opacity-15 blur-[2px]" />
+  <div class="fixed inset-0 bg-gradient-to-br from-[var(--color-cream)]/92 via-[var(--color-cream)]/88 to-[#eadbc4]/92" aria-hidden="true"></div>
+
+  <main class="relative z-10 w-full max-w-lg">
+    <div class="overflow-hidden rounded-3xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] shadow-xl">
+      <div class="relative h-32 w-full overflow-hidden bg-[var(--color-primary)]">
+        <img src="/public/img/dash-hero-taman.webp" alt="Suasana taman KostRumahKu" class="h-full w-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#2b1d14]/85 via-[#3d2619]/45 to-transparent" aria-hidden="true"></div>
+        <a href="/" class="absolute left-5 top-4 inline-flex items-center gap-2 font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-cream)]">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3L12 3Z" /></svg>
+          KostRumahKu
+        </a>
+        <span class="absolute bottom-3 left-5 rounded-full border border-white/25 bg-black/30 px-3 py-1 text-[11px] font-semibold tracking-widest text-[var(--color-cream)] backdrop-blur-xs">
+          ERROR 404
+        </span>
+      </div>
+
+      <div class="p-6 text-center sm:p-8">
+        <p class="font-[family-name:var(--font-heading)] text-5xl font-bold tracking-tight text-[var(--color-primary)] sm:text-6xl">404</p>
+        <h1 class="mt-2 font-[family-name:var(--font-heading)] text-2xl font-semibold text-[var(--color-ink)]">Halaman Tidak Ditemukan</h1>
+        <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--color-muted)]">
+          Maaf, halaman yang kamu cari tidak tersedia atau alamat tautannya sudah berpindah.
+        </p>
+
+        <div class="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+          <a id="btn-beranda" href="/"
+            class="penyewa-tap inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-cream)] shadow-xs transition-all hover:bg-[var(--color-primary-dark)] active:scale-[0.98]">
+            Kembali ke Beranda
+          </a>
+          <button id="btn-sebelumnya" type="button"
+            class="penyewa-tap inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-cream)]/60 active:scale-[0.98]">
+            &larr; Halaman Sebelumnya
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('btn-sebelumnya')?.addEventListener('click', () => {
+      if (window.history.length > 1) window.history.back();
+      else window.location.assign('/');
+    });
+  </script>
+</body>
+</html>

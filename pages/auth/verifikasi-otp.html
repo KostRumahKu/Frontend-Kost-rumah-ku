@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Verifikasi OTP &amp; Sandi Baru | KostRumahKu</title>
+  <link rel="icon" href="/public/favicon.ico" />
+  <link rel="stylesheet" href="/src/css/style.css" />
+</head>
+
+<body class="relative flex min-h-dvh items-center justify-center bg-[var(--color-cream)] px-4 py-8 font-[family-name:var(--font-body)] text-[var(--color-ink)] sm:px-6 sm:py-12">
+
+  <img src="/public/img/halaman.webp" alt="" class="fixed inset-0 h-full w-full object-cover opacity-20 blur-[2px]" />
+  <div class="fixed inset-0 bg-gradient-to-br from-[var(--color-cream)]/92 via-[var(--color-cream)]/85 to-[#eadbc4]/90" aria-hidden="true"></div>
+
+  <main class="relative z-10 w-full max-w-md lg:max-w-4xl">
+    <div class="overflow-hidden rounded-3xl border border-[var(--color-primary)]/15 bg-[var(--color-surface)] shadow-2xl lg:grid lg:grid-cols-12">
+
+      <!-- Panel Kiri (Desktop) / Header Foto (Mobile) -->
+      <div class="relative flex min-h-[10rem] flex-col justify-between overflow-hidden bg-[var(--color-primary)] p-6 text-[var(--color-cream)] sm:min-h-[11rem] lg:col-span-5 lg:min-h-[34rem] lg:p-8">
+        <img src="/public/img/living.webp" alt="Ruang bersama KostRumahKu" class="absolute inset-0 h-full w-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#2b1d14]/92 via-[#3d2619]/60 to-[#2b1d14]/45" aria-hidden="true"></div>
+
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <a href="/" class="flex items-center gap-2 font-[family-name:var(--font-heading)] text-lg font-semibold tracking-wide text-[var(--color-cream)]">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3L12 3Z" /></svg>
+            KostRumahKu
+          </a>
+          <a href="/auth/lupa-sandi" class="penyewa-tap inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/25 px-3 py-1 text-xs font-semibold text-[var(--color-cream)] backdrop-blur-xs transition-all hover:bg-white/20 active:scale-95 lg:hidden">
+            &larr; Kembali
+          </a>
+        </div>
+
+        <div class="relative z-10 mt-5 lg:mt-0">
+          <p class="hidden text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-cream)]/75 lg:block">Verifikasi Keamanan</p>
+          <h2 class="font-[family-name:var(--font-heading)] text-xl font-semibold leading-snug sm:text-2xl lg:mt-2 lg:text-3xl">
+            Satu langkah lagi untuk masuk kembali.
+          </h2>
+          <p class="mt-1.5 hidden text-sm leading-relaxed text-[var(--color-cream)]/85 lg:block">
+            Masukkan 6 digit kode OTP dari emailmu dan buat kata sandi baru minimal 8 karakter agar akun tetap aman.
+          </p>
+        </div>
+      </div>
+
+      <!-- Panel Kanan: Form Verifikasi OTP -->
+      <div class="p-6 sm:p-8 lg:col-span-7 lg:flex lg:flex-col lg:justify-center lg:p-10">
+        <div class="hidden items-center justify-end lg:flex">
+          <a href="/auth/lupa-sandi" class="penyewa-tap inline-flex items-center gap-1 rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-cream)]/60 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)] hover:text-[var(--color-cream)] active:scale-95">
+            &larr; Ganti Email
+          </a>
+        </div>
+
+        <div class="lg:mt-3">
+          <h1 class="font-[family-name:var(--font-heading)] text-2xl font-semibold text-[var(--color-primary)] sm:text-3xl">Reset sandi</h1>
+          <p id="info" class="mt-1.5 text-xs leading-relaxed text-[var(--color-muted)] sm:text-sm">Masukkan kode OTP yang dikirim ke emailmu dan buat sandi baru. Jika email terhubung dengan akun, kode akan tiba dalam beberapa menit. Periksa juga folder spam.</p>
+        </div>
+
+        <p id="form-error" role="alert" class="mt-4 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 sm:text-sm"></p>
+
+        <form id="form-otp" class="mt-5 space-y-4" novalidate>
+          <div>
+            <label for="otp" class="mb-1.5 block text-xs font-semibold text-[var(--color-ink)] sm:text-sm">Kode OTP (6 digit)</label>
+            <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code"
+              placeholder="000000" maxlength="6" aria-describedby="otp-error"
+              class="w-full rounded-xl border border-[var(--color-primary)]/25 bg-[var(--color-cream)]/35 px-4 py-2.5 font-mono text-base tracking-[0.25em] text-[var(--color-ink)] placeholder:font-sans placeholder:tracking-normal placeholder:text-[var(--color-muted)]/65 transition-all focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 aria-[invalid=true]:border-red-700 sm:py-3" />
+            <p id="otp-error" class="mt-1 hidden text-xs text-red-700"></p>
+          </div>
+
+          <div>
+            <label for="sandi-baru" class="mb-1.5 block text-xs font-semibold text-[var(--color-ink)] sm:text-sm">Sandi baru</label>
+            <div class="relative">
+              <input id="sandi-baru" name="sandi-baru" type="password" autocomplete="new-password"
+                placeholder="Minimal 8 karakter" aria-describedby="sandi-error"
+                class="no-password-reveal w-full rounded-xl border border-[var(--color-primary)]/25 bg-[var(--color-cream)]/35 py-2.5 pl-4 pr-11 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/65 transition-all focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 aria-[invalid=true]:border-red-700 sm:py-3" />
+              <button type="button" data-toggle-pass="sandi-baru" aria-label="Tampilkan sandi baru" aria-pressed="false"
+                class="absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[var(--color-muted)] transition-colors hover:bg-black/5 hover:text-[var(--color-primary)]">
+                <svg data-eye-open class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
+                <svg data-eye-off class="hidden h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>
+              </button>
+            </div>
+            <p id="sandi-error" class="mt-1 hidden text-xs text-red-700"></p>
+          </div>
+
+          <div>
+            <label for="konfirmasi-sandi" class="mb-1.5 block text-xs font-semibold text-[var(--color-ink)] sm:text-sm">Konfirmasi sandi baru</label>
+            <div class="relative">
+              <input id="konfirmasi-sandi" name="konfirmasi-sandi" type="password" autocomplete="new-password"
+                placeholder="Ulangi sandi baru" aria-describedby="konfirmasi-sandi-error"
+                class="no-password-reveal w-full rounded-xl border border-[var(--color-primary)]/25 bg-[var(--color-cream)]/35 py-2.5 pl-4 pr-11 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/65 transition-all focus:border-[var(--color-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 aria-[invalid=true]:border-red-700 sm:py-3" />
+              <button type="button" data-toggle-pass="konfirmasi-sandi" aria-label="Tampilkan konfirmasi sandi" aria-pressed="false"
+                class="absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[var(--color-muted)] transition-colors hover:bg-black/5 hover:text-[var(--color-primary)]">
+                <svg data-eye-open class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
+                <svg data-eye-off class="hidden h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>
+              </button>
+            </div>
+            <p id="konfirmasi-sandi-error" class="mt-1 hidden text-xs text-red-700"></p>
+          </div>
+
+          <button id="submit-btn" type="submit"
+            class="penyewa-tap w-full cursor-pointer rounded-xl bg-[var(--color-primary)] py-3 text-sm font-semibold text-[var(--color-cream)] shadow-sm transition-all hover:bg-[var(--color-primary-dark)] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60">
+            Verifikasi OTP &amp; simpan sandi
+          </button>
+        </form>
+
+        <div class="mt-4 border-t border-[var(--color-primary)]/10 pt-4 text-center">
+          <div id="turnstile-widget" class="mx-auto w-fit" aria-label="Verifikasi keamanan untuk mengirim ulang OTP"></div>
+          <p id="turnstile-status" role="status" aria-live="polite" class="empty:hidden mt-1 text-xs text-[var(--color-muted)]"></p>
+          <button id="turnstile-retry" type="button" class="mt-2 hidden cursor-pointer text-xs font-medium text-[var(--color-primary)] underline underline-offset-4">Coba muat ulang verifikasi</button>
+          <button id="btn-kirim-ulang" type="button"
+            class="mt-2 cursor-pointer text-xs font-semibold text-[var(--color-primary)] hover:underline underline-offset-4 disabled:opacity-60 sm:text-sm">
+            Kirim ulang OTP
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module">
+    document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.togglePass);
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        btn.querySelector('[data-eye-open]')?.classList.toggle('hidden', show);
+        btn.querySelector('[data-eye-off]')?.classList.toggle('hidden', !show);
+      });
+    });
+
+    try {
+      const r = await fetch('/config');
+      window.__ENV__ = r.ok ? await r.json() : {};
+    } catch { window.__ENV__ = {}; }
+    await import('/src/pages/auth/verifikasi-otp.js');
+  </script>
+</body>
+</html>

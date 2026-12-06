@@ -1,27 +1,70 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url('/src/lib/assets/fonts/inter-latin.woff2') format('woff2');
-}
-
+/* ── Playfair Display (Logo, Heading, Nama Kamar) ─────────────────────────── */
 @font-face {
   font-family: 'Playfair Display';
   font-style: normal;
-  font-weight: 500 600;
+  font-weight: 400 700;
   font-display: swap;
-  src: url('/src/lib/assets/fonts/playfair-display-latin.woff2') format('woff2');
+  src: url('/src/lib/assets/fonts/playfair-display/playfair-display-400-700.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'Playfair Display';
   font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/src/lib/assets/fonts/playfair-display/playfair-display-400-700-italic.woff2') format('woff2');
+}
+
+/* ── Cormorant Garamond (Judul Dekoratif) ─────────────────────────────────── */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/src/lib/assets/fonts/cormorant-garamond/cormorant-garamond-400-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/src/lib/assets/fonts/cormorant-garamond/cormorant-garamond-400-700-italic.woff2') format('woff2');
+}
+
+/* ── Lato (Navbar, Deskripsi, Tombol, Harga, Fasilitas) ───────────────────── */
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/src/lib/assets/fonts/lato/lato-300.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/src/lib/assets/fonts/playfair-display-latin-italic.woff2') format('woff2');
+  src: url('/src/lib/assets/fonts/lato/lato-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lato';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/src/lib/assets/fonts/lato/lato-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/src/lib/assets/fonts/lato/lato-700.woff2') format('woff2');
 }
 
 :root {
@@ -34,5 +77,320 @@
   --color-surface: #fffaf1;       /* kartu */
 
   --font-heading: 'Playfair Display', Georgia, serif;
-  --font-body: 'Inter', system-ui, sans-serif;
+  --font-decorative: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Lato', system-ui, -apple-system, sans-serif;
+}
+
+@layer components {
+  .owner-experience :is(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .owner-experience button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+
+  .owner-data-table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  @media (max-width: 639px) {
+    .owner-data-table,
+    .owner-data-table tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .owner-data-table thead {
+      display: none;
+    }
+
+    .owner-data-table tbody tr {
+      display: block;
+      margin: 0.75rem;
+      overflow: hidden;
+      border: 1px solid rgb(92 59 40 / 16%);
+      border-radius: 0.75rem;
+      background: var(--color-surface);
+      box-shadow: 0 1px 3px rgb(43 29 20 / 8%);
+    }
+
+    .owner-data-table tbody tr:has(td[colspan]) {
+      border: 0;
+      box-shadow: none;
+    }
+
+    .owner-data-table tbody td {
+      display: grid;
+      grid-template-columns: minmax(6.5rem, 0.8fr) minmax(0, 1.2fr);
+      gap: 0.75rem;
+      align-items: start;
+      padding: 0.75rem;
+      border-bottom: 1px solid rgb(92 59 40 / 10%);
+      font-size: 1rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .owner-data-table tbody td:last-child {
+      border-bottom: 0;
+    }
+
+    .owner-data-table tbody td[data-label]::before {
+      content: attr(data-label);
+      color: var(--color-muted);
+      font-weight: 700;
+    }
+
+    .owner-data-table tbody td[colspan] {
+      display: block;
+      border: 0;
+      padding: 1.25rem 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .owner-experience *,
+    .owner-experience *::before,
+    .owner-experience *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* ── Penyewa Mobile Interactive Utilities ───────────────────────────────── */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-spinner::-webkit-inner-spin-button,
+  .no-spinner::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .no-spinner {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .no-password-reveal::-ms-reveal,
+  .no-password-reveal::-ms-clear {
+    display: none;
+  }
+
+  .penyewa-tap {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Dialog berubah menjadi bottom-sheet di layar mobile (< 640px) & pop-in di desktop */
+  dialog.penyewa-sheet[open]::backdrop {
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    animation: penyewa-backdrop-in 240ms ease-out;
+  }
+
+  @media (min-width: 640px) {
+    dialog.penyewa-sheet[open] {
+      animation: penyewa-modal-in 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  @media (max-width: 639px) {
+    dialog.penyewa-sheet[open] {
+      position: fixed;
+      inset: auto 0 0 0;
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 90dvh;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-top-left-radius: 1.5rem;
+      border-top-right-radius: 1.5rem;
+      padding-bottom: env(safe-area-inset-bottom);
+      animation: penyewa-sheet-up 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  /* ── Banner Alert & Card Stagger Reveal Animations ─────────────────────── */
+  .banner-slide-in {
+    animation: banner-slide-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .toast-pop-in {
+    animation: toast-pop-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .toast-pop-out {
+    animation: toast-pop-out 210ms ease-in forwards;
+  }
+
+  .reveal-card {
+    animation: reveal-card-up 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .testimoni-pop-in {
+    animation: testimoni-pop-in 520ms cubic-bezier(0.22, 1.28, 0.36, 1) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .rating-star-pop {
+    animation: rating-star-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: var(--star-delay, 0ms);
+  }
+
+  /* ── Booking Workflow Stepper Animations ───────────────────────────────── */
+  .workflow-line-fill {
+    transform-origin: left center;
+    animation: workflow-line-grow 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .workflow-line-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 250, 241, 0.7) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: workflow-shimmer 2.1s ease-in-out infinite 650ms;
+  }
+
+  .workflow-ring-spin {
+    animation: workflow-spin 1.7s linear infinite;
+  }
+
+  .workflow-check-pop {
+    animation: workflow-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+@keyframes penyewa-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes penyewa-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes penyewa-sheet-up {
+  from {
+    opacity: 0.5;
+    transform: translateY(3rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes banner-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.85rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-pop-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.6rem) scale(0.97);
+  }
+}
+
+@keyframes reveal-card-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes testimoni-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(1.4rem) scale(0.88);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-0.12rem) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rating-star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-18deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.16) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes workflow-line-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes workflow-shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(120%); }
+}
+
+@keyframes workflow-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes workflow-pop {
+  from { transform: scale(0.75); opacity: 0.5; }
+  to   { transform: scale(1); opacity: 1; }
 }
