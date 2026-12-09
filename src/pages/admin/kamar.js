@@ -391,7 +391,7 @@ $('form-kamar').addEventListener('submit', async (e) => {
     const harga  = Number($('f-harga').value);
 
     if (!tipe)                                          return tandaiInvalid($('f-tipe'),   'Tipe kamar wajib dipilih.');
-    if (!Number.isInteger(lantai) || lantai < 1 || lantai > 2) return tandaiInvalid($('f-lantai'), 'Lantai harus berupa angka 1 atau 2.');
+    if (!Number.isInteger(lantai) || lantai < 1 || lantai > 10) return tandaiInvalid($('f-lantai'), 'Lantai harus berupa angka 1 sampai 10.');
     if (!(harga > 0))                                   return tandaiInvalid($('f-harga'),  'Harga harus lebih dari 0.');
 
     const data = { lantai, harga, 'tipe-kamar': tipe, foto, fasilitas };
@@ -595,9 +595,9 @@ function init() {
   // Terapkan class tombol dari komponen button ke semua [data-btn] di halaman
   hydrateButtons(document);
 
-  // Pilihan lantai 1-2
+  // Pilihan lantai 1-10 (batas lantai menurut kontrak API)
   const lantai = $('filter-lantai');
-  for (let i = 1; i <= 2; i += 1) {
+  for (let i = 1; i <= 10; i += 1) {
     const opt = document.createElement('option');
     opt.value = String(i);
     opt.textContent = `Lantai ${i}`;
