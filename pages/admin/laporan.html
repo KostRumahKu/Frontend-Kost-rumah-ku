@@ -26,6 +26,44 @@
       <p id="page-error" role="alert" class="mb-4 hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"></p>
       <p id="page-success" role="status" class="mb-4 hidden rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800"></p>
 
+      <section id="bilah-filter" aria-label="Filter periode laporan" class="mb-6 flex flex-wrap items-end gap-3 rounded-xl bg-[var(--color-surface)] p-4 shadow-sm md:p-5">
+        <div>
+          <label for="filter-periode" class="mb-1 block text-xs font-medium text-[var(--color-muted)]">Periode</label>
+          <select id="filter-periode" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50">
+            <option value="periode:hari-ini">Hari ini</option>
+            <option value="periode:kemarin">Kemarin</option>
+            <option value="periode:minggu-ini">Minggu ini</option>
+            <option value="periode:bulan-ini">Bulan ini</option>
+            <option value="periode:bulan-lalu">Bulan lalu</option>
+            <option value="rentang-bulan:3">3 bulan terakhir</option>
+            <option value="rentang-bulan:6" selected>6 bulan terakhir</option>
+            <option value="rentang-bulan:12">12 bulan terakhir</option>
+            <option value="bulan">Pilih bulan</option>
+            <option value="tahun">Pilih tahun</option>
+            <option value="tanggal">Pilih rentang tanggal</option>
+          </select>
+        </div>
+        <div id="wrap-bulan" hidden>
+          <label for="f-bulan" class="mb-1 block text-xs font-medium text-[var(--color-muted)]">Bulan</label>
+          <input id="f-bulan" type="month" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50" />
+        </div>
+        <div id="wrap-tahun" hidden>
+          <label for="f-tahun" class="mb-1 block text-xs font-medium text-[var(--color-muted)]">Tahun</label>
+          <input id="f-tahun" type="number" inputmode="numeric" min="2000" max="2100" class="w-28 rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50" />
+        </div>
+        <div id="wrap-tanggal" hidden class="flex flex-wrap items-end gap-3">
+          <div>
+            <label for="f-mulai" class="mb-1 block text-xs font-medium text-[var(--color-muted)]">Dari tanggal</label>
+            <input id="f-mulai" type="date" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50" />
+          </div>
+          <div>
+            <label for="f-akhir" class="mb-1 block text-xs font-medium text-[var(--color-muted)]">Sampai tanggal</label>
+            <input id="f-akhir" type="date" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50" />
+          </div>
+        </div>
+        <button id="btn-transaksi" type="button" data-btn="primary" class="ml-auto">+ Catat Transaksi</button>
+      </section>
+
       <section id="stats" aria-label="Ringkasan laporan" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div class="animate-pulse space-y-2.5 rounded-xl bg-[var(--color-surface)] p-5 shadow-sm" aria-hidden="true"><div class="h-3.5 w-24 rounded bg-[var(--color-primary)]/15"></div><div class="h-8 w-24 rounded bg-[var(--color-primary)]/20"></div></div>
         <div class="animate-pulse space-y-2.5 rounded-xl bg-[var(--color-surface)] p-5 shadow-sm" aria-hidden="true"><div class="h-3.5 w-24 rounded bg-[var(--color-primary)]/15"></div><div class="h-8 w-20 rounded bg-[var(--color-primary)]/20"></div></div>
@@ -36,18 +74,10 @@
       <div class="mt-6 grid gap-6 lg:grid-cols-5">
         <section aria-labelledby="judul-pemasukan" class="rounded-xl bg-[var(--color-surface)] p-5 shadow-sm md:p-6 lg:col-span-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="judul-pemasukan" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Pemasukan per bulan</h2>
-            <div>
-              <label for="filter-bulan" class="sr-only">Rentang bulan</label>
-              <select id="filter-bulan" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50">
-                <option value="3">3 bulan terakhir</option>
-                <option value="6" selected>6 bulan terakhir</option>
-                <option value="12">12 bulan terakhir</option>
-              </select>
-            </div>
+            <h2 id="judul-pemasukan" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Pemasukan</h2>
           </div>
-          <p class="mt-1 text-xs text-[var(--color-muted)]">Dari transaksi pemasukan di data keuangan.</p>
-          <div id="grafik" class="mt-4 space-y-2" aria-live="polite">
+          <p id="info-grafik" class="mt-1 text-xs text-[var(--color-muted)]">Dari transaksi pemasukan di data keuangan.</p>
+          <div id="grafik" class="mt-4 max-h-96 space-y-2 overflow-y-auto pr-1" aria-live="polite">
             <div class="h-6 w-4/5 animate-pulse rounded bg-[var(--color-primary)]/10" aria-hidden="true"></div>
             <div class="h-6 w-3/5 animate-pulse rounded bg-[var(--color-primary)]/15" aria-hidden="true"></div>
             <div class="h-6 w-11/12 animate-pulse rounded bg-[var(--color-primary)]/10" aria-hidden="true"></div>
@@ -68,7 +98,16 @@
       </div>
 
       <section aria-labelledby="judul-penyewa" class="mt-6 rounded-xl bg-[var(--color-surface)] p-5 shadow-sm md:p-6">
-        <h2 id="judul-penyewa" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Laporan pembayaran penyewa</h2>
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="judul-penyewa" class="font-[family-name:var(--font-heading)] text-lg font-semibold">Laporan pembayaran penyewa</h2>
+            <p id="info-tagihan" class="mt-1 text-xs text-[var(--color-muted)]"></p>
+          </div>
+          <div>
+            <label for="filter-bayar" class="mb-1 block text-xs font-medium text-[var(--color-muted)]">Status</label>
+            <select id="filter-bayar" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50"><option value="">Semua</option><option value="lunas">Sudah lunas</option><option value="belum">Belum lunas</option></select>
+          </div>
+        </div>
         <div class="mt-4 overflow-x-auto">
           <table class="w-full min-w-[44rem] border-collapse text-left text-sm">
             <thead>
@@ -80,6 +119,7 @@
                 <th scope="col" class="px-3 py-2 font-semibold">Sisa</th>
                 <th scope="col" class="px-3 py-2 font-semibold">Belum lunas</th>
                 <th scope="col" class="px-3 py-2 font-semibold">Menunggak</th>
+                <th scope="col" class="px-3 py-2 font-semibold">Status</th>
               </tr>
             </thead>
             <tbody id="tabel-body">
@@ -88,6 +128,37 @@
             </tbody>
           </table>
         </div>
+      </section>
+      <section aria-labelledby="judul-transaksi" class="mt-6 rounded-xl bg-[var(--color-surface)] p-5 shadow-sm md:p-6">
+        <div class="flex flex-wrap items-end gap-3">
+          <h2 id="judul-transaksi" class="mr-auto font-[family-name:var(--font-heading)] text-lg font-semibold">Daftar transaksi</h2>
+          <div class="min-w-48 flex-1 md:max-w-xs">
+            <label for="cari-transaksi" class="mb-1 block text-xs font-medium text-[var(--color-muted)]">Cari</label>
+            <input id="cari-transaksi" type="search" placeholder="Keterangan, kamar, atau penyewa" autocomplete="off" class="w-full rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50" />
+          </div>
+          <div>
+            <label for="filter-tipe" class="mb-1 block text-xs font-medium text-[var(--color-muted)]">Jenis</label>
+            <select id="filter-tipe" class="rounded-lg border border-[var(--color-primary)]/30 bg-white px-3 py-2 text-sm focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50"><option value="">Semua</option><option value="pemasukan">Pemasukan</option><option value="pengeluaran">Pengeluaran</option></select>
+          </div>
+        </div>
+        <p id="info-transaksi" class="mt-2 text-xs text-[var(--color-muted)]" aria-live="polite"></p>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full min-w-[44rem] border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-[var(--color-primary)]/30 text-[var(--color-primary)]">
+                <th scope="col" class="px-3 py-2 font-semibold">Tanggal</th>
+                <th scope="col" class="px-3 py-2 font-semibold">Jenis</th>
+                <th scope="col" class="px-3 py-2 font-semibold">Kategori</th>
+                <th scope="col" class="px-3 py-2 font-semibold">Keterangan</th>
+                <th scope="col" class="px-3 py-2 text-right font-semibold">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-transaksi" aria-live="polite">
+              <tr><td colspan="5" class="px-3 py-6 text-center text-[var(--color-muted)]">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <nav id="paging-transaksi" aria-label="Halaman transaksi" class="mt-5 flex flex-wrap items-center justify-center gap-1 text-sm"></nav>
       </section>
     </main>
   </div>
