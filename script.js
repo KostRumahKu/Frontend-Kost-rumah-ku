@@ -34,6 +34,7 @@ const CLOUDINARY_FOLDERS = {
   'kamar':            { requireAuth: true },
   'pengumuman':       { requireAuth: true },
   'rekening':         { requireAuth: true },
+  'fasilitas':        { requireAuth: true },
   'peraturan':        { requireAuth: true },
 };
 

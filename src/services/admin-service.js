@@ -94,7 +94,7 @@ export const validasiTagihan  = (id, status, catatanAdmin = '-') =>
 
 // ── Booking ───────────────────────────────────────────────────────────────────
 export const getDaftarBooking = () => apiFetch('/api/admin/booking/');
-// status: 'setujui' | 'tolak'
+// status: 'disetujui' (setuju) | 'ditolak' (beri kesempatan kedua unggah ulang bukti) | 'batal' (hapus booking permanen). Nilai 'setujui' ditolak backend.
 export const validasiBooking  = (id, status, catatanAdmin = '-') =>
   apiFetch(`/api/admin/booking/${id}/validasi`, { method: 'POST', body: { 'status-validasi': status, 'catatan-admin': catatanAdmin } });
 
@@ -141,7 +141,7 @@ export const hapusFasilitas     = (id) => apiFetch(`/api/admin/fasilitas/${id}`,
 // Payload POST: { deskripsi (wajib), gambar?: [url, ...] }. PUT /:id: keduanya opsional, minimal satu.
 // Form memakai satu kolom gambar, satu URL per baris.
 const bodyFasilitas = ({ deskripsi, gambar } = {}) => {
-  const daftarGambar = String(gambar ?? '').split(/[\n,]+/).map((u) => u.trim()).filter(Boolean);
+  const daftarGambar = String(gambar ?? '').split(/\n+/).map((u) => u.trim()).filter(Boolean);
   const body = {};
   if (deskripsi) body.deskripsi = deskripsi;
   if (daftarGambar.length) body.gambar = daftarGambar;
