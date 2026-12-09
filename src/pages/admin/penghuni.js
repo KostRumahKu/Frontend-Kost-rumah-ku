@@ -6,7 +6,14 @@ import { Dialog, DaftarInfo, FormDialog } from '../../components/dialog.js';
 import { ICON, tombolAksi, isiTabel, halamanData, renderPaging } from '../../components/table-kit.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
 import { $, el, badge, cocok, tampilPesan, formatTanggalSaja, formatTanggalRingkas } from '../../utils/dom.js';
-import { getDaftarPenyewa, ubahPenyewa } from '../../services/admin-service.js';
+import { formatRupiah } from '../../utils/format.js';
+import {
+  getDaftarPenyewa,
+  ubahPenyewa,
+  getDaftarKamar,
+  inputPenghuniManual,
+  entryDataLama,
+} from '../../services/admin-service.js';
 
 let semua = [];
 let halaman = 1;
@@ -29,6 +36,121 @@ const formPenyewa = FormDialog({
     await muat();
   },
 });
+
+// ── Tambah penghuni: admin memilih salah satu dari dua jalur ──────────────────
+const JALUR = {
+  manual: {
+    judul: 'Input penghuni manual',
+    deskripsi: 'Untuk penghuni baru yang datang langsung ke kost, bukan dari booking online. Tagihan pertama dibuat otomatis.',
+    catatan: 'Tagihan pertama dibuat otomatis dan dilunasi sesuai metode pembayaran.',
+    kirim: inputPenghuniManual,
+    mulaiHariIni: true,
+  },
+  lama: {
+    judul: 'Entry data lama',
+    deskripsi: 'Untuk penghuni yang sudah lebih dulu tinggal. Tanggal mulai boleh tanggal lampau.',
+    catatan: 'Tanggal mulai boleh tanggal lampau, untuk mencatat penghuni yang sudah lebih dulu tinggal.',
+    kirim: entryDataLama,
+    mulaiHariIni: false,
+  },
+};
+
+const FIELD_TAMBAH = [
+  { name: 'id-kamar', label: 'Kamar', type: 'select', required: true, options: [] },
+  { name: 'nama-lengkap', label: 'Nama lengkap', required: true },
+  { name: 'email', label: 'Email', type: 'email', required: true },
+  { name: 'nomor-telepon', label: 'Nomor telepon', type: 'tel', required: true },
+  { name: 'nama-kontak-darurat', label: 'Nama kontak darurat', required: true },
+  { name: 'nomor-kontak-darurat', label: 'Nomor kontak darurat', type: 'tel', required: true },
+  { name: 'durasi-bulan', label: 'Durasi sewa (bulan)', type: 'number', required: true, min: 1, value: 1 },
+  { name: 'tanggal-mulai', label: 'Tanggal mulai', type: 'date', required: true },
+  {
+    name: 'metode-pembayaran', label: 'Pembayaran', type: 'select', required: true,
+    options: [{ value: 'tunai', label: 'Tunai' }, { value: 'transfer', label: 'Transfer' }],
+  },
+];
+
+const formTambah = {};
+Object.entries(JALUR).forEach(([kunci, jalur]) => {
+  formTambah[kunci] = FormDialog({
+    title: jalur.judul,
+    fields: FIELD_TAMBAH,
+    submitLabel: 'Simpan penghuni',
+    catatan: jalur.catatan,
+    onSubmit: async (n) => {
+      const data = {
+        dataPengguna: {
+          'nama-lengkap': n['nama-lengkap'],
+          email: n.email,
+          'nomor-telepon': n['nomor-telepon'],
+          'nama-kontak-darurat': n['nama-kontak-darurat'],
+          'nomor-kontak-darurat': n['nomor-kontak-darurat'],
+        },
+        dataSewa: {
+          'durasi-bulan': n['durasi-bulan'],
+          'tanggal-mulai': `${n['tanggal-mulai']}T00:00:00.000Z`,
+          'metode-pembayaran': n['metode-pembayaran'],
+        },
+      };
+      const hasil = await jalur.kirim(n['id-kamar'], data);
+      const tagihan = hasil?.nomorInvoice
+        ? ` Tagihan ${hasil.nomorInvoice} sebesar ${formatRupiah(hasil.totalHarga ?? 0)} dibuat otomatis.`
+        : '';
+      tampilPesan('ok', `${n['nama-lengkap']} berhasil ditambahkan sebagai penghuni.${tagihan}`);
+      await muat();
+    },
+  });
+});
+
+const pilihJalur = Dialog({ title: 'Tambah penghuni' });
+pilihJalur.body.append(
+  el('p', 'mb-4 text-sm text-[var(--color-muted)]', 'Pilih cara memasukkan penghuni.'),
+  (() => {
+    const daftar = el('div', 'space-y-3');
+    Object.entries(JALUR).forEach(([kunci, jalur]) => {
+      const tombol = el('button', 'block w-full rounded-xl border border-[var(--color-primary)]/30 bg-white p-4 text-left transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--color-cream)]');
+      tombol.type = 'button';
+      tombol.dataset.jalur = kunci;
+      tombol.append(
+        el('span', 'block font-semibold text-[var(--color-primary)]', jalur.judul),
+        el('span', 'mt-1 block text-sm text-[var(--color-muted)]', jalur.deskripsi)
+      );
+      tombol.addEventListener('click', () => bukaFormTambah(kunci));
+      daftar.append(tombol);
+    });
+    return daftar;
+  })()
+);
+
+const hariIni = () => new Date().toISOString().slice(0, 10);
+
+async function bukaFormTambah(kunci) {
+  pilihJalur.close();
+  tampilPesan('', '');
+
+  let kosong;
+  try {
+    const data = await getDaftarKamar({ status: 'kosong', diarsipkan: 'false' });
+    kosong = (Array.isArray(data) ? data : []).sort((a, b) =>
+      String(a['nama-kamar']).localeCompare(String(b['nama-kamar']), 'id', { numeric: true }));
+  } catch (err) {
+    tampilPesan('error', err.message);
+    return;
+  }
+  if (kosong.length === 0) {
+    tampilPesan('error', 'Tidak ada kamar kosong. Kosongkan atau reset salah satu kamar dulu di halaman Kamar.');
+    return;
+  }
+
+  const form = formTambah[kunci];
+  const select = form.dlg.querySelector('select[name="id-kamar"]');
+  select.replaceChildren(...kosong.map((k) =>
+    new Option(`Kamar ${k['nama-kamar']} (${k['tipe-kamar'] ?? '-'}, lantai ${k.lantai ?? '-'}, ${formatRupiah(k.harga ?? 0)})`, k._id)));
+  form.open(JALUR[kunci].mulaiHariIni ? { 'tanggal-mulai': hariIni() } : {}, {
+    title: JALUR[kunci].judul,
+    submitLabel: 'Simpan penghuni',
+  });
+}
 
 // id-kamar dari backend berupa objek { _id, nama-kamar, ... } atau null bila belum punya kamar.
 const kamarDari = (p) => (p['id-kamar'] && typeof p['id-kamar'] === 'object' ? p['id-kamar'] : null);
@@ -114,10 +236,7 @@ function init() {
   $('logout-mobile').addEventListener('click', logout);
   hydrateButtons(document);
 
-  $('btn-tambah').addEventListener('click', () => {
-    // Penghuni baru dimasukkan lewat halaman Kamar (Input penghuni), karena harus memilih kamar dan data sewa.
-    window.location.href = '/admin/kamar';
-  });
+  $('btn-tambah').addEventListener('click', () => { tampilPesan('', ''); pilihJalur.open(); });
   $('cari').addEventListener('input', () => { halaman = 1; renderTabel(); });
   $('filter-status').addEventListener('change', () => { halaman = 1; renderTabel(); });
 
