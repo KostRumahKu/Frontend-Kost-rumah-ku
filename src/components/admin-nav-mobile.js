@@ -1,25 +1,29 @@
 // Bar navigasi melayang di bawah untuk mobile.
-// Maksimal MAKS_LANGSUNG menu tampil langsung; kalau menu lebih banyak, sisanya masuk tombol "Lainnya".
+// Maksimal MAKS_HALAMAN tombol halaman tampil langsung di bar; kalau menu lebih banyak, sisanya masuk panel "Lainnya".
 import { adminItems } from './admin-nav-items.js';
 
 const ICON_PATH = '/public/icons';
-const MAKS_LANGSUNG = 5;
+const MAKS_HALAMAN = 10;
 
-const kelasTombol =
-  'flex h-12 flex-1 items-center justify-center rounded-full transition-colors aria-[current=page]:bg-white/60';
+// Bar dibuat lebih rapat saat tombolnya banyak supaya 10 tombol tetap muat di layar HP.
+const kelasTombolLega  = 'flex h-12 flex-1 items-center justify-center rounded-full transition-colors aria-[current=page]:bg-white/60';
+const kelasTombolPadat = 'flex h-10 min-w-0 flex-1 items-center justify-center rounded-full transition-colors aria-[current=page]:bg-white/60';
 
 const iconLainnya =
-  '<svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+  '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 
 // Catatan: label/href ditulis developer (bukan input pengguna), aman lewat innerHTML.
 function renderBottom({ items }) {
-  const perlu = items.length > MAKS_LANGSUNG;
-  const langsung = perlu ? items.slice(0, MAKS_LANGSUNG - 1) : items;
-  const sisa = perlu ? items.slice(MAKS_LANGSUNG - 1) : [];
+  const perlu = items.length > MAKS_HALAMAN;
+  const langsung = items.slice(0, MAKS_HALAMAN);
+  const sisa = perlu ? items.slice(MAKS_HALAMAN) : [];
+  const padat = langsung.length + (perlu ? 1 : 0) > 6;
+  const kelasTombol = padat ? kelasTombolPadat : kelasTombolLega;
+  const kelasIkon = padat ? 'h-5 w-5' : 'h-6 w-6';
 
   const link = (i) => `
       <a href="${i.href}" data-nav-id="${i.id}" aria-label="${i.label}" title="${i.label}" class="${kelasTombol}">
-        <img src="${ICON_PATH}/${i.icon}" alt="" class="h-6 w-6" />
+        <img src="${ICON_PATH}/${i.icon}" alt="" class="${kelasIkon}" />
       </a>`;
 
   const tombolLainnya = perlu
@@ -37,7 +41,7 @@ function renderBottom({ items }) {
 
   return `
     ${panel}
-    <nav aria-label="Menu admin" class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex gap-1 rounded-full border border-white/40 bg-[var(--color-cream)]/70 p-2 shadow-lg backdrop-blur-md">
+    <nav aria-label="Menu admin" class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex ${padat ? 'gap-0.5 p-1.5' : 'gap-1 p-2'} rounded-full border border-white/40 bg-[var(--color-cream)]/70 shadow-lg backdrop-blur-md">
       ${langsung.map(link).join('')}${tombolLainnya}
     </nav>`;
 }

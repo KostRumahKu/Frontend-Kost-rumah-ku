@@ -1,6 +1,6 @@
 // Daftar item menu admin.
 // Sesuaikan href dengan rute di script.js.
-// Bar mobile menampilkan 4 menu pertama, sisanya masuk tombol "Lainnya" (lihat admin-nav-mobile.js).
+// Bar mobile menampilkan 10 menu pertama, sisanya masuk panel "Lainnya" (lihat admin-nav-mobile.js).
 export const adminItems = [
   { id: 'dashboard',  label: 'Dashboard',  icon: 'home.webp',        href: '/admin/dashboard-admin' },
   { id: 'kamar',      label: 'Kamar',       icon: 'rooms.webp',       href: '/admin/kamar' },
