@@ -20,8 +20,8 @@ mountResourcePage({
     { name: 'nama-pemilik', label: 'Nama pemilik', required: true, placeholder: 'Nama di rekening atau nama toko QRIS' },
     { name: 'nomor-rekening', label: 'Nomor rekening', required: true },
     { name: 'jenis', label: 'Jenis', type: 'select', required: true, options: Object.entries(JENIS).map(([value, label]) => ({ value, label })) },
-    { name: 'logo-bank', label: 'URL logo bank', hint: 'Tautan gambar (opsional).' },
-    { name: 'foto-qris', label: 'URL barcode QRIS', hint: 'Tautan gambar (opsional).' },
+    { name: 'logo-bank', label: 'Logo bank', type: 'gambar', folder: 'rekening', hint: 'Opsional. Unggah logo.' },
+    { name: 'foto-qris', label: 'Barcode QRIS', type: 'gambar', folder: 'rekening', hint: 'Opsional. Unggah gambar barcode.' },
   ],
   kolom: [
     { render: (r) => r['nama-bank'] ?? '-', cls: 'font-medium' },

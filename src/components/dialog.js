@@ -1,6 +1,7 @@
 // Dialog dan dialog-form reusable, dibuat lewat DOM API (tanpa innerHTML dari data).
-import { el, setMessage, emailRegex, phoneRegex, KELAS_INPUT } from '../utils/dom.js';
+import { el, setMessage, emailRegex, phoneRegex, KELAS_INPUT, urlAman } from '../utils/dom.js';
 import { buttonClass } from './button.js';
+import { uploadGambarCloudinary } from '../services/upload-service.js';
 
 const SVG_TUTUP =
   '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" /></svg>';
@@ -56,9 +57,116 @@ export function DaftarInfo(baris, kelas = 'bg-[var(--color-cream)]') {
 }
 
 /**
+ * Pengunggah gambar ke Cloudinary untuk dipakai di FormDialog (type: 'gambar').
+ * Tidak ada isian URL manual: gambar hanya masuk lewat unggah file.
+ * Nilai disimpan di input tersembunyi: satu URL, atau beberapa URL dipisah baris baru bila multiple.
+ */
+function PengunggahGambar({ folder, multiple = false, maxMB = 5 }) {
+  const input = el('input');
+  input.type = 'hidden';
+  input.dataset.pengunggah = folder;
+
+  const node = el('div', 'space-y-2');
+  const pratinjau = el('div', 'hidden flex-wrap gap-2');
+  const baris = el('div', 'flex flex-wrap items-center gap-3');
+  const pilih = el('button', buttonClass('outline'), multiple ? 'Pilih gambar' : 'Pilih gambar');
+  pilih.type = 'button';
+  const berkas = el('input', 'hidden');
+  berkas.type = 'file';
+  berkas.accept = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
+  berkas.multiple = multiple;
+  const status = el('p', 'hidden text-xs font-medium');
+  const batang = el('div', 'hidden h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-primary)]/15');
+  const isiBatang = el('div', 'h-full w-0 rounded-full bg-[var(--color-primary)] transition-all duration-150');
+  batang.append(isiBatang);
+  baris.append(pilih, berkas);
+  node.append(pratinjau, baris, status, batang);
+
+  const daftar = () => input.value.split('\n').map((u) => u.trim()).filter(Boolean);
+
+  const tampilStatus = (teks, jenis = 'info') => {
+    status.textContent = teks;
+    status.classList.toggle('hidden', !teks);
+    status.classList.remove('text-red-700', 'text-green-700', 'text-[var(--color-muted)]');
+    status.classList.add(jenis === 'error' ? 'text-red-700' : jenis === 'ok' ? 'text-green-700' : 'text-[var(--color-muted)]');
+  };
+  const tampilProgres = (persen) => {
+    batang.classList.toggle('hidden', persen === null);
+    isiBatang.style.width = persen === null ? '0%' : `${persen}%`;
+  };
+
+  function render() {
+    pratinjau.replaceChildren();
+    const urls = daftar();
+    urls.forEach((u, i) => {
+      const aman = urlAman(u);
+      if (!aman) return;
+      const kotak = el('div', 'relative');
+      const img = el('img', 'h-16 w-20 rounded-lg border border-black/10 bg-white object-cover');
+      img.src = aman; img.alt = `Gambar ${i + 1}`; img.loading = 'lazy';
+      img.addEventListener('error', () => img.replaceWith(el('div', 'flex h-16 w-20 items-center justify-center rounded-lg border border-black/10 bg-white px-1 text-center text-[10px] text-[var(--color-muted)]', 'Gagal dimuat')));
+      const hapus = el('button', 'absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-700 text-xs leading-none text-white');
+      hapus.type = 'button';
+      hapus.setAttribute('aria-label', `Hapus gambar ${i + 1}`);
+      hapus.textContent = '×';
+      hapus.addEventListener('click', () => {
+        input.value = daftar().filter((_, j) => j !== i).join('\n');
+        render();
+      });
+      kotak.append(img, hapus);
+      pratinjau.append(kotak);
+    });
+    pratinjau.classList.toggle('hidden', pratinjau.childElementCount === 0);
+    pratinjau.classList.toggle('flex', pratinjau.childElementCount > 0);
+    pilih.textContent = urls.length ? (multiple ? 'Tambah gambar' : 'Ganti gambar') : 'Pilih gambar';
+  }
+
+  pilih.addEventListener('click', () => { if (!input.dataset.uploading) berkas.click(); });
+
+  berkas.addEventListener('change', async () => {
+    const files = [...berkas.files];
+    berkas.value = '';
+    if (!files.length || input.dataset.uploading) return;
+    const target = multiple ? files : [files[0]];
+    input.dataset.uploading = '1';
+    pilih.disabled = true;
+    const hasil = [];
+    try {
+      for (let i = 0; i < target.length; i += 1) {
+        const awalan = target.length > 1 ? `(${i + 1}/${target.length}) ` : '';
+        tampilStatus(`${awalan}Mengunggah ${target[i].name}... 0%`);
+        tampilProgres(5);
+        const res = await uploadGambarCloudinary(target[i], {
+          folder, auth: true, maxMB,
+          onProgress: (p) => { tampilStatus(`${awalan}Mengunggah ${target[i].name}... ${p}%`); tampilProgres(p); },
+        });
+        hasil.push(res.url);
+      }
+      input.value = (multiple ? [...daftar(), ...hasil] : hasil.slice(-1)).join('\n');
+      tampilStatus(hasil.length > 1 ? `${hasil.length} gambar berhasil diunggah.` : 'Gambar berhasil diunggah.', 'ok');
+      render();
+    } catch (err) {
+      // Gambar yang sudah berhasil terunggah sebelum error tetap disimpan.
+      if (hasil.length) { input.value = (multiple ? [...daftar(), ...hasil] : hasil.slice(-1)).join('\n'); render(); }
+      tampilStatus(err.message, 'error');
+    } finally {
+      delete input.dataset.uploading;
+      pilih.disabled = false;
+      setTimeout(() => tampilProgres(null), 600);
+    }
+  });
+
+  // Dipanggil FormDialog.open() setelah nilai awal diisi.
+  input.addEventListener('nilai-diatur', () => { tampilStatus(''); tampilProgres(null); render(); });
+
+  return { input, node };
+}
+
+/**
  * Dialog berisi form.
  * fields: [{ name, label, type?, required?, options?, placeholder?, hint?, min?, readonly? }]
- *   type: text | email | tel | number | date | textarea | select
+ *   type: text | email | tel | number | date | textarea | select | gambar
+ *   gambar: { folder (folder Cloudinary), multiple?, maxMB? } unggah file, bukan isian URL
  * onSubmit(values) -> Promise; bila melempar error, pesannya tampil di dialog.
  * open(nilaiAwal, { title, submitLabel }) membuka dialog dengan isian awal.
  */
@@ -78,7 +186,12 @@ export function FormDialog({ title, fields, submitLabel = 'Simpan', onSubmit, ca
     if (!f.required) label.append(el('span', 'ml-1 font-normal text-[var(--color-muted)]', '(opsional)'));
 
     let input;
-    if (f.type === 'textarea') {
+    let tampilan = null;
+    if (f.type === 'gambar') {
+      const g = PengunggahGambar({ folder: f.folder, multiple: f.multiple, maxMB: f.maxMB });
+      input = g.input;
+      tampilan = g.node;
+    } else if (f.type === 'textarea') {
       input = el('textarea', KELAS_INPUT);
       input.rows = f.rows ?? 4;
     } else if (f.type === 'select') {
@@ -97,7 +210,8 @@ export function FormDialog({ title, fields, submitLabel = 'Simpan', onSubmit, ca
     input.addEventListener('input', () => input.removeAttribute('aria-invalid'));
     inputs[f.name] = input;
 
-    wrap.append(label, input);
+    if (tampilan) label.removeAttribute('for');
+    wrap.append(label, tampilan ?? input);
     if (f.hint) wrap.append(el('p', 'mt-1 text-xs text-[var(--color-muted)]', f.hint));
     form.append(wrap);
   });
@@ -126,6 +240,7 @@ export function FormDialog({ title, fields, submitLabel = 'Simpan', onSubmit, ca
     for (const f of fields) {
       const input = inputs[f.name];
       input.removeAttribute('aria-invalid');
+      if (input.dataset.uploading) return gagal(input, `Tunggu unggahan ${f.label.toLowerCase()} selesai.`);
       const v = input.value.trim();
       if (f.required && !v) return gagal(input, `${f.label} wajib diisi.`);
       if (v && f.type === 'email' && !emailRegex.test(v)) return gagal(input, 'Format email tidak valid.');
@@ -166,6 +281,7 @@ export function FormDialog({ title, fields, submitLabel = 'Simpan', onSubmit, ca
         // Pilihan (select) tanpa nilai awal tetap memakai opsi pertama, bukan dikosongkan.
         if (nilai !== undefined && nilai !== null) input.value = nilai;
         else if (f.type !== 'select') input.value = '';
+        if (f.type === 'gambar') input.dispatchEvent(new Event('nilai-diatur'));
       });
       if (opsi.title) d.setTitle(opsi.title);
       kirim.textContent = opsi.submitLabel ?? submitLabel;

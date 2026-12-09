@@ -3,37 +3,134 @@ import { hydrateButtons } from '../../components/button.js';
 import { FormDialog } from '../../components/dialog.js';
 import { mountAdminNav } from '../../components/admin-nav.js';
 import { StatCard } from '../../components/stat-card.js';
-import { isiTabel } from '../../components/table-kit.js';
+import { isiTabel, halamanData, renderPaging } from '../../components/table-kit.js';
 import { requireRole, logout } from '../../utils/auth-guard.js';
-import { $, el, tampilPesan } from '../../utils/dom.js';
+import { $, el, badge, tampilPesan, formatTanggalRingkas } from '../../utils/dom.js';
 import { formatRupiah } from '../../utils/format.js';
 import { getRingkasanKeuanganFilter, getDaftarTransaksiFilter, tambahTransaksi, getDaftarKamar, getDaftarPenyewa, getDaftarTagihan, getDaftarBooking } from '../../services/admin-service.js';
-import { sudahBayar, terlambat, penyewa as namaPenyewa, kamar as namaKamarTagihan, idPenyewa } from '../../components/tagihan-kit.js';
-
-const namaBulan = (kunci) => {
-  const [t, b] = kunci.split('-').map(Number);
-  return new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' }).format(new Date(t, b - 1, 1));
-};
+import { sudahBayar, terlambat, menungguValidasi, penyewa as namaPenyewa, kamar as namaKamarTagihan, idPenyewa } from '../../components/tagihan-kit.js';
 
 const daftar = (d) => (Array.isArray(d) ? d : []);
 
+/* ---------- Periode (parameter query /api/admin/keuangan sesuai kontrak) ---------- */
+// periode=hari-ini|kemarin|minggu-ini|bulan-ini|bulan-lalu, rentang-bulan=N, bulan=M&tahun=Y, tahun=Y, tanggal-mulai & tanggal-akhir (YYYY-MM-DD)
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const pad = (n) => String(n).padStart(2, '0');
+const kunciHari = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const kunciBulan = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+const awalHari = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const tambahHari = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const parseTanggal = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const tglPanjang = (d) => new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+
+/** Baca pilihan periode di halaman. Mengembalikan { params, unit, mulai, akhir, label } atau { galat }. */
+function bacaFilter() {
+  const [jenis, arg] = $('filter-periode').value.split(':');
+  const hariIni = awalHari(new Date());
+  const y = hariIni.getFullYear();
+  const m = hariIni.getMonth();
+
+  if (jenis === 'periode') {
+    const peta = {
+      'hari-ini': { mulai: hariIni, akhir: hariIni, label: 'Hari ini' },
+      kemarin: { mulai: tambahHari(hariIni, -1), akhir: tambahHari(hariIni, -1), label: 'Kemarin' },
+      'minggu-ini': { mulai: tambahHari(hariIni, -((hariIni.getDay() + 6) % 7)), akhir: hariIni, label: 'Minggu ini' },
+      'bulan-ini': { mulai: new Date(y, m, 1), akhir: new Date(y, m + 1, 0), label: 'Bulan ini' },
+      'bulan-lalu': { mulai: new Date(y, m - 1, 1), akhir: new Date(y, m, 0), label: 'Bulan lalu' },
+    };
+    return { params: { periode: arg }, unit: 'hari', ...peta[arg] };
+  }
+  if (jenis === 'rentang-bulan') {
+    const n = Number(arg);
+    return { params: { 'rentang-bulan': n }, unit: 'bulan', mulai: new Date(y, m - (n - 1), 1), akhir: new Date(y, m + 1, 0), label: `${n} bulan terakhir` };
+  }
+  if (jenis === 'bulan') {
+    const v = $('f-bulan').value;
+    if (!/^\d{4}-\d{2}$/.test(v)) return { galat: 'Pilih bulan terlebih dahulu.' };
+    const [t, b] = v.split('-').map(Number);
+    return { params: { bulan: b, tahun: t }, unit: 'hari', mulai: new Date(t, b - 1, 1), akhir: new Date(t, b, 0), label: `${BULAN[b - 1]} ${t}` };
+  }
+  if (jenis === 'tahun') {
+    const t = Number($('f-tahun').value);
+    if (!Number.isInteger(t) || t < 2000 || t > 2100) return { galat: 'Tahun harus berupa empat angka, misalnya 2026.' };
+    return { params: { tahun: t }, unit: 'bulan', mulai: new Date(t, 0, 1), akhir: new Date(t, 11, 31), label: `Tahun ${t}` };
+  }
+  // rentang tanggal bebas
+  const dari = $('f-mulai').value;
+  const sampai = $('f-akhir').value;
+  if (!dari || !sampai) return { galat: 'Isi tanggal mulai dan tanggal akhir.' };
+  if (dari > sampai) return { galat: 'Tanggal akhir tidak boleh sebelum tanggal mulai.' };
+  const mulai = parseTanggal(dari);
+  const akhir = parseTanggal(sampai);
+  const hari = Math.round((akhir - mulai) / 86400000) + 1;
+  return { params: { 'tanggal-mulai': dari, 'tanggal-akhir': sampai }, unit: hari > 62 ? 'bulan' : 'hari', mulai, akhir, label: `${tglPanjang(mulai)} sampai ${tglPanjang(akhir)}` };
+}
+
+const tglTransaksi = (t) => new Date(t['tanggal-transaksi'] ?? t['dibuat-pada']);
+
+/** Kelompokkan transaksi ke batang per hari atau per bulan. Rentang diperluas bila ada transaksi di luar perkiraan. */
+function buatBatang(f, transaksi) {
+  let mulai = f.mulai;
+  let akhir = f.akhir;
+  transaksi.forEach((t) => {
+    const d = tglTransaksi(t);
+    if (Number.isNaN(d.getTime())) return;
+    const h = awalHari(d);
+    if (h < mulai) mulai = h;
+    if (h > akhir) akhir = h;
+  });
+  const batang = [];
+  if (f.unit === 'hari') {
+    const fmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' });
+    for (let d = awalHari(mulai), n = 0; d <= akhir && n < 400; d = tambahHari(d, 1), n += 1) batang.push({ kunci: kunciHari(d), label: fmt.format(d), total: 0, keluar: 0 });
+  } else {
+    const fmt = new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' });
+    for (let d = new Date(mulai.getFullYear(), mulai.getMonth(), 1), n = 0; d <= akhir && n < 120; d = new Date(d.getFullYear(), d.getMonth() + 1, 1), n += 1) batang.push({ kunci: kunciBulan(d), label: fmt.format(d), total: 0, keluar: 0 });
+  }
+  const peta = new Map(batang.map((x) => [x.kunci, x]));
+  const kunci = f.unit === 'hari' ? kunciHari : kunciBulan;
+  transaksi.forEach((t) => {
+    const d = tglTransaksi(t);
+    const x = Number.isNaN(d.getTime()) ? null : peta.get(kunci(d));
+    if (!x) return;
+    if (t['tipe-transaksi'] === 'pemasukan') x.total += t.nominal || 0; else x.keluar += t.nominal || 0;
+  });
+  return batang;
+}
+
+/** Bulan yang tercakup periode, dipakai untuk menyaring tagihan ("Februari 2027"). */
+function bulanTercakup(f) {
+  const set = new Set();
+  for (let d = new Date(f.mulai.getFullYear(), f.mulai.getMonth(), 1); d <= f.akhir; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) set.add(kunciBulan(d));
+  return set;
+}
+
+/** Bulan sebuah tagihan sebagai 'YYYY-MM'. Dibaca dari bulan-tagihan ("Februari 2027"), cadangan: tanggal jatuh tempo. */
+function bulanTagihan(t) {
+  const teks = String(t['bulan-tagihan'] ?? '').trim();
+  const nama = teks.match(/^([A-Za-z]+)\s+(\d{4})$/);
+  if (nama) {
+    const i = BULAN.findIndex((b) => b.toLowerCase() === nama[1].toLowerCase());
+    if (i >= 0) return `${nama[2]}-${pad(i + 1)}`;
+  }
+  if (/^\d{4}-\d{2}/.test(teks)) return teks.slice(0, 7);
+  const jt = new Date(t['tanggal-jatuh-tempo']);
+  return Number.isNaN(jt.getTime()) ? null : kunciBulan(jt);
+}
+
+const statusBayar = (r) => {
+  if (r.belumLunas === 0) return 'lunas';
+  if (r.nunggak > 0) return 'menunggak';
+  return r.menunggu === r.belumLunas ? 'menunggu' : 'belum';
+};
+
 /** Kumpulkan semua data laporan dari endpoint yang ada, lalu hitung sendiri turunannya. */
-async function kumpulkan(jmlBulan) {
+async function kumpulkan(f) {
   const [ringkasan, transaksi, kamar, penyewa, tagihan, booking] = await Promise.all([
-    getRingkasanKeuanganFilter({ 'rentang-bulan': jmlBulan }), getDaftarTransaksiFilter({ 'rentang-bulan': jmlBulan }), getDaftarKamar({ diarsipkan: 'false' }), getDaftarPenyewa(), getDaftarTagihan(), getDaftarBooking(),
+    getRingkasanKeuanganFilter(f.params), getDaftarTransaksiFilter(f.params), getDaftarKamar({ diarsipkan: 'false' }), getDaftarPenyewa(), getDaftarTagihan(), getDaftarBooking(),
   ]);
 
   const trx = daftar(transaksi);
-  const sekarang = new Date();
-  const kunci = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  const perBulan = [];
-  for (let i = jmlBulan - 1; i >= 0; i--) perBulan.push({ bulan: kunci(new Date(sekarang.getFullYear(), sekarang.getMonth() - i, 1)), total: 0, keluar: 0 });
-  trx.forEach((t) => {
-    const m = perBulan.find((x) => x.bulan === kunci(new Date(t['tanggal-transaksi'] ?? t['dibuat-pada'])));
-    if (!m) return;
-    if (t['tipe-transaksi'] === 'pemasukan') m.total += t.nominal || 0; else m.keluar += t.nominal || 0;
-  });
-
   const km = daftar(kamar);
   const hitungKamar = (st) => km.filter((k) => k.status === st).length;
   const kmInfo = { total: km.length, kosong: hitungKamar('kosong'), dipesan: hitungKamar('dipesan'), terisi: hitungKamar('terisi'), perbaikan: hitungKamar('perbaikan') };
@@ -41,20 +138,29 @@ async function kumpulkan(jmlBulan) {
 
   const pnyw = daftar(penyewa);
   const tgh = daftar(tagihan);
+
+  // Pembayaran penyewa hanya untuk tagihan pada bulan yang tercakup periode terpilih
+  const bulanDipilih = bulanTercakup(f);
+  const tghPeriode = tgh.filter((t) => bulanDipilih.has(bulanTagihan(t)));
   const peta = new Map();
-  tgh.forEach((t) => {
+  tghPeriode.forEach((t) => {
     const id = idPenyewa(t) ?? namaPenyewa(t);
-    const r = peta.get(id) ?? { nama: namaPenyewa(t), kamar: namaKamarTagihan(t), total: 0, lunas: 0, belumLunas: 0, nunggak: 0 };
+    const r = peta.get(id) ?? { nama: namaPenyewa(t), kamar: namaKamarTagihan(t), total: 0, lunas: 0, belumLunas: 0, nunggak: 0, menunggu: 0 };
     r.total += t['jumlah-tagihan'] || 0;
-    if (sudahBayar(t)) r.lunas += t['jumlah-tagihan'] || 0; else r.belumLunas += 1;
+    if (sudahBayar(t)) r.lunas += t['jumlah-tagihan'] || 0;
+    else {
+      r.belumLunas += 1;
+      if (menungguValidasi(t)) r.menunggu += 1;
+    }
     if (terlambat(t)) r.nunggak += 1;
     peta.set(id, r);
   });
 
   return {
-    jmlBulan,
+    filter: f,
     ringkasan: ringkasan ?? {},
-    perBulan,
+    transaksi: trx,
+    batang: buatBatang(f, trx),
     kamar: kmInfo,
     penyewaAktif: pnyw.filter((p) => p['id-kamar'] && typeof p['id-kamar'] === 'object').length,
     hunian: dapatDisewa > 0 ? Math.round((kmInfo.terisi / dapatDisewa) * 100) : 0,
@@ -62,37 +168,41 @@ async function kumpulkan(jmlBulan) {
     menungguBayar: tgh.filter((t) => !sudahBayar(t) && t['bukti-pembayaran']).length,
     bookingMenunggu: daftar(booking).filter((b) => /menunggu|pending/i.test(b.status ?? '')).length,
     perPenyewa: [...peta.values()].sort((a, b) => (b.total - b.lunas) - (a.total - a.lunas)),
+    bulanTagihan: [...bulanDipilih].sort(),
   };
 }
 
 function renderStats(l) {
   $('stats').replaceChildren(
-    StatCard({ label: `Pemasukan (${l.jmlBulan} bln)`, value: formatRupiah(l.ringkasan['total-pemasukan'] ?? 0) }),
-    StatCard({ label: `Pengeluaran (${l.jmlBulan} bln)`, value: formatRupiah(l.ringkasan['total-pengeluaran'] ?? 0), note: `Saldo ${formatRupiah(l.ringkasan.saldo ?? 0)}` }),
+    StatCard({ label: `Pemasukan (${l.filter.label})`, value: formatRupiah(l.ringkasan['total-pemasukan'] ?? 0) }),
+    StatCard({ label: `Pengeluaran (${l.filter.label})`, value: formatRupiah(l.ringkasan['total-pengeluaran'] ?? 0), note: `Saldo ${formatRupiah(l.ringkasan.saldo ?? 0)}` }),
     StatCard({ label: 'Kamar kosong', value: l.kamar.kosong, note: `dari ${l.kamar.total} kamar` }),
     StatCard({ label: 'Penyewa aktif', value: l.penyewaAktif }),
   );
 }
 
-function renderGrafik(perBulan) {
+function renderGrafik(l) {
   const wadah = $('grafik');
+  const batang = l.batang;
   wadah.replaceChildren();
-  const maks = Math.max(...perBulan.map((m) => m.total), 0);
+  $('judul-pemasukan').textContent = l.filter.unit === 'hari' ? 'Pemasukan per hari' : 'Pemasukan per bulan';
+  $('info-grafik').textContent = `${l.filter.label}. Dari transaksi pemasukan di data keuangan.`;
+  const maks = Math.max(...batang.map((m) => m.total), 0);
 
   if (maks === 0) {
-    wadah.append(el('p', 'text-sm text-[var(--color-muted)]', 'Belum ada pemasukan pada rentang ini.'));
+    wadah.append(el('p', 'text-sm text-[var(--color-muted)]', 'Belum ada pemasukan pada periode ini.'));
     return;
   }
-  perBulan.forEach((m) => {
+  batang.forEach((m) => {
     const baris = el('div', 'grid grid-cols-[4.5rem_1fr_7rem] items-center gap-3 text-sm');
-    baris.setAttribute('aria-label', `${namaBulan(m.bulan)}: ${formatRupiah(m.total)}`);
-    const batang = el('div', 'h-5 rounded bg-[var(--color-primary)]/10');
+    baris.setAttribute('aria-label', `${m.label}: ${formatRupiah(m.total)}`);
+    const trek = el('div', 'h-5 rounded bg-[var(--color-primary)]/10');
     const isi = el('div', 'h-5 rounded bg-[var(--color-primary)]');
     isi.style.width = `${Math.max((m.total / maks) * 100, m.total > 0 ? 2 : 0)}%`;
-    batang.append(isi);
+    trek.append(isi);
     baris.append(
-      el('span', 'text-[var(--color-muted)]', namaBulan(m.bulan)),
-      batang,
+      el('span', 'text-[var(--color-muted)]', m.label),
+      trek,
       el('span', 'whitespace-nowrap text-right font-medium', formatRupiah(m.total)),
     );
     wadah.append(baris);
@@ -147,6 +257,12 @@ function renderOperasional(l) {
 }
 
 const rp = (n) => formatRupiah(n);
+const STATUS_BAYAR = {
+  lunas: () => badge('Lunas', 'hijau'),
+  menunggak: () => badge('Menunggak', 'merah'),
+  menunggu: () => badge('Menunggu validasi', 'kuning'),
+  belum: () => badge('Belum dibayar', 'kuning'),
+};
 const KOLOM = [
   { render: (p) => p.nama, cls: 'font-medium' },
   { render: (p) => p.kamar },
@@ -155,16 +271,81 @@ const KOLOM = [
   { render: (p) => rp(p.total - p.lunas), cls: 'whitespace-nowrap font-medium' },
   { render: (p) => p.belumLunas },
   { render: (p) => (p.nunggak > 0 ? `${p.nunggak} tagihan` : '-'), cls: 'whitespace-nowrap' },
+  { render: (p) => STATUS_BAYAR[statusBayar(p)]() },
 ];
 
+let perPenyewa = [];
+function renderTabelPenyewa() {
+  const saring = $('filter-bayar').value;
+  const baris = perPenyewa.filter((p) => !saring || (saring === 'lunas' ? statusBayar(p) === 'lunas' : statusBayar(p) !== 'lunas'));
+  isiTabel($('tabel-body'), KOLOM, baris, perPenyewa.length ? 'Tidak ada penyewa dengan status ini.' : 'Belum ada tagihan penyewa pada periode ini.');
+}
+
+function infoBulanTagihan(bulan) {
+  const nama = (k) => { const [t, b] = k.split('-').map(Number); return `${BULAN[b - 1]} ${t}`; };
+  if (bulan.length === 0) return '';
+  if (bulan.length <= 3) return `Tagihan untuk ${bulan.map(nama).join(', ')}.`;
+  return `Tagihan untuk ${bulan.length} bulan, ${nama(bulan[0])} sampai ${nama(bulan.at(-1))}.`;
+}
+
+/* ---------- Daftar transaksi (filter jenis dan pencarian dikirim ke API: tipe, cari) ---------- */
+const rapikan = (st) => { const t = String(st ?? '-').replace(/[-_]+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+const KOLOM_TRX = [
+  { render: (t) => formatTanggalRingkas(t['tanggal-transaksi'] ?? t['dibuat-pada']), cls: 'whitespace-nowrap' },
+  { render: (t) => (t['tipe-transaksi'] === 'pemasukan' ? badge('Pemasukan', 'hijau') : badge('Pengeluaran', 'merah')) },
+  { render: (t) => rapikan(t.kategori), cls: 'whitespace-nowrap' },
+  { render: (t) => t.keterangan ?? '-' },
+  { render: (t) => `${t['tipe-transaksi'] === 'pemasukan' ? '+' : '-'} ${rp(t.nominal ?? 0)}`, cls: 'whitespace-nowrap text-right font-medium' },
+];
+let daftarTransaksi = [];
+let halamanTrx = 1;
+function renderTransaksi() {
+  const urut = [...daftarTransaksi].sort((a, b) => tglTransaksi(b) - tglTransaksi(a));
+  const h = halamanData(urut, halamanTrx);
+  halamanTrx = h.halaman;
+  $('info-transaksi').textContent = `${urut.length} transaksi`;
+  isiTabel($('tabel-transaksi'), KOLOM_TRX, h.irisan, 'Tidak ada transaksi yang cocok.');
+  renderPaging($('paging-transaksi'), halamanTrx, h.total, (ke) => { halamanTrx = ke; renderTransaksi(); });
+}
+
+let filterAktif = null;
+let urutanMuat = 0;
+async function muatTransaksi() {
+  if (!filterAktif) return;
+  const mine = ++urutanMuat;
+  const params = { ...filterAktif.params };
+  if ($('filter-tipe').value) params.tipe = $('filter-tipe').value;
+  const cari = $('cari-transaksi').value.trim();
+  if (cari) params.cari = cari;
+  try {
+    const data = await getDaftarTransaksiFilter(params);
+    if (mine !== urutanMuat) return;
+    daftarTransaksi = daftar(data);
+  } catch (err) {
+    daftarTransaksi = [];
+    tampilPesan('error', err.message);
+  }
+  halamanTrx = 1;
+  renderTransaksi();
+}
+
+let urutanLaporan = 0;
 async function muat() {
   tampilPesan('', '');
+  const f = bacaFilter();
+  if (f.galat) { tampilPesan('error', f.galat); return; }
+  const mine = ++urutanLaporan;
   try {
-    const l = await kumpulkan(Number($('filter-bulan').value) || 6);
+    const l = await kumpulkan(f);
+    if (mine !== urutanLaporan) return; // pilihan periode sudah berganti, abaikan hasil lama
+    filterAktif = f;
     renderStats(l);
-    renderGrafik(l.perBulan);
+    renderGrafik(l);
     renderOperasional(l);
-    isiTabel($('tabel-body'), KOLOM, l.perPenyewa, 'Belum ada data tagihan penyewa.');
+    perPenyewa = l.perPenyewa;
+    $('info-tagihan').textContent = infoBulanTagihan(l.bulanTagihan);
+    renderTabelPenyewa();
+    await muatTransaksi();
   } catch (err) {
     tampilPesan('error', err.message);
   }
@@ -189,17 +370,33 @@ const formTransaksi = FormDialog({
   },
 });
 
+/** Tampilkan kolom isian sesuai pilihan periode (bulan, tahun, atau rentang tanggal). */
+function aturInputPeriode() {
+  const [jenis] = $('filter-periode').value.split(':');
+  const sekarang = new Date();
+  $('wrap-bulan').hidden = jenis !== 'bulan';
+  $('wrap-tahun').hidden = jenis !== 'tahun';
+  $('wrap-tanggal').hidden = jenis !== 'tanggal';
+  if (jenis === 'bulan' && !$('f-bulan').value) $('f-bulan').value = kunciBulan(sekarang);
+  if (jenis === 'tahun' && !$('f-tahun').value) $('f-tahun').value = String(sekarang.getFullYear());
+  if (jenis === 'tanggal' && !$('f-mulai').value) {
+    $('f-mulai').value = kunciHari(new Date(sekarang.getFullYear(), sekarang.getMonth(), 1));
+    $('f-akhir').value = kunciHari(sekarang);
+  }
+}
+
 function init() {
-  const tombol = document.createElement('button');
-  tombol.type = 'button';
-  tombol.dataset.btn = 'primary';
-  tombol.textContent = '+ Catat Transaksi';
-  tombol.addEventListener('click', () => { tampilPesan('', ''); formTransaksi.open({}, { title: 'Catat transaksi', submitLabel: 'Simpan transaksi' }); });
-  $('filter-bulan').parentElement.before(tombol);
-  hydrateButtons($('filter-bulan').parentElement.parentElement);
+  hydrateButtons($('bilah-filter'));
   mountAdminNav({ sidebarEl: $('sidebar'), bottomEl: $('bottom-nav'), active: 'laporan', onLogout: logout });
   $('logout-mobile').addEventListener('click', logout);
-  $('filter-bulan').addEventListener('change', muat);
+  $('btn-transaksi').addEventListener('click', () => { tampilPesan('', ''); formTransaksi.open({}, { title: 'Catat transaksi', submitLabel: 'Simpan transaksi' }); });
+  $('filter-periode').addEventListener('change', () => { aturInputPeriode(); muat(); });
+  ['f-bulan', 'f-tahun', 'f-mulai', 'f-akhir'].forEach((id) => $(id).addEventListener('change', muat));
+  $('filter-bayar').addEventListener('change', renderTabelPenyewa);
+  $('filter-tipe').addEventListener('change', muatTransaksi);
+  let tunda;
+  $('cari-transaksi').addEventListener('input', () => { clearTimeout(tunda); tunda = setTimeout(muatTransaksi, 350); });
+  aturInputPeriode();
   muat();
 }
 

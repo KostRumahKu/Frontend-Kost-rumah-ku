@@ -15,7 +15,7 @@ mountResourcePage({
   teksCari: (p) => [p.deskripsi],
   fields: [
     { name: 'deskripsi', label: 'Deskripsi peraturan', type: 'textarea', required: true, rows: 5 },
-    { name: 'gambar', label: 'URL gambar', hint: 'Tautan gambar (opsional).' },
+    { name: 'gambar', label: 'Gambar', type: 'gambar', folder: 'peraturan', hint: 'Opsional. Unggah satu gambar.' },
   ],
   kolom: [
     { render: (p) => ringkas(p.deskripsi ?? '-'), cls: 'max-w-md' },

@@ -54,17 +54,86 @@ const dlgDetail  = $('dlg-detail');
 const dlgPenghuni = $('dlg-penghuni');
 const dlgPindah  = $('dlg-pindah');
 
-/* ---------- Daftar kamar ---------- */
+/* ---------- Daftar kamar (dikelompokkan per lantai) ---------- */
+const URUT_STATUS = ['kosong', 'dipesan', 'terisi', 'perbaikan'];
+
+const bandingNama = (a, b) =>
+  String(a['nama-kamar'] ?? '').localeCompare(String(b['nama-kamar'] ?? ''), 'id', { numeric: true });
+
+function hitungStatus(rooms) {
+  const hitung = Object.fromEntries(URUT_STATUS.map((s) => [s, 0]));
+  rooms.forEach((r) => { if (r.status in hitung) hitung[r.status] += 1; });
+  return hitung;
+}
+
+// Lantai yang sedang dibuka (awalnya semua tertutup), diingat supaya tidak berubah saat daftar dirender ulang (cari/filter)
+const lantaiTerbuka = new Set();
+
+const IKON_PANAH =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-5 w-5"><path d="m6 9 6 6 6-6"/></svg>';
+
+function sectionLantai(lantai, rooms) {
+  const sec = el('section', '');
+  const idIsi = `isi-lantai-${String(lantai).replace(/[^a-z0-9]/gi, '_')}`;
+
+  // Kepala: tombol buka/tutup berisi nama lantai, jumlah kamar, ringkasan ketersediaan, dan panah
+  const kepala = el('button', 'flex w-full flex-wrap items-center gap-2 rounded-lg py-1 text-left hover:opacity-80');
+  kepala.type = 'button';
+  kepala.setAttribute('aria-controls', idIsi);
+  kepala.append(
+    el('h2', 'font-[family-name:var(--font-heading)] text-lg font-semibold', `Lantai ${lantai}`),
+    el('span', 'mr-1 text-sm text-[var(--color-muted)]', `${rooms.length} kamar`)
+  );
+  const hitung = hitungStatus(rooms);
+  URUT_STATUS.filter((s) => hitung[s] > 0).forEach((s) =>
+    kepala.append(el('span', `rounded-full px-3 py-1 text-xs font-medium ${statusInfo(s).cls}`, `${hitung[s]} ${statusInfo(s).label.toLowerCase()}`))
+  );
+  const panah = el('span', 'ml-auto text-[var(--color-muted)] transition-transform');
+  panah.innerHTML = IKON_PANAH;
+  kepala.append(panah);
+
+  const grid = el('div', 'mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3');
+  grid.id = idIsi;
+  grid.append(...rooms.map((room) => AdminRoomCard(room, bukaDetail)));
+
+  // Tertutup: panah ke bawah. Terbuka: panah ke atas.
+  const atur = (buka) => {
+    grid.hidden = !buka;
+    panah.classList.toggle('rotate-180', buka);
+    kepala.setAttribute('aria-expanded', String(buka));
+    kepala.setAttribute('aria-label', `Lantai ${lantai}, ${buka ? 'dibuka' : 'ditutup'}`);
+  };
+  atur(lantaiTerbuka.has(lantai));
+  kepala.addEventListener('click', () => {
+    const buka = grid.hidden;
+    if (buka) lantaiTerbuka.add(lantai); else lantaiTerbuka.delete(lantai);
+    atur(buka);
+  });
+
+  sec.append(kepala, grid);
+  return sec;
+}
+
 function renderKamar(list) {
   const wadah = $('daftar');
   wadah.replaceChildren();
-  $('jumlah').textContent = `${list.length} kamar`;
+  const kosong = list.filter((r) => r.status === 'kosong').length;
+  $('jumlah').textContent = `${list.length} kamar, ${kosong} kosong`;
 
   if (list.length === 0) {
     wadah.append(el('p', 'text-sm text-[var(--color-muted)]', 'Tidak ada kamar yang cocok dengan filter ini.'));
     return;
   }
-  wadah.append(...list.map((room) => AdminRoomCard(room, bukaDetail)));
+
+  const perLantai = new Map();
+  [...list].sort(bandingNama).forEach((room) => {
+    const kunci = room.lantai ?? '-';
+    if (!perLantai.has(kunci)) perLantai.set(kunci, []);
+    perLantai.get(kunci).push(room);
+  });
+  [...perLantai.keys()]
+    .sort((x, y) => (x === '-') - (y === '-') || Number(x) - Number(y))
+    .forEach((lantai) => wadah.append(sectionLantai(lantai, perLantai.get(lantai))));
 }
 
 async function muatKamar() {
@@ -322,7 +391,7 @@ $('form-kamar').addEventListener('submit', async (e) => {
     const harga  = Number($('f-harga').value);
 
     if (!tipe)                                          return tandaiInvalid($('f-tipe'),   'Tipe kamar wajib dipilih.');
-    if (!Number.isInteger(lantai) || lantai < 1 || lantai > 2) return tandaiInvalid($('f-lantai'), 'Lantai harus berupa angka 1 atau 2.');
+    if (!Number.isInteger(lantai) || lantai < 1 || lantai > 10) return tandaiInvalid($('f-lantai'), 'Lantai harus berupa angka 1 sampai 10.');
     if (!(harga > 0))                                   return tandaiInvalid($('f-harga'),  'Harga harus lebih dari 0.');
 
     const data = { lantai, harga, 'tipe-kamar': tipe, foto, fasilitas };
@@ -526,9 +595,9 @@ function init() {
   // Terapkan class tombol dari komponen button ke semua [data-btn] di halaman
   hydrateButtons(document);
 
-  // Pilihan lantai 1-2
+  // Pilihan lantai 1-10 (batas lantai menurut kontrak API)
   const lantai = $('filter-lantai');
-  for (let i = 1; i <= 2; i += 1) {
+  for (let i = 1; i <= 10; i += 1) {
     const opt = document.createElement('option');
     opt.value = String(i);
     opt.textContent = `Lantai ${i}`;

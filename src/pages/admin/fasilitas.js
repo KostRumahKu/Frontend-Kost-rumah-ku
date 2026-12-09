@@ -16,7 +16,7 @@ mountResourcePage({
   teksCari: (f) => [f.deskripsi, f['nama-fasilitas'], f.nama],
   fields: [
     { name: 'deskripsi', label: 'Deskripsi fasilitas', type: 'textarea', required: true, rows: 5 },
-    { name: 'gambar', label: 'URL gambar', type: 'textarea', rows: 3, hint: 'Opsional. Satu tautan per baris.' },
+    { name: 'gambar', label: 'Gambar', type: 'gambar', folder: 'fasilitas', multiple: true, hint: 'Opsional. Unggah satu atau beberapa gambar.' },
   ],
   kolom: [
     { render: (f) => ringkas(f.deskripsi ?? f['nama-fasilitas'] ?? f.nama ?? '-'), cls: 'max-w-md' },
