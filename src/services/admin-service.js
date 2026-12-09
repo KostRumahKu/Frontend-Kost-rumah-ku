@@ -38,12 +38,7 @@ export const pindahKamar = (idPengguna, idKamarBaru) =>
 // ── Pengumuman ────────────────────────────────────────────────────────────────
 export const getRiwayatPengumuman = () => apiFetch('/api/admin/pengumuman');
 
-// Mengubah pengumuman tidak mengirim ulang email.
-export const ubahPengumuman = (id, { judul, pesan, gambar }) =>
-  apiFetch(`/api/admin/pengumuman/${id}`, { method: 'PUT', body: { judul, pesan, gambar } });
-export const hapusPengumuman = (id) =>
-  apiFetch(`/api/admin/pengumuman/${id}`, { method: 'DELETE' });
-
+// Kontrak API pengumuman hanya punya GET (riwayat) dan POST (broadcast); tidak ada ubah atau hapus.
 // gambar opsional (URL)
 export const buatPengumuman = ({ judul, pesan, gambar }) =>
   apiFetch('/api/admin/pengumuman', {
